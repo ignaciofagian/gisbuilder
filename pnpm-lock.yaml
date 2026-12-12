@@ -82,6 +82,15 @@ importers:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@24.19.5)(jiti@2.7.0)
 
+  apps/server:
+    dependencies:
+      '@ignaciofagian/gisbuilder-config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
+
   packages/config:
     dependencies:
       zod:

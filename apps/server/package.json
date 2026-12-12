@@ -1,0 +1,20 @@
+{
+  "name": "@ignaciofagian/gisbuilder-server",
+  "version": "0.1.0",
+  "description": "Self-hosted GisBuilder server: the builder, an app library and published apps.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ignaciofagian/gisbuilder-config": "workspace:*",
+    "fflate": "^0.8.2"
+  }
+}
