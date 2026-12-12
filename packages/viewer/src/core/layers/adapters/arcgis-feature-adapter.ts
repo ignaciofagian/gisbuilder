@@ -13,6 +13,11 @@ import type { LayerAdapter } from '../types';
 
 const EMPTY_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
+/** Degrees covered by one screen pixel at a zoom level (512 px tiles): the generalization tolerance. */
+export function pixelSizeInDegrees(zoom: number): number {
+  return 360 / (512 * 2 ** zoom);
+}
+
 /**
  * The layer's own style, or the service renderer translated to MapLibre
  * (with the service's scale range) when the config has no style.
@@ -68,6 +73,8 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
 
     let visible = layer.visible;
     let loaded = false;
+    /** Tolerance of the geometry on the map; zooming far past it calls for finer geometry. */
+    let loadedOffset = Number.POSITIVE_INFINITY;
     let request: AbortController | null = null;
 
     const load = async (): Promise<void> => {
@@ -77,12 +84,14 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
       context.reportStatus('loading');
       try {
         const bounds = map.getBounds();
+        const maxAllowableOffset = pixelSizeInDegrees(map.getZoom());
         const { collection, truncated } = await queryFeaturesAsGeoJson(
           source.url,
           {
             where: combineWhere(source.where, context.getFilter()?.where) ?? '1=1',
             outFields: source.outFields,
             maxFeatures: source.maxFeatures,
+            maxAllowableOffset,
             ...(source.loadStrategy === 'bbox'
               ? { bbox: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()] as const }
               : {}),
@@ -91,6 +100,7 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
         );
         map.getSource<GeoJSONSource>(sourceId)?.setData(collection);
         loaded = true;
+        loadedOffset = maxAllowableOffset;
         if (truncated) console.warn(`[${layer.id}] Feature limit reached; not every feature was loaded.`);
         context.reportStatus('ready');
       } catch (error) {
@@ -100,9 +110,12 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
     };
 
     const reloadForExtent = debounce(() => {
-      if (visible) void load();
+      if (!visible) return;
+      // Layers loaded whole only need finer geometry once zoomed well past it.
+      const tooCoarse = pixelSizeInDegrees(map.getZoom()) < loadedOffset / 2;
+      if (source.loadStrategy === 'bbox' || (loaded && tooCoarse)) void load();
     }, 300);
-    if (source.loadStrategy === 'bbox') map.on('moveend', reloadForExtent);
+    map.on('moveend', reloadForExtent);
     if (visible) void load();
 
     return {

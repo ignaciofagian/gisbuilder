@@ -137,7 +137,14 @@ export interface FeatureQuery {
   bbox?: readonly [number, number, number, number];
   maxFeatures: number;
   returnGeometry?: boolean;
+  /**
+   * Generalization tolerance in degrees. Only applied to lines and polygons:
+   * full-resolution boundaries can weigh hundreds of megabytes.
+   */
+  maxAllowableOffset?: number;
 }
+
+const GENERALIZABLE_GEOMETRIES = new Set(['esriGeometryPolyline', 'esriGeometryPolygon']);
 
 /**
  * Queries a feature layer as GeoJSON (WGS84), following pagination until all
@@ -178,6 +185,9 @@ export async function queryFeaturesAsGeoJson(
               inSR: 4326,
               spatialRel: 'esriSpatialRelIntersects',
             }
+          : {}),
+        ...(query.maxAllowableOffset !== undefined && GENERALIZABLE_GEOMETRIES.has(info.geometryType ?? '')
+          ? { maxAllowableOffset: query.maxAllowableOffset }
           : {}),
         ...(paginate ? { resultOffset: offset, resultRecordCount: pageSize } : {}),
       },
