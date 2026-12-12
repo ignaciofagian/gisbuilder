@@ -8,6 +8,7 @@ import { useAppConfig, useMap, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
 import { resolveThemeColor } from '@/lib/css-color';
+import { useStableValue } from '@/lib/use-stable-value';
 import { cn } from '@/lib/utils';
 import { basemapStyle, draggedCenter, overviewZoom, viewportPolygon } from './extent';
 
@@ -35,10 +36,12 @@ export default function OverviewMapWidget({ config }: WidgetProps<OverviewMapWid
   const mapTitle = t('title');
 
   const basemaps = appConfig.map.basemaps;
-  const basemap =
+  // Same reference while its content is unchanged: the inset map is only rebuilt when the basemap really changes.
+  const basemap = useStableValue(
     basemaps.find((candidate) => candidate.id === config.basemapId) ??
-    basemaps.find((candidate) => candidate.id === activeBasemapId) ??
-    basemaps[0];
+      basemaps.find((candidate) => candidate.id === activeBasemapId) ??
+      basemaps[0],
+  );
 
   // Create the inset map while expanded; it follows the main map and shows its extent.
   useEffect(() => {
