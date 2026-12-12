@@ -1,10 +1,10 @@
 import type { AppConfig } from '@ignaciofagian/gisbuilder-config';
 
 /**
- * How the builder imports ArcGIS web maps and Web AppBuilder apps. The
- * converter is a separate product (`wab-to-gisbuilder`): the builder only
- * talks to it over HTTP, so it never depends on it. Run `wab2gisbuilder serve`
- * and point `GISBUILDER_WAB_IMPORT_URL` at it.
+ * The import service fallback (the separate wab-to-gisbuilder-service
+ * product), used when the browser cannot read an app. The builder only talks
+ * to it over HTTP, so it never depends on it. Point
+ * `GISBUILDER_WAB_IMPORT_URL` at it.
  */
 export interface ImportRequest {
   /** Item id, item page link, Web AppBuilder app link or config.json link. Never a local path. */

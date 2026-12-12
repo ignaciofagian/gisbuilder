@@ -132,7 +132,7 @@ The builder edits an `app.json` and shows the result in a live preview of the re
 ArcGIS web maps and Web AppBuilder apps are converted by [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder), which runs in the browser as a Web Worker:
 
 1. Clone wab-to-gisbuilder next to this repository and run `pnpm build` there. The builder serves its `dist/worker/converter-worker.js` and copies it into its own build. Set `GISBUILDER_WAB_CONVERTER` in `apps/builder/.env` if the file is elsewhere.
-2. Optionally, for servers that block browser requests (CORS), start the import service with `wab2gisbuilder serve` and set its address:
+2. Optionally, for servers that block browser requests (CORS), start [wab-to-gisbuilder-service](https://github.com/ignaciofagian/wab-to-gisbuilder-service) and set its address:
 
    ```sh
    GISBUILDER_WAB_IMPORT_URL=http://127.0.0.1:5190/import

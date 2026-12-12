@@ -12,7 +12,7 @@ import { HttpImporter, ImportError, type Importer, type ImportRequest } from './
  *    served next to the builder as `converter-worker.js` and copied into the
  *    build. Set its path in `GISBUILDER_WAB_CONVERTER`; by default the sibling
  *    `wab-to-gisbuilder` checkout is used when it has been built.
- * 2. Through the import service (fallback): `wab2gisbuilder serve`, set in
+ * 2. Through the import service (fallback): wab-to-gisbuilder-service, set in
  *    `GISBUILDER_WAB_IMPORT_URL`, for servers that block the browser (CORS).
  *
  * Endpoints of the dev server:
