@@ -1,5 +1,6 @@
 import type { Feature } from 'geojson';
 import { useEffect, useEffectEvent, useState } from 'react';
+import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
 import type { FieldInfo } from '@/lib/arcgis-rest';
 import { errorMessage, isAbortError } from '@/lib/async';
 import type { BoundingBox } from '@/lib/geometry';
@@ -74,11 +75,15 @@ export interface LayerSummaryState {
  */
 export function useLayerSummary(target: LayerTarget, request: LayerSummaryRequest): LayerSummaryState {
   const { active, listFeatures, bbox, maxFeatures, orderBy, refreshKey } = request;
+  // Counts what the map shows: the filters other widgets put on the layer apply too.
+  const where = useRuntimeWhere(target.layer, target.sublayer) ?? '1=1';
   const spatial = bbox ? { bbox } : {};
-  const key = active ? JSON.stringify([target.layer.id, target.sublayer ?? null, bbox, refreshKey]) : null;
+  const key = active
+    ? JSON.stringify([target.layer.id, target.sublayer ?? null, bbox, refreshKey, where])
+    : null;
 
   const count = useKeyedRequest<number>(key, (signal) =>
-    countLayerFeatures(target, { where: '1=1', ...spatial }, signal),
+    countLayerFeatures(target, { where, ...spatial }, signal),
   );
   const listing = useKeyedRequest<FeatureQueryResult>(
     key !== null && listFeatures ? `${key}|${maxFeatures}|${orderBy ?? ''}` : null,
@@ -86,7 +91,7 @@ export function useLayerSummary(target: LayerTarget, request: LayerSummaryReques
       queryLayerFeatures(
         target,
         {
-          where: '1=1',
+          where,
           outFields: ['*'],
           maxFeatures,
           ...(orderBy ? { orderBy } : {}),

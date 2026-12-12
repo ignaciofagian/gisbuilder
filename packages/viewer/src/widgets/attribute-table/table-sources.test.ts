@@ -1,9 +1,9 @@
 import type { Layer } from '@ignaciofagian/gisbuilder-config';
 import type { Feature } from 'geojson';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SublayerInfo } from '@/core/layers/sublayers';
 import type { AttributeColumn } from '@/lib/table/columns';
-import { toTable, wfsGetFeatureUrl } from './load-features';
+import { loadTableData, toTable, wfsGetFeatureUrl } from './load-features';
 import { searchWhere } from './server-pages';
 import { listTableTargets } from './table-targets';
 
@@ -108,5 +108,58 @@ describe('toTable', () => {
     ]);
     expect(table.bounds).toEqual([[1, 2, 1, 2], null]);
     expect(table.partial).toBe(true);
+  });
+});
+
+describe('loadTableData', () => {
+  const t = ((key: string) => key) as unknown as Parameters<typeof loadTableData>[3];
+  const map = {} as Parameters<typeof loadTableData>[4];
+  const point = (name: string, mag: number): Feature => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [0, 0] },
+    properties: { name, mag },
+  });
+
+  it('keeps only the GeoJSON features that pass the filters on the layer', async () => {
+    const data = { type: 'FeatureCollection', features: [point('a', 3), point('b', 6), point('c', 7)] };
+    const target = {
+      key: 'gj',
+      title: 'GJ',
+      kind: 'geojson' as const,
+      layer: layer('gj', { type: 'geojson', data }),
+    };
+    const result = await loadTableData(target, 100, new AbortController().signal, t, map, 'mag >= 5');
+    expect(result.mode === 'all' && result.table.rows.map((row) => row.values.name)).toEqual(['b', 'c']);
+  });
+
+  it('sends the filters on the layer to ArcGIS with its own definition', async () => {
+    const requests: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        requests.push(url.searchParams.get('where') ?? '(info)');
+        const body = url.pathname.endsWith('/query')
+          ? { type: 'FeatureCollection', features: [point('b', 6)] }
+          : { fields: [{ name: 'name', type: 'esriFieldTypeString' }] };
+        return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
+      }),
+    );
+    try {
+      const target = {
+        key: 'fl',
+        title: 'FL',
+        kind: 'arcgis' as const,
+        layer: layer('fl', {
+          type: 'arcgis-feature',
+          url: 'https://x/FeatureServer/0',
+          where: "type = 'quake'",
+        }),
+      };
+      await loadTableData(target, 100, new AbortController().signal, t, map, 'mag >= 5');
+      expect(requests).toContain("(type = 'quake') AND (mag >= 5)");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

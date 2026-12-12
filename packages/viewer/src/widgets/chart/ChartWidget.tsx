@@ -1,10 +1,11 @@
-import type { Chart, ChartWidgetConfig, Layer } from '@ignaciofagian/gisbuilder-config';
+import type { Chart, ChartWidgetConfig } from '@ignaciofagian/gisbuilder-config';
 import { LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
 import type { LngLatBounds } from 'maplibre-gl';
 import { useEffect, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLayers, useMap, useViewerStore } from '@/core/context';
-import { combineWhere, mergeLayerFilters } from '@/core/layers/filters';
+import { useLayers, useMap } from '@/core/context';
+import { combineWhere } from '@/core/layers/filters';
+import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
 import { debounce, errorMessage, isAbortError } from '@/lib/async';
@@ -77,21 +78,6 @@ function useChartData(target: LayerTarget | undefined, chart: Chart, bbox: Bound
     ...(loaded?.key === key && loaded.error ? { error: loaded.error } : {}),
     aliases: loaded?.aliases ?? new Map<string, string>(),
   };
-}
-
-/**
- * Where clause of the filters other widgets put on the charted layer (filter
- * widget, time slider...), so the chart shows what the map shows.
- */
-function useRuntimeWhere(layer: Layer | undefined, sublayer: number | undefined): string | undefined {
-  const owners = useViewerStore((state) => (layer ? state.layerFilters[layer.id] : undefined));
-  if (!layer || !owners) return undefined;
-  const filter = mergeLayerFilters(Object.values(owners));
-  if (!filter) return undefined;
-  if (layer.source.type !== 'arcgis-map-image') return filter.where;
-  if (sublayer === undefined) return undefined;
-  const listed = layer.source.sublayers?.includes(sublayer) === true;
-  return combineWhere(listed ? filter.where : undefined, filter.sublayerWhere?.[String(sublayer)]);
 }
 
 function ChartPanel({ chart: configured, scope }: { chart: Chart; scope: ChartWidgetConfig['scope'] }) {
