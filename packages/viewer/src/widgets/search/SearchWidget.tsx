@@ -99,7 +99,8 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
           aria-label={instance.title ?? t('title')}
           className={cn(
             'pr-9 pl-8 [&::-webkit-search-cancel-button]:hidden',
-            isControl && 'bg-background shadow-md',
+            // On the map: opaque in dark mode too, like the other map controls.
+            isControl && 'h-9 bg-background shadow-md dark:border-border dark:bg-background',
           )}
         />
         <div className="absolute top-1/2 right-1 -translate-y-1/2">

@@ -37,7 +37,14 @@ export function MapControlButton({
           variant={grouped ? 'ghost' : 'outline'}
           size="icon"
           aria-label={label}
-          className={cn('size-9', grouped ? 'rounded-none' : 'bg-background shadow-md', className)}
+          className={cn(
+            'size-9',
+            // Opaque in dark mode too, like grouped controls: the outline variant is see-through there.
+            grouped
+              ? 'rounded-none'
+              : 'bg-background shadow-md dark:border-border dark:bg-background dark:hover:bg-accent',
+            className,
+          )}
           {...props}
         >
           {children}
