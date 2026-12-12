@@ -49,7 +49,7 @@ export function TabLayout({ slots }: LayoutThemeProps) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {layout.header && <AppHeader app={app} />}
+      {layout.header && <AppHeader app={app} actions={slots.appActions} />}
       <div className={cn('relative flex min-h-0 flex-1', !left && 'flex-row-reverse')}>
         {widgets.panel.length > 0 && (
           <aside

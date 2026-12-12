@@ -106,5 +106,11 @@
         "invalidCredentials": "Nombre de usuario o contraseña no válidos."
       }
     }
+  },
+  "colorMode": {
+    "label": "Modo de color",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
   }
 }

@@ -1,4 +1,5 @@
 import type { Theme, ThemeColors } from '@ignaciofagian/gisbuilder-config';
+import { applyColorMode } from '@/core/color-mode';
 
 const TOKEN_VARIABLES: Record<keyof ThemeColors, string> = {
   primary: '--primary',
@@ -16,12 +17,7 @@ const TOKEN_VARIABLES: Record<keyof ThemeColors, string> = {
  * Returns a cleanup function that restores the defaults.
  */
 export function applyTheme(theme: Theme, root: HTMLElement = document.documentElement): () => void {
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const updateMode = (): void => {
-    root.classList.toggle('dark', theme.mode === 'dark' || (theme.mode === 'system' && media.matches));
-  };
-  updateMode();
-  if (theme.mode === 'system') media.addEventListener('change', updateMode);
+  const restoreMode = applyColorMode(theme.mode, root);
 
   const applied: string[] = [];
   for (const [token, value] of Object.entries(theme.colors) as [keyof ThemeColors, string | undefined][]) {
@@ -35,8 +31,7 @@ export function applyTheme(theme: Theme, root: HTMLElement = document.documentEl
   }
 
   return () => {
-    media.removeEventListener('change', updateMode);
+    restoreMode();
     applied.forEach((variable) => root.style.removeProperty(variable));
-    root.classList.remove('dark');
   };
 }

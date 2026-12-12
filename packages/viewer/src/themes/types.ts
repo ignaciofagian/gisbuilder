@@ -70,6 +70,11 @@ export interface LayoutSlots {
   readonly widgets: WidgetsByPlacement;
   readonly panels: PanelController;
   readonly dock: DockController;
+  /**
+   * App-wide buttons (the color mode menu), styled for header-colored chrome.
+   * Themes render them next to the app title; `null` when there are none.
+   */
+  readonly appActions: ReactNode;
 }
 
 export interface LayoutThemeProps {

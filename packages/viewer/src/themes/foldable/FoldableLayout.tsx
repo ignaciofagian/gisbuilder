@@ -20,7 +20,7 @@ import type { LayoutThemeProps } from '../types';
  * or maximized to full screen.
  */
 export function FoldableLayout({ slots }: LayoutThemeProps) {
-  const { app, layout, widgets, panels } = slots;
+  const { app, layout, widgets, panels, appActions } = slots;
   const side = layout.panelSide;
   const launcherBoxRef = useRef<HTMLDivElement>(null);
   const launcherBoxHeight = useElementHeight(launcherBoxRef);
@@ -29,7 +29,7 @@ export function FoldableLayout({ slots }: LayoutThemeProps) {
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {layout.header && (
-        <AppHeader app={app}>
+        <AppHeader app={app} actions={appActions}>
           <WidgetLauncherBar
             widgets={widgets.panel}
             panels={panels}

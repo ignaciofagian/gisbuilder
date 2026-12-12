@@ -96,6 +96,7 @@ export function DartLayout({ slots }: LayoutThemeProps) {
                   />
                 </>
               )}
+              {slots.appActions}
               <Button
                 variant="ghost"
                 size="icon"

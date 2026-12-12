@@ -24,7 +24,7 @@ const GAP = 12;
  * maximized.
  */
 export function JewelryBoxLayout({ slots }: LayoutThemeProps) {
-  const { app, layout, widgets, panels } = slots;
+  const { app, layout, widgets, panels, appActions } = slots;
   const { t } = useCoreTranslation();
   const side = layout.panelSide;
   const boxRef = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export function JewelryBoxLayout({ slots }: LayoutThemeProps) {
   return (
     <div className="flex h-full flex-col overflow-hidden">
       {layout.header && (
-        <AppHeader app={app}>
+        <AppHeader app={app} actions={appActions}>
           <WidgetLauncherBar
             widgets={widgets.panel}
             panels={panels}

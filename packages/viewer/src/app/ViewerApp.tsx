@@ -1,9 +1,11 @@
 import type { AppConfig } from '@ignaciofagian/gisbuilder-config';
 import { useEffect, useMemo, useState } from 'react';
+import { ColorModeMenu } from '@/components/color-mode-menu';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { colorModeChoice, useColorModeChoice } from '@/core/color-mode';
 import { MapControllerContext, ViewerContext, type ViewerContextValue } from '@/core/context';
-import { useI18nInstance } from '@/core/i18n';
+import { useCoreTranslation, useI18nInstance } from '@/core/i18n';
 import type { LayerAdapterRegistry } from '@/core/layers/registry';
 import type { MapController } from '@/core/map/map-controller';
 import { createViewerStore, type ViewerStore } from '@/core/store/viewer-store';
@@ -24,6 +26,12 @@ export interface ViewerAppProps {
   layoutThemes: LayoutThemeRegistry;
   /** Called when the map engine becomes ready (and with `null` when it goes away). Used by the builder preview. */
   onEngineChange?: (engine: ViewerEngine | null) => void;
+  /**
+   * Let people switch between light, dark and system color modes from the
+   * app (default). Their choice is kept in the browser and overrides
+   * `theme.mode`. The builder preview turns it off to show the configured mode.
+   */
+  colorModeChoice?: boolean;
 }
 
 /** Handles to drive a running viewer from outside React (e.g. the builder preview). */
@@ -38,7 +46,18 @@ export interface ViewerEngine {
  * `?layoutTheme=` override); `overlay` widgets and toasts render at the root
  * whatever the theme.
  */
-export function ViewerApp({ config, widgets, layerAdapters, layoutThemes, onEngineChange }: ViewerAppProps) {
+export function ViewerApp({
+  config,
+  widgets,
+  layerAdapters,
+  layoutThemes,
+  onEngineChange,
+  colorModeChoice: allowColorModeChoice = true,
+}: ViewerAppProps) {
+  const { t } = useCoreTranslation();
+  const [modeChoice] = useState(() => colorModeChoice(`gisbuilder.color-mode:${window.location.pathname}`));
+  const chosenMode = useColorModeChoice(modeChoice);
+  const mode = (allowColorModeChoice && chosenMode) || config.theme.mode;
   const [store] = useState(() => createViewerStore(config));
   const [controller, setController] = useState<MapController | null>(null);
   const { theme, warnings } = useMemo(
@@ -59,7 +78,15 @@ export function ViewerApp({ config, widgets, layerAdapters, layoutThemes, onEngi
     [config.widgets, widgets, i18n, locale, config.i18n],
   );
 
-  useEffect(() => applyTheme(config.theme), [config.theme]);
+  useEffect(() => applyTheme({ ...config.theme, mode }), [config.theme, mode]);
+  const appActions = allowColorModeChoice ? (
+    <ColorModeMenu
+      mode={mode}
+      onChange={modeChoice.set}
+      label={t('colorMode.label')}
+      names={{ light: t('colorMode.light'), dark: t('colorMode.dark'), system: t('colorMode.system') }}
+    />
+  ) : null;
   useEffect(() => {
     if (!onEngineChange) return;
     onEngineChange(controller ? { controller, store } : null);
@@ -87,6 +114,7 @@ export function ViewerApp({ config, widgets, layerAdapters, layoutThemes, onEngi
     widgets: resolved,
     map,
     mapReady: controller !== null,
+    appActions,
   });
   const Layout = theme.component;
 

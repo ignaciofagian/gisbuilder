@@ -28,14 +28,17 @@ export interface AppHeaderProps {
   app: AppInfo;
   /** Content aligned to the end of the header (widget launchers...). */
   children?: ReactNode;
+  /** App-wide buttons shown last (`slots.appActions`). */
+  actions?: ReactNode;
 }
 
 /** Full-width top header. */
-export function AppHeader({ app, children }: AppHeaderProps) {
+export function AppHeader({ app, children, actions }: AppHeaderProps) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 bg-header px-4 text-header-foreground shadow-sm">
       <AppTitle app={app} className="flex-1" />
       {children}
+      {actions}
     </header>
   );
 }

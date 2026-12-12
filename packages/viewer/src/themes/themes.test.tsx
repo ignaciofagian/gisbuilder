@@ -62,6 +62,7 @@ function Harness({ theme, widgets: inputs }: { theme: LayoutTheme; widgets?: Wid
     widgets,
     map: <div data-testid="map" />,
     mapReady: true,
+    appActions: <button type="button">App action</button>,
   });
   const Layout = theme.component;
   return (
@@ -113,6 +114,11 @@ function closeFrontPanel(): void {
 
 describe.each(LAYOUT_THEME_IDS)('%s layout theme', (id) => {
   const theme = registry.get(id)!;
+
+  it('shows the app actions next to the title', () => {
+    render(<Harness theme={theme} />);
+    expect(screen.getAllByRole('button', { name: 'App action' })).toHaveLength(1);
+  });
 
   it('renders the map once and opens, closes and keeps panels mounted', () => {
     render(<Harness theme={theme} />);

@@ -34,6 +34,7 @@ export interface UseLayoutSlotsOptions {
   widgets: readonly ResolvedWidget[];
   map: ReactNode;
   mapReady: boolean;
+  appActions: ReactNode;
 }
 
 /** Builds the theme-agnostic slots model handed to the layout theme. */
@@ -44,6 +45,7 @@ export function useLayoutSlots({
   widgets,
   map,
   mapReady,
+  appActions,
 }: UseLayoutSlotsOptions): LayoutSlots {
   const grouped = useMemo(() => groupWidgetsByPlacement(widgets), [widgets]);
 
@@ -91,7 +93,7 @@ export function useLayoutSlots({
   );
 
   return useMemo<LayoutSlots>(
-    () => ({ app: config.app, layout, map, mapReady, widgets: grouped, panels, dock }),
-    [config.app, layout, map, mapReady, grouped, panels, dock],
+    () => ({ app: config.app, layout, map, mapReady, widgets: grouped, panels, dock, appActions }),
+    [config.app, layout, map, mapReady, grouped, panels, dock, appActions],
   );
 }

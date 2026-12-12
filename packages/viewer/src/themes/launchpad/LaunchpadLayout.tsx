@@ -63,7 +63,10 @@ export function LaunchpadLayout({ slots }: LayoutThemeProps) {
           ref={titleRef}
           className="absolute top-3 left-3 z-10 max-w-[min(22rem,calc(100%-1.5rem))] rounded-lg bg-header px-3 py-2 text-header-foreground shadow-lg"
         >
-          <AppTitle app={app} compact={narrow} />
+          <div className="flex items-center gap-2">
+            <AppTitle app={app} compact={narrow} className="flex-1" />
+            {slots.appActions}
+          </div>
         </div>
         {widgets.panel.length > 0 && (
           <div
