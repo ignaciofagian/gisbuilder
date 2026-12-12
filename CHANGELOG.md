@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to GisBuilder are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version can change the `app.json` format; such changes come with an automatic migration (see [Versioning](docs/versioning.md)).
+
+## [0.1.0] - 2026-12-12
+
+First public release. GisBuilder is in beta.
+
+### Configuration
+
+- `@ignaciofagian/gisbuilder-config`: the `app.json` contract as Zod schemas, TypeScript types and a generated JSON Schema.
+- Versioned `app.json` and widget settings, upgraded step by step when a file is opened.
+
+### Viewer
+
+- Configuration-driven viewer on MapLibre GL JS, React, Tailwind CSS and shadcn/ui.
+- Layer sources: ArcGIS feature services, ArcGIS map image services with dynamic sub-layers and symbology overrides, vector styles, raster tiles, WMS and GeoJSON.
+- ArcGIS symbols and renderers drawn as MapLibre styles, with matching legends.
+- Nested layer list with map service sub-layers, scale ranges and service legends.
+- Widgets for navigation, map content, analysis, editing and output, including Search with several sources, Attribute Table with server paging, Query, Filter, Select, Measure, Chart, Time Slider, Swipe, Near Me, Info Summary, Draw, Edit, Print and Share.
+- Six layout themes: Foldable, Launchpad, Jewelry Box, Tab, Dart and Dashboard.
+- Widgets as buttons on the map, placed like Web AppBuilder on-screen widgets.
+- Light, dark and system color modes. Interface in English and Spanish.
+- OAuth 2.0 sign-in with PKCE against ArcGIS portals, and resource proxy support.
+- Opens at the map view given in the page URL.
+
+### GisBuilder Lite
+
+- The viewer as a single ES module for plain HTML pages: `<gisbuilder-app src="app.json">` or `mount()`.
+
+### Builder
+
+- Visual builder for layers, basemaps, widgets, layout and colors, next to a live preview of the real viewer.
+- Imports ArcGIS web maps and Web AppBuilder apps in the browser with [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder), with its migration report. The import service is the fallback for servers that block the browser.
+- Opens older apps and upgrades them to the current format.
+
+### Server
+
+- Self-hosted server in one Docker image: the builder, an app library, publishing under `/apps/` and export as a static site.
+
+[0.1.0]: https://github.com/ignaciofagian/gisbuilder/releases/tag/v0.1.0
