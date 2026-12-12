@@ -20,8 +20,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useLayers, useMap, useRuntimeLayerIds, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
+import { useMapExtent } from '@/core/map/use-map-extent';
 import type { WidgetProps } from '@/core/widgets/types';
-import { fitMapToBounds, type BoundingBox } from '@/lib/geometry';
+import { fitMapToBounds } from '@/lib/geometry';
 import { cn } from '@/lib/utils';
 import { downloadCsv, toCsv } from '@/lib/table/csv';
 import { DataGrid } from './DataGrid';
@@ -53,25 +54,6 @@ function useTableTargets(config: AttributeTableWidgetConfig): TableTarget[] {
       sourceLayers: (layer) => vectorSourceLayers(map, layer).map((entry) => entry.sourceLayer),
     });
   }, [map, layers, runtimeIds, sublayers, statuses, config.includeRuntimeLayers, config.layerIds]);
-}
-
-/** The visible map extent, updated after every move while `enabled`. */
-function useMapExtent(enabled: boolean): BoundingBox | null {
-  const map = useMap();
-  const [extent, setExtent] = useState<BoundingBox | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    const update = (): void => {
-      const bounds = map.getBounds();
-      setExtent([bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]);
-    };
-    update();
-    map.on('moveend', update);
-    return () => {
-      map.off('moveend', update);
-    };
-  }, [map, enabled]);
-  return enabled ? extent : null;
 }
 
 export default function AttributeTableWidget({ config, instance }: WidgetProps<AttributeTableWidgetConfig>) {

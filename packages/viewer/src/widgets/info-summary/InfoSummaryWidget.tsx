@@ -2,6 +2,7 @@ import type { InfoSummaryWidgetConfig } from '@ignaciofagian/gisbuilder-config';
 import { TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLayers, useMap } from '@/core/context';
+import { useMapExtent } from '@/core/map/use-map-extent';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
 import { useWidgetVisible } from '@/core/widgets/visibility';
@@ -11,7 +12,6 @@ import { useMapZoom } from '@/lib/use-map-zoom';
 import type { ResultItem } from '@/widgets/query/result-items';
 import { LayerSummary } from './LayerSummary';
 import { summaryLayerKey } from './summary';
-import { useQueryExtent } from './use-query-extent';
 
 interface FocusedFeature {
   layerKey: string;
@@ -37,7 +37,7 @@ export default function InfoSummaryWidget({ config, instance }: WidgetProps<Info
   // Closed panels and inactive tabs stay mounted: they neither query nor highlight.
   const panelOpen = useWidgetVisible();
   // Tracked while the panel is closed too, so reopening it never queries a stale (or no) extent.
-  const bbox = useQueryExtent(config.scope === 'extent');
+  const bbox = useMapExtent(config.scope === 'extent');
   const refreshKey = useRefreshKey(config.refreshInterval, panelOpen);
 
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(

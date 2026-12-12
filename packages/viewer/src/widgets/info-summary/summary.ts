@@ -1,33 +1,12 @@
 import type { InfoSummaryLayer, Layer, LegendSymbol, PopupField } from '@ignaciofagian/gisbuilder-config';
 import { drawnSublayerIds } from '@/core/layers/sublayers';
 import type { SublayerState } from '@/core/store/viewer-store';
-import type { BoundingBox } from '@/lib/geometry';
 import { isInScaleRange } from '@/lib/scale';
 
 /*
- * Pure helpers of the info summary widget: the query extent, which popup
+ * Pure helpers of the info summary widget: which popup
  * describes a summarized layer, and the "more features" note.
  */
-
-interface LngLatBoundsLike {
-  getWest(): number;
-  getSouth(): number;
-  getEast(): number;
-  getNorth(): number;
-}
-
-/**
- * The map extent as a WGS84 box services accept. A view showing the whole
- * world (or wrapping around the antimeridian) is widened to every longitude.
- */
-export function queryExtent(bounds: LngLatBoundsLike): BoundingBox {
-  const south = Math.max(bounds.getSouth(), -90);
-  const north = Math.min(bounds.getNorth(), 90);
-  const west = bounds.getWest();
-  const east = bounds.getEast();
-  if (east - west >= 360 || west < -180 || east > 180) return [-180, south, 180, north];
-  return [west, south, east, north];
-}
 
 /**
  * Whether a map image sub-layer is drawn at `zoom`: it and its parent groups
