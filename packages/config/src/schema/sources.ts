@@ -38,6 +38,13 @@ export const ArcGisMapImageSourceSchema = z.object({
   identify: z.boolean().default(true),
   /** Popup definitions keyed by sub-layer id. Sub-layers without one show all attributes. */
   sublayerPopups: z.record(z.string(), PopupSchema).optional(),
+  /**
+   * Symbology overrides keyed by sub-layer id: Esri JSON `drawingInfo`
+   * (`renderer`, `transparency`, `labelingInfo`), as in a web map's
+   * `layerDefinition.drawingInfo`. The server draws them through the export
+   * `dynamicLayers` parameter; services without dynamic layers keep their own symbology.
+   */
+  sublayerDrawingInfo: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 });
 
 export const RasterTilesSourceSchema = z.object({

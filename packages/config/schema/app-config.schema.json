@@ -625,6 +625,19 @@
                         }
                       }
                     }
+                  },
+                  "sublayerDrawingInfo": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
                   }
                 },
                 "required": [
