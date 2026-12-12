@@ -57,6 +57,12 @@ export const WidgetInstanceSchema = z.object({
   icon: z.string().optional(),
   enabled: z.boolean().default(true),
   placement: WidgetPlacementSchema,
+  /**
+   * Version of the format of `config`, set by the widget (see
+   * `WidgetConfigVersioning`). Omitted means 1. Older configs are upgraded
+   * when the app loads.
+   */
+  version: z.number().int().min(1).optional(),
   config: z.record(z.string(), z.unknown()).default({}),
 });
 

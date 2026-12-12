@@ -9,4 +9,5 @@ export * from './schema/auth.ts';
 export * from './schema/i18n.ts';
 export * from './schema/app.ts';
 export * from './widgets/index.ts';
+export * from './migrations/index.ts';
 export * from './parse.ts';

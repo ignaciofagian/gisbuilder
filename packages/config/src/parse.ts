@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { migrateAppConfig } from './migrations/app-migrations.ts';
 import { AppConfigSchema, type AppConfig } from './schema/app.ts';
 
 export type ParseResult<T> = { success: true; data: T } | { success: false; issues: string[] };
@@ -19,7 +20,12 @@ export function parseWithSchema<S extends z.ZodType>(schema: S, input: unknown):
     : { success: false, issues: formatIssues(result.error) };
 }
 
-/** Validates unknown input against the app config schema, applying defaults. */
+/**
+ * Upgrades unknown input to the current schema version (see
+ * `migrateAppConfig`), then validates it, applying defaults.
+ */
 export function parseAppConfig(input: unknown): ParseResult<AppConfig> {
-  return parseWithSchema(AppConfigSchema, input);
+  const migrated = migrateAppConfig(input);
+  if (!migrated.success) return migrated;
+  return parseWithSchema(AppConfigSchema, migrated.document);
 }
