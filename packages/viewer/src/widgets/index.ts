@@ -9,6 +9,8 @@ import { coordinatesWidget } from './coordinates';
 import { drawWidget } from './draw';
 import { editWidget } from './edit';
 import { filterWidget } from './filter';
+import { extentNavigateWidget } from './extent-navigate';
+import { fullscreenWidget } from './fullscreen';
 import { homeWidget } from './home';
 import { layerListWidget } from './layer-list';
 import { legendWidget } from './legend';
@@ -20,6 +22,7 @@ import { queryWidget } from './query';
 import { scaleBarWidget } from './scale-bar';
 import { searchWidget } from './search';
 import { selectWidget } from './select';
+import { shareWidget } from './share';
 import { splashWidget } from './splash';
 import { swipeWidget } from './swipe';
 import { zoomWidget } from './zoom';
@@ -41,6 +44,8 @@ export function createDefaultWidgetRegistry(): WidgetRegistry {
     .register(drawWidget)
     .register(editWidget)
     .register(filterWidget)
+    .register(extentNavigateWidget)
+    .register(fullscreenWidget)
     .register(homeWidget)
     .register(layerListWidget)
     .register(legendWidget)
@@ -52,6 +57,7 @@ export function createDefaultWidgetRegistry(): WidgetRegistry {
     .register(scaleBarWidget)
     .register(searchWidget)
     .register(selectWidget)
+    .register(shareWidget)
     .register(splashWidget)
     .register(swipeWidget)
     .register(zoomWidget);

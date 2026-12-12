@@ -1,0 +1,10 @@
+{
+  "title": "Compartir",
+  "description": "Envía un enlace a este mapa.",
+  "link": "Enlace",
+  "copy": "Copiar enlace",
+  "copied": "Copiado",
+  "viewIncluded": "El enlace abre el mapa en la vista actual.",
+  "shareVia": "Compartir…",
+  "email": "Correo"
+}

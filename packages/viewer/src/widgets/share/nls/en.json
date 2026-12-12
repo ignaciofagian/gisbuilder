@@ -1,0 +1,10 @@
+{
+  "title": "Share",
+  "description": "Send a link to this map.",
+  "link": "Link",
+  "copy": "Copy link",
+  "copied": "Copied",
+  "viewIncluded": "The link opens the map at the current view.",
+  "shareVia": "Share…",
+  "email": "Email"
+}

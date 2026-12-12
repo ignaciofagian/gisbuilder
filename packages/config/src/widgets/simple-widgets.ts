@@ -85,3 +85,27 @@ export type Bookmark = z.infer<typeof BookmarkSchema>;
 export type BookmarksWidgetConfig = z.infer<typeof BookmarksWidgetConfigSchema>;
 export type AboutWidgetConfig = z.infer<typeof AboutWidgetConfigSchema>;
 export type SplashWidgetConfig = z.infer<typeof SplashWidgetConfigSchema>;
+
+/** Toggles full-screen display of the app. */
+export const FullscreenWidgetConfigSchema = z.object({});
+
+/** Previous and next view buttons (Web AppBuilder's Extent Navigate). */
+export const ExtentNavigateWidgetConfigSchema = z.object({
+  /** How many past views are remembered. */
+  historySize: z.number().int().min(2).max(100).default(30),
+});
+
+export const ShareChannelSchema = z.enum(['copy', 'email', 'x', 'facebook', 'linkedin']);
+
+/** Shares a link to the app, optionally at the current view. */
+export const ShareWidgetConfigSchema = z.object({
+  /** Put the current map view in the shared link. */
+  includeView: z.boolean().default(true),
+  /** Ways to share, in order. The device share sheet is offered too when available. */
+  channels: z.array(ShareChannelSchema).min(1).default(['copy', 'email', 'x', 'facebook', 'linkedin']),
+});
+
+export type FullscreenWidgetConfig = z.infer<typeof FullscreenWidgetConfigSchema>;
+export type ExtentNavigateWidgetConfig = z.infer<typeof ExtentNavigateWidgetConfigSchema>;
+export type ShareChannel = z.infer<typeof ShareChannelSchema>;
+export type ShareWidgetConfig = z.infer<typeof ShareWidgetConfigSchema>;
