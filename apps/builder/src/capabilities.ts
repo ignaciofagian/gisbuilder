@@ -14,6 +14,8 @@ export interface Capabilities {
   serviceImport: boolean;
   /** Apps are saved on the server, published under /apps/ and exported as sites (the self-hosted server). */
   appLibrary: boolean;
+  /** Version of the self-hosted server, when there is one. */
+  serverVersion?: string;
 }
 
 const NONE: Capabilities = {

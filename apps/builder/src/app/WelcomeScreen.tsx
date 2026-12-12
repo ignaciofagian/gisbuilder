@@ -11,8 +11,9 @@ import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { ImportAppDialog } from '~/migration/ImportAppDialog';
 import type { MigrationReport } from '~/state/app-import';
 import { createApp, type LibraryApp } from '~/state/library';
-import { AppLibrary } from './AppLibrary';
+import { AppLibrary } from './library/AppLibrary';
 import { BuilderColorModeMenu } from './color-mode';
+import { VersionFooter } from './VersionFooter';
 import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
 import { goToSection } from '~/router';
 import { useBuilder } from '~/state/store';
@@ -215,6 +216,7 @@ export function WelcomeScreen() {
           className="hidden"
           onChange={(event) => void openFile(event.target.files?.[0])}
         />
+        <VersionFooter />
       </div>
     </main>
   );
