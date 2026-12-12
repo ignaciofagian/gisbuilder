@@ -127,14 +127,15 @@ function containsMap(node: DashboardNode): boolean {
   return node.type !== 'widgets' && node.children.some(containsMap);
 }
 
+/** Flex classes of a node: in the single column it spans the width, and the branch holding the map comes first. */
+function flowClassName(node: DashboardNode, narrow: boolean): string | undefined {
+  if (narrow) return cn('self-stretch', containsMap(node) && '-order-1');
+  return node.size === undefined ? 'flex-1' : undefined;
+}
+
 function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
   const style = sizeStyle(node.size, narrow);
-  // In the single column, every node spans the width, and the branch holding the map comes first.
-  const grow = narrow
-    ? cn('w-auto self-stretch', containsMap(node) && '-order-1')
-    : node.size === undefined
-      ? 'flex-1'
-      : undefined;
+  const flow = flowClassName(node, narrow);
 
   if (node.type === 'map') {
     return (
@@ -142,8 +143,8 @@ function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
         style={style}
         className={cn(
           'relative flex min-h-0 min-w-0 overflow-hidden rounded-md border bg-background p-0',
-          narrow ? 'm-1.5 h-[50dvh] shrink-0' : 'm-1.5',
-          grow,
+          narrow ? 'm-1.5 h-[60dvh] shrink-0' : 'm-1.5',
+          flow,
         )}
       >
         {renderMap()}
@@ -158,7 +159,7 @@ function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
         widgets={cardWidgets}
         slots={slots}
         style={style}
-        className={cn(narrow ? 'm-1.5 max-h-[70vh] min-h-56 shrink-0' : 'm-1.5 min-h-32 min-w-56', grow)}
+        className={cn(narrow ? 'm-1.5 max-h-[70vh] min-h-56 shrink-0' : 'm-1.5 min-h-32 min-w-56', flow)}
       />
     );
   }
@@ -170,7 +171,7 @@ function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
         'flex min-h-0 min-w-0',
         narrow || node.type === 'column' ? 'flex-col' : 'flex-row',
         narrow && 'shrink-0',
-        grow,
+        flow,
       )}
     >
       {node.children.map((child, index) => (

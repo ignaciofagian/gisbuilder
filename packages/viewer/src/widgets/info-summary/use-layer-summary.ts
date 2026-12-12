@@ -75,7 +75,6 @@ export interface LayerSummaryState {
  */
 export function useLayerSummary(target: LayerTarget, request: LayerSummaryRequest): LayerSummaryState {
   const { active, listFeatures, bbox, maxFeatures, orderBy, refreshKey } = request;
-  // Counts what the map shows: the filters other widgets put on the layer apply too.
   const where = useRuntimeWhere(target.layer, target.sublayer) ?? '1=1';
   const spatial = bbox ? { bbox } : {};
   const key = active

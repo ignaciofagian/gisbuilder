@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { NARROW_QUERY } from '@/lib/media-query';
 
-/** Tailwind's `sm` breakpoint: below it, themes switch to their narrow (mobile) presentation. */
-export const NARROW_QUERY = '(max-width: 639px)';
+export { NARROW_QUERY };
 
 /** Subscribes to a CSS media query. */
 export function useMediaQuery(query: string): boolean {

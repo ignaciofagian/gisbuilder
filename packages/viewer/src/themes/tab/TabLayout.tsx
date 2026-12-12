@@ -63,7 +63,6 @@ export function TabLayout({ slots }: LayoutThemeProps) {
       {layout.header && <AppHeader app={app} actions={slots.appActions} />}
       <div className={cn('relative flex min-h-0 flex-1', !left && 'flex-row-reverse')}>
         {widgets.panel.length > 0 && (
-          // On narrow screens the collapsed strip keeps its room and the expanded sidebar overlays the map.
           <div className={cn('relative z-20 flex shrink-0', narrow && COLLAPSED_CLASS_NAME)}>
             <aside
               aria-label={t('sidebar.label')}

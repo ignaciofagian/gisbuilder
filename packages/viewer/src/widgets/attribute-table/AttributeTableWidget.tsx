@@ -90,7 +90,6 @@ export default function AttributeTableWidget({ config, instance }: WidgetProps<A
   const [sort, setSort] = useState<ColumnSort | null>(null);
   const ids = { layer: useId(), search: useId(), extent: useId() };
 
-  // The rows follow the filters other widgets put on the layer (filter widget, time slider...).
   const runtimeWhere = useRuntimeWhere(
     target?.layer,
     target?.kind === 'arcgis' ? target.sublayerId : undefined,

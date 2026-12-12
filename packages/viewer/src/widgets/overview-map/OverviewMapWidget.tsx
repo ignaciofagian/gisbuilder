@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useAppConfig, useMap, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
-import { NARROW_QUERY } from '@/themes/building-blocks/hooks';
 import { resolveThemeColor } from '@/lib/css-color';
+import { isNarrowScreen } from '@/lib/media-query';
 import { useStableValue } from '@/lib/use-stable-value';
 import { cn } from '@/lib/utils';
 import { basemapStyle, draggedCenter, overviewZoom, viewportPolygon } from './extent';
@@ -23,17 +23,13 @@ interface Drag {
   moved: boolean;
 }
 
-function isNarrowScreen(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.(NARROW_QUERY).matches === true;
-}
-
 export default function OverviewMapWidget({ config }: WidgetProps<OverviewMapWidgetConfig>) {
   const main = useMap();
   const { t } = useWidgetTranslation();
   const appConfig = useAppConfig();
   const activeBasemapId = useViewerStore((state) => state.activeBasemapId);
   const corner = useMapCorner();
-  // On phones the inset starts collapsed, as in WAB: it would cover much of a small map.
+  // Collapsed on phones, as in WAB.
   const [expanded, setExpanded] = useState(() => config.expandedOnStart && !isNarrowScreen());
   const container = useRef<HTMLDivElement>(null);
   const overview = useRef<MapLibreMap | null>(null);

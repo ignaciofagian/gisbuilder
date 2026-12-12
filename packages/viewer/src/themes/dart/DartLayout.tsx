@@ -117,7 +117,6 @@ export function DartLayout({ slots }: LayoutThemeProps) {
           narrow={
             narrow
               ? {
-                  // Half the map, so tools that work on it (measure, draw, select...) leave it in sight.
                   normal: {
                     className: 'inset-x-0',
                     style: { bottom: panelBottom, height: `min(55%, 100% - ${panelBottom}px)` },

@@ -9,7 +9,7 @@ export const OverviewMapWidgetConfigSchema = z.object({
   /** Inset size in CSS pixels. */
   width: z.number().int().min(80).max(480).default(200),
   height: z.number().int().min(60).max(480).default(140),
-  /** Show the inset expanded when the app starts (on wide screens: on phones it starts collapsed). */
+  /** Show the inset expanded when the app starts. On phones it always starts collapsed. */
   expandedOnStart: z.boolean().default(true),
   /** Color of the extent box. The theme's primary color when omitted. */
   boxColor: CssColorSchema.optional(),
