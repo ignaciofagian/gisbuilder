@@ -1,5 +1,5 @@
-import type { Basemap } from '@ignaciofagian/gisbuilder-config';
-import type { SpriteSpecification, StyleSpecification } from 'maplibre-gl';
+import type { Basemap, BasemapUnderlay } from '@ignaciofagian/gisbuilder-config';
+import type { LayerSpecification, SpriteSpecification, StyleSpecification } from 'maplibre-gl';
 import { isOperationalId } from './ids';
 import { loadStyle } from './style-loader';
 
@@ -28,7 +28,39 @@ export async function resolveBasemapStyle(
   }
 
   const style = await loadStyle(source.url, signal);
-  return { ...style, glyphs: style.glyphs ?? defaultGlyphs };
+  return withUnderlays({ ...style, glyphs: style.glyphs ?? defaultGlyphs }, source.underlays);
+}
+
+/** Inserts raster underlays right above the style's leading background layers. */
+export function withUnderlays(
+  style: StyleSpecification,
+  underlays: readonly BasemapUnderlay[],
+): StyleSpecification {
+  if (underlays.length === 0) return style;
+  const sources: StyleSpecification['sources'] = { ...style.sources };
+  const layers: LayerSpecification[] = underlays.map((underlay, index) => {
+    const id = `basemap-underlay-${index}`;
+    sources[id] = {
+      type: 'raster',
+      tiles: underlay.tiles,
+      tileSize: underlay.tileSize,
+      ...(underlay.attribution ? { attribution: underlay.attribution } : {}),
+      ...(underlay.maxZoom !== undefined ? { maxzoom: underlay.maxZoom } : {}),
+    };
+    return {
+      id,
+      type: 'raster',
+      source: id,
+      ...(underlay.opacity < 1 ? { paint: { 'raster-opacity': underlay.opacity } } : {}),
+    };
+  });
+  let insertAt = 0;
+  while (style.layers[insertAt]?.type === 'background') insertAt += 1;
+  return {
+    ...style,
+    sources,
+    layers: [...style.layers.slice(0, insertAt), ...layers, ...style.layers.slice(insertAt)],
+  };
 }
 
 type SpriteEntry = { id: string; url: string };

@@ -12,11 +12,27 @@ export const RasterBasemapSourceSchema = z.object({
   maxZoom: ZoomSchema.optional(),
 });
 
+/** A raster drawn beneath a style basemap's own layers, e.g. a hillshade. */
+export const BasemapUnderlaySchema = z.object({
+  tiles: z.array(z.string().min(1)).min(1),
+  tileSize: z.number().int().positive().default(256),
+  attribution: z.string().optional(),
+  maxZoom: ZoomSchema.optional(),
+  opacity: z.number().min(0).max(1).default(1),
+});
+
 export const StyleBasemapSourceSchema = z.object({
   type: z.literal('style'),
   /** URL of a MapLibre (or ArcGIS vector tile) style document. */
   url: z.string().min(1),
+  /**
+   * Rasters drawn under the style's layers (above its background), bottom
+   * first. ArcGIS basemaps often combine a hillshade with a vector style.
+   */
+  underlays: z.array(BasemapUnderlaySchema).default([]),
 });
+
+export type BasemapUnderlay = z.infer<typeof BasemapUnderlaySchema>;
 
 export const BasemapSchema = z.object({
   id: IdSchema,
