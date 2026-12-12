@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'maplibre-gl/dist/maplibre-gl.css';
+/* In a layer, so Tailwind utilities (such as the map container's `absolute inset-0`) win over MapLibre's defaults. */
+@import 'maplibre-gl/dist/maplibre-gl.css' layer(components);
 
 @custom-variant dark (&:is(.dark *));
 
