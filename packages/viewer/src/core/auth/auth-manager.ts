@@ -1,5 +1,6 @@
 import type { Auth, AuthPortal } from '@ignaciofagian/gisbuilder-config';
-import { ArcGISIdentityManager } from '@esri/arcgis-rest-request';
+import type * as ArcGisRest from '@esri/arcgis-rest-request';
+import type { ArcGISIdentityManager } from '@esri/arcgis-rest-request';
 import type { NetworkInterceptor, PreparedRequest } from './network';
 import {
   hasUrlPrefix,
@@ -95,6 +96,14 @@ const EMPTY_SNAPSHOT: AuthSnapshot = { sessions: [], portals: [] };
  * verified as federated with it, to signed-in stand-alone servers and to the
  * URL prefixes of API keys: never to other hosts.
  */
+/**
+ * Esri's identity manager, downloaded when someone signs in to a portal or a
+ * saved portal session is restored, not with every app.
+ */
+function loadArcGisRest(): Promise<typeof ArcGisRest> {
+  return import('@esri/arcgis-rest-request');
+}
+
 export class AuthManager implements NetworkInterceptor {
   private config: Auth | undefined;
   private configKey = '';
@@ -129,7 +138,7 @@ export class AuthManager implements NetworkInterceptor {
     this.resolved.clear();
     this.unrelated.clear();
     this.declined.clear();
-    this.restore();
+    await this.restore();
     this.publish();
 
     const firstPortal = config?.portals[0];
@@ -367,6 +376,7 @@ export class AuthManager implements NetworkInterceptor {
       pkce: true,
     };
     localStorage.setItem(OAUTH_PENDING_KEY, JSON.stringify(options));
+    const { ArcGISIdentityManager } = await loadArcGisRest();
     const identity = await ArcGISIdentityManager.beginOAuth2(options);
     if (!identity) throw new SignInError('windowBlocked', 'The sign-in window could not be opened.');
     this.addIdentity(target.portalUrl, identity);
@@ -374,6 +384,7 @@ export class AuthManager implements NetworkInterceptor {
 
   private async passwordSignIn(target: SignInTarget, username: string, password: string): Promise<void> {
     if (target.kind === 'portal') {
+      const { ArcGISIdentityManager } = await loadArcGisRest();
       const identity = await ArcGISIdentityManager.signIn({
         username,
         password,
@@ -444,12 +455,14 @@ export class AuthManager implements NetworkInterceptor {
     storage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  private restore(): void {
+  private async restore(): Promise<void> {
     const raw = this.storage()?.getItem(STORAGE_KEY);
     if (!raw) return;
     try {
       const state = JSON.parse(raw) as StoredState;
+      const { ArcGISIdentityManager } = state.identities?.length ? await loadArcGisRest() : {};
       for (const serialized of state.identities ?? []) {
+        if (!ArcGISIdentityManager) break;
         const identity = ArcGISIdentityManager.deserialize(serialized);
         const expired =
           identity.tokenExpires && identity.tokenExpires.getTime() < Date.now() && !identity.canRefresh;
