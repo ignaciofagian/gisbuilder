@@ -89,6 +89,17 @@ Versioning:
 
 ## Viewer
 
+### GisBuilder Lite
+
+The viewer also builds as a single script for plain HTML pages, with no build step:
+
+```html
+<script type="module" src="https://cdn.example.com/gisbuilder/0.1.0/gisbuilder.js"></script>
+<gisbuilder-app src="./app.json"></gisbuilder-app>
+```
+
+Build it with `pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite`. See [GisBuilder Lite](packages/viewer/docs/lite.md) for inline configs, the JavaScript API, hosting and sizes.
+
 ### Layer sources
 
 | Source             | Description                                                |
