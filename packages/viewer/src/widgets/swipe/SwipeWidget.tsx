@@ -19,6 +19,7 @@ import {
   useViewerStore,
 } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
+import { isLayerDrawn } from '@/core/store/viewer-store';
 import type { WidgetProps } from '@/core/widgets/types';
 import { cn } from '@/lib/utils';
 import { positionFromKey, positionFromPointer, swipeClipPath } from './swipe-math';
@@ -85,11 +86,14 @@ export default function SwipeWidget({ config, instance }: WidgetProps<SwipeWidge
       main,
       container: inner,
       getStyleLayerIds: styleLayerIds,
+      // Any app layer, not only the swiped ones: a layer just taken out of the swipe is
+      // restored on the main map with this. Groups count too (isLayerDrawn).
       isStyleLayerVisible: (styleLayerId) => {
-        const layerId = swipedRef.current.find((id) =>
+        const state = store.getState();
+        const layerId = Object.keys(state.layers).find((id) =>
           controller.layers.getStyleLayerIds(id).includes(styleLayerId),
         );
-        return layerId !== undefined && store.getState().layers[layerId]?.visible === true;
+        return layerId !== undefined && isLayerDrawn(state, layerId);
       },
     });
     overlay.current = created;
