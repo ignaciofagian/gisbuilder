@@ -13,6 +13,9 @@ describe('searchWhere', () => {
       "(UPPER(NAME) LIKE UPPER('%O''Higgins%'))",
     );
     expect(searchWhere('Centro', ['NAME'], fields, true)).toBe("(NAME = 'Centro')");
+    expect(searchWhere('ROAD_1', ['NAME'], fields, false)).toBe(
+      "(UPPER(NAME) LIKE UPPER('%ROAD\\_1%') ESCAPE '\\')",
+    );
   });
 
   it('matches numeric fields only when the text is a number', () => {

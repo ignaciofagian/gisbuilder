@@ -9,6 +9,7 @@ import {
   type FieldInfo,
 } from '@/lib/arcgis-rest';
 import { trimTrailingSlash, withQuery } from '@/lib/url';
+import { escapeLike } from '@/lib/where-template';
 import type { SearchProvider, SearchResult } from './types';
 
 interface GeocodeCandidate {
@@ -131,7 +132,11 @@ export function searchWhere(
     // Without the service's field list, every field is searched as text.
     const type = fields ? types.get(name.toLowerCase()) : 'esriFieldTypeString';
     if (type && TEXT_FIELD_TYPES.has(type)) {
-      return [exactMatch ? `${name} = '${value}'` : `UPPER(${name}) LIKE UPPER('%${value}%')`];
+      if (exactMatch) return [`${name} = '${value}'`];
+      // Typed % and _ are searched as such, not as wildcards.
+      const pattern = escapeSql(escapeLike(text));
+      const escape = pattern === value ? '' : " ESCAPE '\\'";
+      return [`UPPER(${name}) LIKE UPPER('%${pattern}%')${escape}`];
     }
     if (type && NUMERIC_FIELD_TYPES.has(type) && text.trim() !== '' && Number.isFinite(number)) {
       return [`${name} = ${number}`];
@@ -163,8 +168,13 @@ function layerSearch(source: Extract<SearchSource, { type: 'layer' }>, config: A
     : undefined;
   const appSource = layer?.source.type === 'arcgis-feature' ? layer.source : undefined;
   const url = appSource?.url ?? source.url;
-  if (!url)
-    throw new Error(`Search source "${source.title}" must reference an arcgis-feature layer or a URL`);
+  if (!url) {
+    // Reported in this source's results; the other sources keep working.
+    const problem = new Error(
+      `Search source "${source.title}" must reference an arcgis-feature layer or a URL`,
+    );
+    return { title: source.title, placeholder: source.placeholder, search: () => Promise.reject(problem) };
+  }
   const baseWhere = appSource?.where ?? '1=1';
   const displayField = source.displayField ?? source.searchFields[0]!;
 
