@@ -5,10 +5,11 @@ import { getFeatureLayerInfo, queryFeaturesAsGeoJson } from '@/lib/arcgis-rest';
 import { debounce, errorMessage, isAbortError } from '@/lib/async';
 import { rendererToStyle } from '@/lib/esri-renderer-style';
 import type { EsriDrawingInfo } from '@/lib/esri-symbols';
+import { labelPoints } from '@/lib/label-points';
 import { addMapImages } from '@/lib/map-images';
 import { scaleRangeToZoomRange } from '@/lib/scale';
 import { combineWhere } from '../filters';
-import { addStyleLayers } from '../style-layers';
+import { addStyleLayers, isPointLabelLayer } from '../style-layers';
 import type { LayerAdapter } from '../types';
 
 const EMPTY_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -81,7 +82,13 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
       data: EMPTY_COLLECTION,
       ...(layer.attribution ? { attribution: layer.attribution } : {}),
     });
-    const styleLayerIds = addStyleLayers(context, style);
+    // Labels are drawn from one point per feature, so polygons are labeled once.
+    const labelSourceId = `${sourceId}__labels`;
+    const hasLabels = style.some(isPointLabelLayer);
+    if (hasLabels) map.addSource(labelSourceId, { type: 'geojson', data: EMPTY_COLLECTION });
+    const styleLayerIds = addStyleLayers(context, style, (styleLayer) =>
+      hasLabels && isPointLabelLayer(styleLayer) ? labelSourceId : sourceId,
+    );
 
     let visible = layer.visible;
     let loaded = false;
@@ -116,6 +123,7 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
           AbortSignal.any([signal, current.signal]),
         );
         map.getSource<GeoJSONSource>(sourceId)?.setData(collection);
+        if (hasLabels) map.getSource<GeoJSONSource>(labelSourceId)?.setData(labelPoints(collection));
         loaded = true;
         // Points and full-resolution data never need reloading for detail.
         if (current === request) requestedOffset = generalizedBy ?? 0;
