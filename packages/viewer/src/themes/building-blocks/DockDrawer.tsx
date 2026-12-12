@@ -90,7 +90,12 @@ export function DockDrawer({ slots, className }: DockDrawerProps) {
               hidden={widget.instance.id !== active.instance.id}
               className="h-full"
             >
-              {mapReady && <WidgetHost widget={widget} />}
+              {mapReady && (
+                <WidgetHost
+                  widget={widget}
+                  visible={dock.open && widget.instance.id === active.instance.id}
+                />
+              )}
             </div>
           ))}
       </div>

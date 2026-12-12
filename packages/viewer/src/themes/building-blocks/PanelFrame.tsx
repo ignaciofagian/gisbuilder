@@ -80,7 +80,11 @@ export function PanelFrame({
           </Button>
         )}
       </div>
-      <ScrollArea className="min-h-0 flex-1">{children}</ScrollArea>
+      {/* Radix wraps the content in a `display: table` box that grows to the
+          longest line; a block keeps widget content within the panel width. */}
+      <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:!block">
+        {children}
+      </ScrollArea>
     </section>
   );
 }
@@ -89,17 +93,20 @@ export function PanelFrame({
 export function PanelBody({
   widget,
   mapReady,
-  hidden,
+  hidden = false,
+  containerOpen = true,
 }: {
   widget: ResolvedWidget;
   mapReady: boolean;
   hidden?: boolean;
+  /** False while the panel around this body is closed but kept mounted. */
+  containerOpen?: boolean;
 }) {
   const { t } = useCoreTranslation();
   return (
     <div hidden={hidden} className="p-4">
       {mapReady ? (
-        <WidgetHost widget={widget} />
+        <WidgetHost widget={widget} visible={containerOpen && !hidden} />
       ) : (
         <div className="flex justify-center p-2 text-muted-foreground">
           <LoaderCircleIcon className="size-5 animate-spin" aria-label={t('panel.loadingMap')} />

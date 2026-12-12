@@ -291,7 +291,7 @@ export function FloatingPanel({
         }
         className={cn('size-full', draggable ? 'rounded-lg border shadow-xl' : 'border-t shadow-2xl')}
       >
-        <PanelBody widget={widget} mapReady={mapReady} />
+        <PanelBody widget={widget} mapReady={mapReady} containerOpen={open} />
       </PanelFrame>
       {canResize && (
         <span

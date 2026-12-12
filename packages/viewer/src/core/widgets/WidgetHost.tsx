@@ -2,6 +2,7 @@ import { LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
 import { Component, Suspense, type ErrorInfo, type ReactNode } from 'react';
 import { useCoreTranslation, WidgetTranslationScope } from '../i18n/react';
 import type { ResolvedWidget } from './resolve';
+import { WidgetVisibilityContext } from './visibility';
 
 interface WidgetErrorBoundaryProps {
   widgetId: string;
@@ -54,8 +55,9 @@ function WidgetFallback() {
 /**
  * Renders one widget instance with error isolation and lazy-loading support.
  * The widget's translations load inside the same Suspense boundary as its code.
+ * `visible` tells the widget whether its container shows it (see `useWidgetVisible`).
  */
-export function WidgetHost({ widget }: { widget: ResolvedWidget }) {
+export function WidgetHost({ widget, visible = true }: { widget: ResolvedWidget; visible?: boolean }) {
   const { t } = useCoreTranslation();
   if (widget.status === 'error') {
     return <WidgetError message={t('widgetHost.error', { title: widget.title, message: widget.error })} />;
@@ -63,12 +65,14 @@ export function WidgetHost({ widget }: { widget: ResolvedWidget }) {
   const { definition, instance, config } = widget;
   const WidgetComponent = definition.component;
   return (
-    <WidgetErrorBoundary widgetId={instance.id}>
-      <Suspense fallback={<WidgetFallback />}>
-        <WidgetTranslationScope type={definition.type} messages={definition.messages}>
-          <WidgetComponent config={config} instance={instance} />
-        </WidgetTranslationScope>
-      </Suspense>
-    </WidgetErrorBoundary>
+    <WidgetVisibilityContext value={visible}>
+      <WidgetErrorBoundary widgetId={instance.id}>
+        <Suspense fallback={<WidgetFallback />}>
+          <WidgetTranslationScope type={definition.type} messages={definition.messages}>
+            <WidgetComponent config={config} instance={instance} />
+          </WidgetTranslationScope>
+        </Suspense>
+      </WidgetErrorBoundary>
+    </WidgetVisibilityContext>
   );
 }

@@ -15,6 +15,7 @@ import { createViewerStore } from '@/core/store/viewer-store';
 import { WidgetRegistry } from '@/core/widgets/registry';
 import { resolveWidgets } from '@/core/widgets/resolve';
 import { defineWidget } from '@/core/widgets/types';
+import { useWidgetVisible } from '@/core/widgets/visibility';
 import { createDefaultLayoutThemeRegistry } from './index';
 import type { LayoutTheme } from './types';
 
@@ -24,7 +25,9 @@ const fakeWidget = defineWidget({
   icon: PuzzleIcon,
   configSchema: z.object({}),
   placements: ['panel', 'dock'],
-  component: ({ instance }) => <p>Body of {instance.id}</p>,
+  component: function FakeWidget({ instance }) {
+    return <p data-visible={String(useWidgetVisible())}>Body of {instance.id}</p>;
+  },
 });
 
 const WIDGETS: WidgetInstanceInput[] = [
@@ -115,6 +118,11 @@ function isShown(element: HTMLElement): boolean {
   return element.closest('[hidden]') === null;
 }
 
+/** What the widget itself is told (`useWidgetVisible`) about being on screen. */
+function toldVisible(body: HTMLElement): boolean {
+  return body.dataset.visible === 'true';
+}
+
 /** Closes the front panel: its close button, or collapsing the sidebar in the Tab theme (no close button). */
 function closeFrontPanel(): void {
   const close = screen.queryAllByRole('button', { name: 'Close panel' })[0];
@@ -138,10 +146,12 @@ describe.each(LAYOUT_THEME_IDS)('%s layout theme', (id) => {
     fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
     const body = screen.getByText('Body of layers');
     expect(isShown(body)).toBe(true);
+    expect(toldVisible(body)).toBe(true);
     expect(screen.getByRole('button', { name: 'Layers' }).getAttribute('aria-pressed')).toBe('true');
 
     closeFrontPanel();
     expect(isShown(screen.getByText('Body of layers'))).toBe(false);
+    expect(toldVisible(screen.getByText('Body of layers'))).toBe(false);
     expect(screen.getByRole('button', { name: 'Layers' }).getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -163,8 +173,10 @@ describe.each(LAYOUT_THEME_IDS)('%s layout theme', (id) => {
     fireEvent.click(within(drawer).getByRole('tab', { name: 'Chart' }));
     expect(within(drawer).getByRole('tab', { name: 'Chart' }).getAttribute('aria-selected')).toBe('true');
     expect(isShown(screen.getByText('Body of chart'))).toBe(true);
+    expect(toldVisible(screen.getByText('Body of chart'))).toBe(true);
     fireEvent.click(within(drawer).getByRole('button', { name: 'Collapse drawer' }));
     expect(isShown(screen.getByText('Body of chart'))).toBe(false);
+    expect(toldVisible(screen.getByText('Body of chart'))).toBe(false);
   });
 });
 
