@@ -6,6 +6,7 @@ import { addRasterLayer } from '../style-layers';
 import {
   drawnSublayerIds,
   initialVisibleSublayers,
+  isGroupSublayer,
   parseSublayerInfos,
   type ServiceLayerEntry,
   type SublayerInfo,
@@ -18,10 +19,40 @@ interface IdentifyResponse {
 
 interface MapServiceInfo {
   layers?: ServiceLayerEntry[];
+  /** Whether `export` accepts `dynamicLayers` (per-request symbology). */
+  supportsDynamicLayers?: boolean;
 }
 
 /** No sub-layer has this id: `show:-1` draws nothing, unlike an empty list (the service defaults). */
 const NOTHING = '-1';
+
+/**
+ * The export `dynamicLayers` value: every drawn sub-layer in service order
+ * (first on top), with its symbology override and definition expression.
+ * The server ignores `layers` and `layerDefs` when this is sent.
+ */
+export function dynamicLayersParam(
+  drawn: readonly number[],
+  infos: readonly SublayerInfo[],
+  drawingInfo: Readonly<Record<string, unknown>>,
+  layerDefs: Readonly<Record<string, string>> | undefined,
+): string {
+  const byId = new Map(infos.map((info) => [info.id, info]));
+  return JSON.stringify(
+    drawn.map((id) => {
+      const info = byId.get(id);
+      return {
+        id,
+        source: { type: 'mapLayer', mapLayerId: id },
+        ...(drawingInfo[id] ? { drawingInfo: drawingInfo[id] } : {}),
+        ...(layerDefs?.[id] ? { definitionExpression: layerDefs[id] } : {}),
+        // Dynamic layers do not inherit the source layer's scale range.
+        ...(info?.minScale ? { minScale: info.minScale } : {}),
+        ...(info?.maxScale ? { maxScale: info.maxScale } : {}),
+      };
+    }),
+  );
+}
 
 /**
  * Draws a dynamic ArcGIS MapServer through its `export` operation, tiled in
@@ -35,10 +66,8 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
     const source = layer.source;
     const serviceUrl = trimTrailingSlash(source.url);
     // Configured definitions ANDed with the runtime filter; updated when the filter changes.
-    const currentLayerDefs = (): string | undefined => {
-      const defs = combineLayerDefs(source.layerDefs, context.getFilter(), source.sublayers);
-      return defs ? JSON.stringify(defs) : undefined;
-    };
+    const currentLayerDefs = (): Record<string, string> | undefined =>
+      combineLayerDefs(source.layerDefs, context.getFilter(), source.sublayers);
     let layerDefs = currentLayerDefs();
 
     const params = new URLSearchParams({
@@ -52,20 +81,35 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
     });
     // Sub-layers to draw: the configured ids until the service tree is known.
     let drawn: readonly number[] | undefined = source.sublayers;
+    // Sub-layers with a symbology override the service can draw (known once the metadata is read).
+    let customSymbology: number[] = [];
+    let infos: SublayerInfo[] = [];
     const tileUrl = (): string => {
       const tileParams = new URLSearchParams(params);
-      if (drawn) tileParams.set('layers', `show:${drawn.length > 0 ? drawn.join(',') : NOTHING}`);
-      if (layerDefs) tileParams.set('layerDefs', layerDefs);
+      if (drawn && drawn.some((id) => customSymbology.includes(id))) {
+        tileParams.set(
+          'dynamicLayers',
+          dynamicLayersParam(drawn, infos, source.sublayerDrawingInfo ?? {}, layerDefs),
+        );
+      } else {
+        if (drawn) tileParams.set('layers', `show:${drawn.length > 0 ? drawn.join(',') : NOTHING}`);
+        if (layerDefs) tileParams.set('layerDefs', JSON.stringify(layerDefs));
+      }
       // The bbox placeholder must not be URL-encoded, so it is appended verbatim.
       return `${serviceUrl}/export?${tileParams.toString()}&bbox={bbox-epsg-3857}`;
     };
 
     // Reading the service metadata first lets secured services ask for sign-in
     // before tiles are requested (tile requests cannot trigger a sign-in).
-    let infos: SublayerInfo[] = [];
     try {
       const info = await arcgisRequest<MapServiceInfo>(serviceUrl, {}, context.signal);
       infos = parseSublayerInfos(info.layers);
+      if (info.supportsDynamicLayers) {
+        const leaves = new Set(infos.filter((entry) => !isGroupSublayer(entry)).map((entry) => entry.id));
+        customSymbology = Object.keys(source.sublayerDrawingInfo ?? {})
+          .map(Number)
+          .filter((id) => leaves.has(id));
+      }
     } catch (error) {
       context.reportStatus('error', error instanceof Error ? error.message : String(error));
     }
@@ -84,7 +128,7 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
     const sublayerHandle =
       infos.length > 0
         ? {
-            sublayers: { infos, initialVisible },
+            sublayers: { infos, initialVisible, customSymbology },
             onSublayerVisibilityChange(visible: readonly number[]) {
               const next = drawnSublayerIds(infos, visible);
               if (drawn && next.length === drawn.length && next.every((id, index) => drawn![index] === id))
@@ -114,7 +158,7 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
             geometryType: 'esriGeometryPoint',
             sr: 4326,
             layers: drawn ? `visible:${drawn.join(',')}` : 'visible',
-            layerDefs,
+            layerDefs: layerDefs ? JSON.stringify(layerDefs) : undefined,
             tolerance: 5,
             mapExtent: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),
             imageDisplay: `${canvas.clientWidth},${canvas.clientHeight},96`,

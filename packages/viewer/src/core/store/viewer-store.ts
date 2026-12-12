@@ -52,7 +52,12 @@ export interface ViewerState {
    */
   sublayers: Readonly<Record<string, SublayerState>>;
   /** Records a layer's sub-layer tree and initially visible sub-layers. */
-  setSublayerInfos: (layerId: string, infos: readonly SublayerInfo[], visible: readonly number[]) => void;
+  setSublayerInfos: (
+    layerId: string,
+    infos: readonly SublayerInfo[],
+    visible: readonly number[],
+    customSymbology?: readonly number[],
+  ) => void;
   setVisibleSublayers: (layerId: string, visible: readonly number[]) => void;
   setLayerOpacity: (layerId: string, opacity: number) => void;
   setLayerStatus: (layerId: string, status: LayerStatus, error?: string) => void;
@@ -96,6 +101,8 @@ export type ViewerStore = StoreApi<ViewerState>;
 export interface SublayerState {
   infos: readonly SublayerInfo[];
   visible: readonly number[];
+  /** Sub-layers the server draws with the configured `sublayerDrawingInfo`. */
+  customSymbology?: readonly number[];
 }
 
 /** Ids of a group and the groups above it, nearest first. */
@@ -168,8 +175,17 @@ export function createViewerStore(config: AppConfig): ViewerStore {
             : state,
         ),
       sublayers: {},
-      setSublayerInfos: (layerId, infos, visible) =>
-        set((state) => ({ sublayers: { ...state.sublayers, [layerId]: { infos, visible: [...visible] } } })),
+      setSublayerInfos: (layerId, infos, visible, customSymbology) =>
+        set((state) => ({
+          sublayers: {
+            ...state.sublayers,
+            [layerId]: {
+              infos,
+              visible: [...visible],
+              ...(customSymbology?.length ? { customSymbology } : {}),
+            },
+          },
+        })),
       setVisibleSublayers: (layerId, visible) =>
         set((state) => {
           const current = state.sublayers[layerId];

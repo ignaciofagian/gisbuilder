@@ -26,11 +26,15 @@ function fakeMap() {
   return { map: map as unknown as MapLibreMap, tiles };
 }
 
-function context(map: MapLibreMap, sublayers?: number[]): LayerAdapterContext<'arcgis-map-image'> {
+function context(
+  map: MapLibreMap,
+  sublayers?: number[],
+  extra: Record<string, unknown> = {},
+): LayerAdapterContext<'arcgis-map-image'> {
   const layer = LayerSchema.parse({
     id: 'service',
     title: 'Service',
-    source: { type: 'arcgis-map-image', url: SERVICE, ...(sublayers ? { sublayers } : {}) },
+    source: { type: 'arcgis-map-image', url: SERVICE, ...(sublayers ? { sublayers } : {}), ...extra },
   });
   return {
     map,
@@ -45,8 +49,12 @@ function context(map: MapLibreMap, sublayers?: number[]): LayerAdapterContext<'a
   };
 }
 
-const shown = (url: string | undefined): string | null =>
-  url ? new URL(url.replace('{bbox-epsg-3857}', '0')).searchParams.get('layers') : null;
+const param = (url: string | undefined, name: string): string | null =>
+  url ? new URL(url.replace('{bbox-epsg-3857}', '0')).searchParams.get(name) : null;
+const shown = (url: string | undefined): string | null => param(url, 'layers');
+
+const RENDERER = { renderer: { type: 'simple', symbol: { type: 'esriSFS', color: [255, 0, 0, 255] } } };
+const OVERRIDES = { sublayerDrawingInfo: { '3': RENDERER }, layerDefs: { '1': "KIND = 'x'" } };
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -87,5 +95,37 @@ describe('arcgisMapImageAdapter', () => {
     const handle = await arcgisMapImageAdapter.add(context(map, [2, 3]));
     expect(handle.sublayers).toBeUndefined();
     expect(shown(tiles.at(-1)?.[0])).toBe('show:2,3');
+  });
+
+  it('draws symbology overrides through dynamicLayers when the service supports them', async () => {
+    const metadata = {
+      ...METADATA,
+      supportsDynamicLayers: true,
+      layers: METADATA.layers.map((entry) => (entry.id === 3 ? { ...entry, minScale: 50000 } : entry)),
+    };
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(Response.json(metadata)));
+    const { map, tiles } = fakeMap();
+    const handle = await arcgisMapImageAdapter.add(context(map, undefined, OVERRIDES));
+
+    expect(handle.sublayers?.customSymbology).toEqual([3]);
+    expect(shown(tiles.at(-1)?.[0])).toBeNull();
+    expect(JSON.parse(param(tiles.at(-1)?.[0], 'dynamicLayers') ?? 'null')).toEqual([
+      { id: 1, source: { type: 'mapLayer', mapLayerId: 1 }, definitionExpression: "KIND = 'x'" },
+      { id: 3, source: { type: 'mapLayer', mapLayerId: 3 }, drawingInfo: RENDERER, minScale: 50000 },
+    ]);
+
+    // Without an overridden sub-layer drawn, the plain request is enough.
+    handle.onSublayerVisibilityChange?.([0, 1]);
+    expect(shown(tiles.at(-1)?.[0])).toBe('show:1');
+    expect(param(tiles.at(-1)?.[0], 'layerDefs')).toBe(JSON.stringify(OVERRIDES.layerDefs));
+  });
+
+  it('keeps the service symbology when dynamic layers are not supported', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(Response.json(METADATA)));
+    const { map, tiles } = fakeMap();
+    const handle = await arcgisMapImageAdapter.add(context(map, undefined, OVERRIDES));
+    expect(handle.sublayers?.customSymbology).toEqual([]);
+    expect(param(tiles.at(-1)?.[0], 'dynamicLayers')).toBeNull();
+    expect(shown(tiles.at(-1)?.[0])).toBe('show:1,3');
   });
 });

@@ -54,7 +54,12 @@ export interface LayerHandle {
   /** Called after the layer visibility changes, e.g. to lazily load data. */
   onVisibilityChange?: (visible: boolean) => void;
   /** Sub-layer tree of a map service, read from its metadata, with the sub-layers visible at start. */
-  readonly sublayers?: { infos: readonly SublayerInfo[]; initialVisible: readonly number[] };
+  readonly sublayers?: {
+    infos: readonly SublayerInfo[];
+    initialVisible: readonly number[];
+    /** Sub-layers drawn with the configured `sublayerDrawingInfo` instead of the service symbology. */
+    customSymbology?: readonly number[];
+  };
   /** Called with the visible sub-layers (own visibility of every node) whenever they change. */
   onSublayerVisibilityChange?: (visible: readonly number[]) => void;
   dispose?: () => void;

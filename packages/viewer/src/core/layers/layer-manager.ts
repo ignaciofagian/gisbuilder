@@ -318,7 +318,7 @@ export class LayerManager {
    */
   private registerSublayers(layerId: string, handle: LayerHandle): void {
     if (!handle.sublayers) return;
-    const { infos, initialVisible } = handle.sublayers;
+    const { infos, initialVisible, customSymbology } = handle.sublayers;
     const existing = this.store.getState().sublayers[layerId];
     const sameTree =
       existing !== undefined &&
@@ -328,7 +328,7 @@ export class LayerManager {
       handle.onSublayerVisibilityChange?.(existing.visible);
       return;
     }
-    this.store.getState().setSublayerInfos(layerId, infos, initialVisible);
+    this.store.getState().setSublayerInfos(layerId, infos, initialVisible, customSymbology);
   }
 
   /** A map tool (e.g. measuring) owns map clicks, so features must not be identified. */
