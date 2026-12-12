@@ -202,7 +202,7 @@ Lite contains the viewer only. The builder, the server and the Web AppBuilder co
     <title>Rivers</title>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
+      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
     ></script>
   </head>
   <body style="margin: 0; height: 100vh">
@@ -216,7 +216,7 @@ Without `src`, the element loads `./app.json` next to the page. The configuratio
 **From JavaScript**
 
 ```js
-import { mount } from 'https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
+import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
 
 const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
 // Later: viewer.unmount();
@@ -232,7 +232,7 @@ const viewer = mount(document.getElementById('map'), { config: './maps/rivers.js
 
 **Hosting**
 
-Lite is published on npm as `@ignaciofagian/gisbuilder-viewer`, so jsDelivr and unpkg serve it without any setup. To host it yourself, build it:
+Lite is published on npm as `@ifagian/gisbuilder-viewer`, so jsDelivr and unpkg serve it without any setup. To host it yourself, build it:
 
 ```sh
 pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite

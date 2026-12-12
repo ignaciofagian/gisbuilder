@@ -6,10 +6,15 @@ import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
 
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
 
+// Published npm name; the workspace package keeps its own scope.
+const LITE_PACKAGE_NAME = '@ifagian/gisbuilder-viewer';
+const REPOSITORY = 'https://github.com/ignaciofagian/gisbuilder';
+
 /**
- * Makes `dist-lite` a publishable npm package: a manifest with the viewer's
- * name and version, the package README and the license. CDNs such as jsDelivr
- * and unpkg then serve the files straight from the npm registry.
+ * Makes `dist-lite` a publishable npm package: a manifest with the lite
+ * package name and the viewer's version, the package README and the license.
+ * CDNs such as jsDelivr and unpkg then serve the files straight from the npm
+ * registry.
  */
 function npmPackage(): Plugin {
   return {
@@ -22,10 +27,13 @@ function npmPackage(): Plugin {
         license: string;
       };
       const manifest = {
-        name: viewer.name,
+        name: LITE_PACKAGE_NAME,
         version: viewer.version,
         description: 'Web map viewer for plain HTML pages, built on MapLibre GL.',
         license: viewer.license,
+        repository: { type: 'git', url: `git+${REPOSITORY}.git`, directory: 'packages/viewer' },
+        homepage: `${REPOSITORY}/blob/main/packages/viewer/docs/lite.md`,
+        bugs: { url: `${REPOSITORY}/issues` },
         type: 'module',
         main: './gisbuilder.js',
         exports: { '.': './gisbuilder.js', './gisbuilder.css': './gisbuilder.css' },

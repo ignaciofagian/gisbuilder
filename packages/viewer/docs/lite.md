@@ -20,7 +20,7 @@ converter are not part of it.
     <title>Rivers</title>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
+      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
     ></script>
   </head>
   <body style="margin: 0; height: 100vh">
@@ -50,7 +50,7 @@ be sent or hosted anywhere:
 ```html
 <div id="map" style="height: 100vh"></div>
 <script type="module">
-  import { mount } from 'https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
+  import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
 
   const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
   // Later: viewer.unmount();
@@ -105,7 +105,7 @@ a Content Security Policy needs `worker-src blob:`.
 
 `build:lite` also writes a `package.json`, the npm README (`lite-package/README.md`)
 and the license into `dist-lite/`, so the folder is the npm package
-`@ignaciofagian/gisbuilder-viewer`, with the version of `packages/viewer/package.json`.
+`@ifagian/gisbuilder-viewer`, with the version of `packages/viewer/package.json`.
 The workspace package itself stays private.
 
 To release a version:

@@ -20,7 +20,7 @@ Load the script from a CDN and pin the version:
     <title>Rivers</title>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@__VERSION__/gisbuilder.js"
+      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@__VERSION__/gisbuilder.js"
     ></script>
   </head>
   <body style="margin: 0; height: 100vh">
@@ -30,7 +30,7 @@ Load the script from a CDN and pin the version:
 ```
 
 The same files are on unpkg:
-`https://unpkg.com/@ignaciofagian/gisbuilder-viewer@__VERSION__/gisbuilder.js`.
+`https://unpkg.com/@ifagian/gisbuilder-viewer@__VERSION__/gisbuilder.js`.
 
 Without `src`, the element loads `./app.json` next to the page. The config can
 also go inside the element, which makes a single file that can be sent or
@@ -47,7 +47,7 @@ hosted anywhere:
 From JavaScript:
 
 ```js
-import { mount } from 'https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@__VERSION__/gisbuilder.js';
+import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@__VERSION__/gisbuilder.js';
 
 const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
 // Later: viewer.unmount();
