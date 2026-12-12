@@ -1,0 +1,18 @@
+{
+  "title": "Control deslizante de tiempo",
+  "description": "Reproduce las capas con tiempo paso a paso.",
+  "loading": "Leyendo la configuración de tiempo de las capas…",
+  "failed": "No se pudieron leer las capas: {{message}}",
+  "noLayers": "Ninguna capa del mapa tiene configuración de tiempo.",
+  "noExtent": "Las capas no tienen una extensión temporal. Indica el inicio y el fin en la configuración del widget.",
+  "play": "Reproducir",
+  "pause": "Pausar",
+  "previous": "Paso anterior",
+  "next": "Paso siguiente",
+  "time": "Tiempo",
+  "problem": {
+    "missing": "La capa \"{{layerId}}\" no está en el mapa.",
+    "not-time-aware": "La capa \"{{layerId}}\" no tiene configuración de tiempo.",
+    "failed": "No se pudo leer la capa \"{{layerId}}\"."
+  }
+}

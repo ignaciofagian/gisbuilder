@@ -1,0 +1,18 @@
+{
+  "title": "Time Slider",
+  "description": "Plays time-aware layers through time, step by step.",
+  "loading": "Reading the time settings of the layers…",
+  "failed": "The layers could not be read: {{message}}",
+  "noLayers": "No layer on the map has time settings.",
+  "noExtent": "The layers have no time extent. Set the start and end in the widget settings.",
+  "play": "Play",
+  "pause": "Pause",
+  "previous": "Previous step",
+  "next": "Next step",
+  "time": "Time",
+  "problem": {
+    "missing": "The layer \"{{layerId}}\" is not on the map.",
+    "not-time-aware": "The layer \"{{layerId}}\" has no time settings.",
+    "failed": "The layer \"{{layerId}}\" could not be read."
+  }
+}

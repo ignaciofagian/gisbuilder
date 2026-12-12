@@ -25,6 +25,7 @@ import { selectWidget } from './select';
 import { shareWidget } from './share';
 import { splashWidget } from './splash';
 import { swipeWidget } from './swipe';
+import { timeSliderWidget } from './time-slider';
 import { zoomWidget } from './zoom';
 
 /**
@@ -60,5 +61,6 @@ export function createDefaultWidgetRegistry(): WidgetRegistry {
     .register(shareWidget)
     .register(splashWidget)
     .register(swipeWidget)
+    .register(timeSliderWidget)
     .register(zoomWidget);
 }
