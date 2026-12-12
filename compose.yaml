@@ -1,0 +1,49 @@
+# GisBuilder, self-hosted.
+#
+#   cp .env.example .env        then set GISBUILDER_PASSWORD
+#   docker compose up -d --build
+#
+# The builder is then on http://localhost:8080/ and published apps on
+# http://localhost:8080/apps/. Apps are kept in the "gisbuilder-data" volume.
+#
+# wab-to-gisbuilder (Web AppBuilder import in the browser) is taken from a
+# sibling folder. The import service, for apps the browser cannot read, is
+# optional:  docker compose --profile import up -d --build
+
+name: gisbuilder
+
+services:
+  gisbuilder:
+    build:
+      context: .
+      target: gisbuilder
+      additional_contexts:
+        converter-source: ${GISBUILDER_CONVERTER_DIR:-../wab-to-gisbuilder}
+    image: gisbuilder:latest
+    restart: unless-stopped
+    ports:
+      - '${GISBUILDER_PORT:-8080}:8080'
+    environment:
+      GISBUILDER_USERNAME: ${GISBUILDER_USERNAME:-admin}
+      GISBUILDER_PASSWORD: ${GISBUILDER_PASSWORD:?Set GISBUILDER_PASSWORD in .env}
+      GISBUILDER_WAB_IMPORT_URL: ${GISBUILDER_WAB_IMPORT_URL:-}
+      GISBUILDER_LIST_APPS: ${GISBUILDER_LIST_APPS:-true}
+    volumes:
+      - gisbuilder-data:/data
+
+  import:
+    profiles: [import]
+    build:
+      context: .
+      target: import-service
+      additional_contexts:
+        converter-source: ${GISBUILDER_CONVERTER_DIR:-../wab-to-gisbuilder}
+        service-source: ${GISBUILDER_SERVICE_DIR:-../wab-to-gisbuilder-service}
+    image: gisbuilder-import:latest
+    restart: unless-stopped
+    # Only reachable by the gisbuilder container: it has no authentication of its own.
+    expose:
+      - '5190'
+
+volumes:
+  gisbuilder-data:
