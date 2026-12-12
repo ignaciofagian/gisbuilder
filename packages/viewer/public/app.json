@@ -1,0 +1,472 @@
+{
+  "$schema": "../../config/schema/app-config.schema.json",
+  "schemaVersion": 1,
+  "app": {
+    "title": "GisBuilder demo",
+    "subtitle": "Sample configuration using public ArcGIS services",
+    "locale": "en-US"
+  },
+  "theme": {
+    "mode": "light",
+    "colors": {
+      "header": "#1e3a5f",
+      "headerForeground": "#ffffff",
+      "primary": "#1e3a5f",
+      "primaryForeground": "#ffffff"
+    }
+  },
+  "layout": { "theme": "foldable", "header": true, "panelWidth": 340, "dockHeight": 280 },
+  "map": {
+    "initialView": { "bounds": [-125, 24, -66, 50] },
+    "basemaps": [
+      {
+        "id": "esri-topo",
+        "title": "Topographic",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/6/3",
+        "source": {
+          "type": "raster",
+          "tiles": [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+          ],
+          "attribution": "Esri, HERE, Garmin, USGS, NGA"
+        }
+      },
+      {
+        "id": "esri-imagery",
+        "title": "Imagery",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/6/3",
+        "source": {
+          "type": "raster",
+          "tiles": [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          ],
+          "attribution": "Esri, Maxar, Earthstar Geographics"
+        }
+      },
+      {
+        "id": "osm",
+        "title": "OpenStreetMap",
+        "thumbnail": "https://tile.openstreetmap.org/4/3/6.png",
+        "source": {
+          "type": "raster",
+          "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+          "attribution": "© OpenStreetMap contributors",
+          "maxZoom": 19
+        }
+      },
+      {
+        "id": "openfreemap-liberty",
+        "title": "Liberty (vector)",
+        "source": { "type": "style", "url": "https://tiles.openfreemap.org/styles/liberty" }
+      }
+    ],
+    "activeBasemapId": "esri-topo"
+  },
+  "layerGroups": [{ "id": "census", "title": "Census", "expanded": true }],
+  "layers": [
+    {
+      "id": "census-map-service",
+      "title": "Counties (map service)",
+      "groupId": "census",
+      "visible": false,
+      "opacity": 0.8,
+      "source": {
+        "type": "arcgis-map-image",
+        "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer",
+        "sublayers": [2]
+      },
+      "legend": {
+        "items": [
+          {
+            "label": "Counties",
+            "symbol": { "type": "fill", "color": "transparent", "outlineColor": "#c9a227", "outlineWidth": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "states",
+      "title": "US States by population",
+      "groupId": "census",
+      "opacity": 0.75,
+      "source": {
+        "type": "arcgis-feature",
+        "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer/3",
+        "outFields": ["STATE_NAME", "STATE_ABBR", "POP2007", "SQMI", "MED_AGE"]
+      },
+      "style": [
+        {
+          "id": "fill",
+          "type": "fill",
+          "paint": {
+            "fill-color": [
+              "step",
+              ["to-number", ["get", "POP2007"]],
+              "#eff3ff",
+              2000000,
+              "#bdd7e7",
+              5000000,
+              "#6baed6",
+              10000000,
+              "#3182bd",
+              20000000,
+              "#08519c"
+            ],
+            "fill-opacity": 0.7
+          }
+        },
+        { "id": "outline", "type": "line", "paint": { "line-color": "#ffffff", "line-width": 1 } },
+        {
+          "id": "labels",
+          "type": "symbol",
+          "layout": { "text-field": ["get", "STATE_ABBR"], "text-size": 11 },
+          "paint": { "text-color": "#1f2937", "text-halo-color": "#ffffff", "text-halo-width": 1.5 }
+        }
+      ],
+      "legend": {
+        "title": "Population",
+        "items": [
+          { "label": "< 2M", "symbol": { "type": "fill", "color": "#eff3ff", "outlineColor": "#ffffff" } },
+          { "label": "2M – 5M", "symbol": { "type": "fill", "color": "#bdd7e7", "outlineColor": "#ffffff" } },
+          {
+            "label": "5M – 10M",
+            "symbol": { "type": "fill", "color": "#6baed6", "outlineColor": "#ffffff" }
+          },
+          {
+            "label": "10M – 20M",
+            "symbol": { "type": "fill", "color": "#3182bd", "outlineColor": "#ffffff" }
+          },
+          { "label": "> 20M", "symbol": { "type": "fill", "color": "#08519c", "outlineColor": "#ffffff" } }
+        ]
+      },
+      "popup": {
+        "title": "{STATE_NAME}",
+        "fields": [
+          { "field": "STATE_ABBR", "label": "Abbreviation" },
+          { "field": "POP2007", "label": "Population (2007)", "type": "number", "format": { "digits": 0 } },
+          { "field": "MED_AGE", "label": "Median age", "type": "number", "format": { "digits": 1 } },
+          { "field": "SQMI", "label": "Area (sq mi)", "type": "number", "format": { "digits": 0 } }
+        ]
+      }
+    },
+    {
+      "id": "cities",
+      "title": "Sample cities",
+      "source": {
+        "type": "geojson",
+        "data": {
+          "type": "FeatureCollection",
+          "features": [
+            {
+              "type": "Feature",
+              "properties": { "name": "New York", "pop": 8336817 },
+              "geometry": { "type": "Point", "coordinates": [-74.006, 40.7128] }
+            },
+            {
+              "type": "Feature",
+              "properties": { "name": "Los Angeles", "pop": 3979576 },
+              "geometry": { "type": "Point", "coordinates": [-118.2437, 34.0522] }
+            },
+            {
+              "type": "Feature",
+              "properties": { "name": "Chicago", "pop": 2693976 },
+              "geometry": { "type": "Point", "coordinates": [-87.6298, 41.8781] }
+            },
+            {
+              "type": "Feature",
+              "properties": { "name": "Houston", "pop": 2320268 },
+              "geometry": { "type": "Point", "coordinates": [-95.3698, 29.7604] }
+            },
+            {
+              "type": "Feature",
+              "properties": { "name": "Denver", "pop": 715522 },
+              "geometry": { "type": "Point", "coordinates": [-104.9903, 39.7392] }
+            },
+            {
+              "type": "Feature",
+              "properties": { "name": "Seattle", "pop": 737015 },
+              "geometry": { "type": "Point", "coordinates": [-122.3321, 47.6062] }
+            }
+          ]
+        }
+      },
+      "style": [
+        {
+          "id": "points",
+          "type": "circle",
+          "paint": {
+            "circle-radius": ["interpolate", ["linear"], ["get", "pop"], 500000, 5, 8000000, 12],
+            "circle-color": "#e4572e",
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 1.5
+          }
+        }
+      ],
+      "legend": {
+        "items": [
+          {
+            "label": "City (size by population)",
+            "symbol": { "type": "circle", "color": "#e4572e", "outlineColor": "#ffffff", "outlineWidth": 1.5 }
+          }
+        ]
+      },
+      "popup": {
+        "title": "{name}",
+        "description": "<p><strong>{name}</strong> has a population of <strong>{pop}</strong>.</p>",
+        "fields": [{ "field": "pop", "label": "Population", "type": "number", "format": { "digits": 0 } }]
+      }
+    }
+  ],
+  "widgets": [
+    {
+      "id": "search",
+      "type": "search",
+      "placement": { "type": "map-control", "position": "top-left", "order": 0 },
+      "config": {
+        "sources": [
+          { "type": "arcgis-geocoder", "title": "Addresses" },
+          {
+            "type": "layer",
+            "title": "States",
+            "layerId": "states",
+            "searchFields": ["STATE_NAME"],
+            "displayField": "STATE_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zoom",
+      "type": "zoom",
+      "placement": { "type": "map-control", "position": "top-right", "order": 0 },
+      "config": { "showCompass": true }
+    },
+    {
+      "id": "home",
+      "type": "home",
+      "placement": { "type": "map-control", "position": "top-right", "order": 1 }
+    },
+    {
+      "id": "locate",
+      "type": "locate",
+      "placement": { "type": "map-control", "position": "top-right", "order": 2 }
+    },
+    {
+      "id": "scale",
+      "type": "scale-bar",
+      "placement": { "type": "map-control", "position": "bottom-left", "order": 0 }
+    },
+    {
+      "id": "coords",
+      "type": "coordinates",
+      "placement": { "type": "map-control", "position": "bottom-left", "order": 1 }
+    },
+    {
+      "id": "layers",
+      "type": "layer-list",
+      "placement": { "type": "panel", "order": 0, "openOnStart": true }
+    },
+    { "id": "legend", "type": "legend", "placement": { "type": "panel", "order": 1 } },
+    { "id": "basemaps", "type": "basemap-gallery", "placement": { "type": "panel", "order": 2 } },
+    {
+      "id": "bookmarks",
+      "type": "bookmarks",
+      "placement": { "type": "panel", "order": 3 },
+      "config": {
+        "bookmarks": [
+          { "id": "west", "title": "West coast", "bounds": [-125, 32, -114, 49] },
+          { "id": "northeast", "title": "Northeast", "bounds": [-80, 38, -67, 47.5] },
+          { "id": "texas", "title": "Texas", "bounds": [-106.7, 25.8, -93.5, 36.5] }
+        ]
+      }
+    },
+    {
+      "id": "about",
+      "type": "about",
+      "placement": { "type": "panel", "order": 4 },
+      "config": {
+        "content": "<p>This demo shows the <strong>GisBuilder</strong> viewer: a configuration-driven MapLibre application with pluggable widgets.</p><p>Migrated ArcGIS Web AppBuilder apps produce this same kind of <code>app.json</code>.</p>"
+      }
+    },
+    { "id": "add-data", "type": "add-data", "placement": { "type": "panel", "order": 5 } },
+    { "id": "measure", "type": "measure", "placement": { "type": "panel", "order": 6 } },
+    {
+      "id": "measure-control",
+      "type": "measure",
+      "placement": { "type": "map-control", "position": "top-right", "order": 3 },
+      "config": { "tools": ["distance", "area"] }
+    },
+    { "id": "print", "type": "print", "placement": { "type": "panel", "order": 7 } },
+    { "id": "attribute-table", "type": "attribute-table", "placement": { "type": "dock" } },
+    { "id": "edit", "type": "edit", "placement": { "type": "panel", "order": 8 } },
+    {
+      "id": "query",
+      "type": "query",
+      "placement": { "type": "panel", "order": 9 },
+      "config": {
+        "queries": [
+          {
+            "id": "states-by-name",
+            "title": "States by name",
+            "layerId": "states",
+            "where": "{name}",
+            "parameters": [
+              {
+                "type": "string",
+                "name": "name",
+                "label": "State name",
+                "field": "STATE_NAME",
+                "operators": ["contains", "starts-with", "is"],
+                "placeholder": "e.g. new"
+              }
+            ],
+            "resultTitle": "{STATE_NAME} ({STATE_ABBR})",
+            "resultFields": ["POP2007", "MED_AGE"]
+          },
+          {
+            "id": "states-by-population",
+            "title": "States by population",
+            "description": "Population (2007) and an optional search area.",
+            "layerId": "states",
+            "where": "{population} AND {age}",
+            "parameters": [
+              {
+                "type": "number",
+                "name": "population",
+                "label": "Population",
+                "field": "POP2007",
+                "operators": ["gt", "lt", "between"],
+                "defaultValue": 5000000,
+                "defaultValueTo": 20000000,
+                "step": 100000
+              },
+              {
+                "type": "number",
+                "name": "age",
+                "label": "Median age below",
+                "field": "MED_AGE",
+                "operators": ["lt"],
+                "required": false
+              }
+            ],
+            "spatialFilters": ["extent", "shape"],
+            "resultTitle": "{STATE_NAME}",
+            "resultFields": ["POP2007", "SQMI"]
+          },
+          {
+            "id": "states-by-abbreviation",
+            "title": "States by abbreviation",
+            "layerId": "states",
+            "where": "{abbr}",
+            "parameters": [
+              {
+                "type": "list",
+                "name": "abbr",
+                "label": "States",
+                "field": "STATE_ABBR",
+                "source": "unique",
+                "multiple": true
+              }
+            ],
+            "resultTitle": "{STATE_NAME}"
+          },
+          {
+            "id": "counties-of-state",
+            "title": "Counties of a state",
+            "layerId": "census-map-service",
+            "sublayer": 2,
+            "where": "{state}",
+            "parameters": [
+              { "type": "list", "name": "state", "label": "State", "field": "STATE_NAME", "source": "unique" }
+            ],
+            "outFields": ["NAME", "STATE_NAME", "POP2007"],
+            "resultTitle": "{NAME} County",
+            "resultFields": ["POP2007"],
+            "maxResults": 300
+          },
+          {
+            "id": "large-cities",
+            "title": "Large cities",
+            "description": "Client-side query on a GeoJSON layer.",
+            "layerId": "cities",
+            "where": "{pop}",
+            "parameters": [
+              {
+                "type": "number",
+                "name": "pop",
+                "label": "Population over",
+                "field": "pop",
+                "operators": ["gt"],
+                "defaultValue": 1000000
+              }
+            ],
+            "resultTitle": "{name}",
+            "resultFields": ["pop"]
+          }
+        ],
+        "highlightColor": "#f97316"
+      }
+    },
+    {
+      "id": "filter",
+      "type": "filter",
+      "placement": { "type": "panel", "order": 10 },
+      "config": {
+        "filters": [
+          {
+            "id": "populous-states",
+            "title": "Populous states",
+            "description": "More than 5 million people",
+            "layerId": "states",
+            "where": "POP2007 > 5000000"
+          },
+          {
+            "id": "young-states",
+            "title": "Young states",
+            "layerId": "states",
+            "where": "{age}",
+            "parameters": [
+              {
+                "type": "number",
+                "name": "age",
+                "label": "Median age below",
+                "field": "MED_AGE",
+                "operators": ["lt"],
+                "defaultValue": 36
+              }
+            ]
+          },
+          {
+            "id": "counties-of-state",
+            "title": "Counties of one state",
+            "layerId": "census-map-service",
+            "sublayer": 2,
+            "where": "{state}",
+            "parameters": [
+              { "type": "list", "name": "state", "label": "State", "field": "STATE_NAME", "source": "unique" }
+            ]
+          },
+          {
+            "id": "big-cities",
+            "title": "Cities over 2 million",
+            "layerId": "cities",
+            "where": "pop > 2000000"
+          }
+        ]
+      }
+    },
+    { "id": "select", "type": "select", "placement": { "type": "panel", "order": 11 } },
+    { "id": "draw", "type": "draw", "placement": { "type": "panel", "order": 12 } },
+    {
+      "id": "swipe",
+      "type": "swipe",
+      "placement": { "type": "panel", "order": 13 },
+      "config": { "defaultLayerIds": ["states"] }
+    },
+    {
+      "id": "overview",
+      "type": "overview-map",
+      "placement": { "type": "map-control", "position": "bottom-right", "order": 0 }
+    }
+  ]
+}

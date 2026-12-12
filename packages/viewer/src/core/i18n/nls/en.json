@@ -1,0 +1,110 @@
+{
+  "bootstrap": {
+    "loading": "Loading application",
+    "errorTitle": "The application could not be loaded",
+    "waitingForBuilder": "Waiting for the builder"
+  },
+  "map": {
+    "createError": "The map could not be created: {{message}}",
+    "closePopup": "Close popup",
+    "toggleAttribution": "Toggle attribution",
+    "mapFeedback": "Improve this map",
+    "basemapSwitchError": "Could not switch basemap: {{message}}"
+  },
+  "widgetHost": {
+    "loading": "Loading",
+    "error": "{{title}}: {{message}}",
+    "unknownType": "Unknown widget type \"{{type}}\"",
+    "unsupportedPlacement": "Widget \"{{type}}\" does not support the \"{{placement}}\" placement",
+    "invalidConfig": "Invalid config: {{issues}}"
+  },
+  "layerStatus": {
+    "loading": "Loading layer",
+    "error": "Layer error",
+    "loadFailed": "The layer could not be loaded."
+  },
+  "mapArea": {
+    "label": "Map"
+  },
+  "panel": {
+    "close": "Close panel",
+    "fold": "Fold panel",
+    "unfold": "Unfold {{title}} panel",
+    "move": "Move {{title}} panel with the arrow keys",
+    "loadingMap": "Loading map",
+    "minimize": "Minimize panel",
+    "restore": "Restore {{title}} panel",
+    "maximize": "Maximize panel",
+    "unmaximize": "Restore panel size",
+    "resize": "Resize {{title}} panel with the arrow keys"
+  },
+  "launcher": {
+    "tools": "Tools",
+    "widgets": "Widgets",
+    "panels": "Panels",
+    "more": "More widgets",
+    "minimizeBar": "Minimize toolbar",
+    "showBar": "Show toolbar"
+  },
+  "sidebar": {
+    "label": "Sidebar",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "dock": {
+    "region": "Data drawer",
+    "tabs": "Drawer content",
+    "collapse": "Collapse drawer",
+    "expand": "Expand drawer",
+    "resize": "Resize drawer"
+  },
+  "popup": {
+    "previous": "Previous feature",
+    "next": "Next feature",
+    "pageOf": "{{index}} of {{total}}"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "toast": {
+    "notifications": "Notifications"
+  },
+  "whereParameters": {
+    "optional": "(optional)",
+    "operatorLabel": "{{label}} operator",
+    "and": "and",
+    "upperBound": "{{label}} upper bound",
+    "loadingValues": "Loading values...",
+    "loadError": "Could not load the values: {{message}}",
+    "noValues": "No values available.",
+    "chooseValue": "Choose a value",
+    "any": "Any",
+    "operators": {
+      "is": "is",
+      "isNot": "is not",
+      "contains": "contains",
+      "startsWith": "starts with",
+      "endsWith": "ends with",
+      "between": "between",
+      "on": "on",
+      "before": "before",
+      "after": "after"
+    }
+  },
+  "auth": {
+    "signIn": {
+      "title": "Sign in to {{label}}",
+      "description": "Some content of this map is only available to signed-in users.",
+      "continueWith": "Continue with {{label}}",
+      "username": "Username",
+      "password": "Password",
+      "cancel": "Cancel",
+      "submit": "Sign in",
+      "errors": {
+        "windowBlocked": "The sign-in window could not be opened. Allow pop-ups for this site and try again.",
+        "insecureTokenService": "Credentials are only sent over HTTPS.",
+        "invalidCredentials": "Invalid username or password."
+      }
+    }
+  }
+}

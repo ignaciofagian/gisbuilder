@@ -1,0 +1,107 @@
+import type { AppConfig } from '@ignaciofagian/gisbuilder-config';
+import { useEffect, useMemo, useState } from 'react';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { MapControllerContext, ViewerContext, type ViewerContextValue } from '@/core/context';
+import { useI18nInstance } from '@/core/i18n';
+import type { LayerAdapterRegistry } from '@/core/layers/registry';
+import type { MapController } from '@/core/map/map-controller';
+import { createViewerStore, type ViewerStore } from '@/core/store/viewer-store';
+import type { WidgetRegistry } from '@/core/widgets/registry';
+import { resolveWidgets } from '@/core/widgets/resolve';
+import { WidgetHost } from '@/core/widgets/WidgetHost';
+import type { LayoutThemeRegistry } from '@/themes/registry';
+import { resolveLayoutTheme } from '@/themes/resolve-theme';
+import { MapCornerControls } from './MapCornerControls';
+import { MapView } from './MapView';
+import { applyTheme } from './theme';
+import { useLayoutSlots } from './use-layout-slots';
+
+export interface ViewerAppProps {
+  config: AppConfig;
+  widgets: WidgetRegistry;
+  layerAdapters: LayerAdapterRegistry;
+  layoutThemes: LayoutThemeRegistry;
+  /** Called when the map engine becomes ready (and with `null` when it goes away). Used by the builder preview. */
+  onEngineChange?: (engine: ViewerEngine | null) => void;
+}
+
+/** Handles to drive a running viewer from outside React (e.g. the builder preview). */
+export interface ViewerEngine {
+  controller: MapController;
+  store: ViewerStore;
+}
+
+/**
+ * Application shell: providers, widget resolution and the map engine. The page
+ * layout is delegated to the layout theme picked from `layout.theme` (or the
+ * `?layoutTheme=` override); `overlay` widgets and toasts render at the root
+ * whatever the theme.
+ */
+export function ViewerApp({ config, widgets, layerAdapters, layoutThemes, onEngineChange }: ViewerAppProps) {
+  const [store] = useState(() => createViewerStore(config));
+  const [controller, setController] = useState<MapController | null>(null);
+  const { theme, warnings } = useMemo(
+    () => resolveLayoutTheme(layoutThemes, config.layout.theme, window.location.search),
+    [layoutThemes, config.layout.theme],
+  );
+
+  const context = useMemo<ViewerContextValue>(
+    () => ({ config, store, widgets, layerAdapters }),
+    [config, store, widgets, layerAdapters],
+  );
+  // Widget titles are translated: re-resolve when the locale or the text overrides change.
+  const i18n = useI18nInstance();
+  const locale = i18n.language;
+  const resolved = useMemo(
+    () => resolveWidgets(config.widgets, widgets, i18n),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `locale` and `config.i18n` change the translated titles.
+    [config.widgets, widgets, i18n, locale, config.i18n],
+  );
+
+  useEffect(() => applyTheme(config.theme), [config.theme]);
+  useEffect(() => {
+    if (!onEngineChange) return;
+    onEngineChange(controller ? { controller, store } : null);
+  }, [controller, store, onEngineChange]);
+  useEffect(() => warnings.forEach((warning) => console.warn(warning)), [warnings]);
+  useEffect(() => {
+    for (const widget of resolved) {
+      if (widget.status === 'error') console.error(`Widget "${widget.instance.id}": ${widget.error}`);
+    }
+  }, [resolved]);
+
+  const map = useMemo(
+    () => (
+      <>
+        <MapView onReady={setController} />
+        {controller && <MapCornerControls widgets={resolved} />}
+      </>
+    ),
+    [controller, resolved],
+  );
+  const slots = useLayoutSlots({
+    config,
+    store,
+    theme,
+    widgets: resolved,
+    map,
+    mapReady: controller !== null,
+  });
+  const Layout = theme.component;
+
+  return (
+    <ViewerContext.Provider value={context}>
+      <MapControllerContext.Provider value={controller}>
+        <TooltipProvider delayDuration={300}>
+          <div className="h-full" data-layout-theme={theme.id}>
+            <Layout slots={slots} />
+          </div>
+          {controller &&
+            slots.widgets.overlay.map((widget) => <WidgetHost key={widget.instance.id} widget={widget} />)}
+          <Toaster theme={config.theme.mode} position="top-center" />
+        </TooltipProvider>
+      </MapControllerContext.Provider>
+    </ViewerContext.Provider>
+  );
+}

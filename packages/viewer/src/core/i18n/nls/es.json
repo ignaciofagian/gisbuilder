@@ -1,0 +1,110 @@
+{
+  "bootstrap": {
+    "loading": "Cargando la aplicación",
+    "errorTitle": "No se pudo cargar la aplicación",
+    "waitingForBuilder": "Esperando al constructor"
+  },
+  "map": {
+    "createError": "No se pudo crear el mapa: {{message}}",
+    "closePopup": "Cerrar ventana emergente",
+    "toggleAttribution": "Mostrar u ocultar la atribución",
+    "mapFeedback": "Mejorar este mapa",
+    "basemapSwitchError": "No se pudo cambiar el mapa base: {{message}}"
+  },
+  "widgetHost": {
+    "loading": "Cargando",
+    "error": "{{title}}: {{message}}",
+    "unknownType": "Tipo de widget desconocido \"{{type}}\"",
+    "unsupportedPlacement": "El widget \"{{type}}\" no admite la ubicación \"{{placement}}\"",
+    "invalidConfig": "Configuración no válida: {{issues}}"
+  },
+  "layerStatus": {
+    "loading": "Cargando la capa",
+    "error": "Error en la capa",
+    "loadFailed": "No se pudo cargar la capa."
+  },
+  "mapArea": {
+    "label": "Mapa"
+  },
+  "panel": {
+    "close": "Cerrar panel",
+    "fold": "Contraer panel",
+    "unfold": "Expandir el panel {{title}}",
+    "move": "Mover el panel {{title}} con las flechas del teclado",
+    "loadingMap": "Cargando el mapa",
+    "minimize": "Minimizar panel",
+    "restore": "Restaurar el panel {{title}}",
+    "maximize": "Maximizar panel",
+    "unmaximize": "Restaurar el tamaño del panel",
+    "resize": "Cambiar el tamaño del panel {{title}} con las flechas del teclado"
+  },
+  "launcher": {
+    "tools": "Herramientas",
+    "widgets": "Widgets",
+    "panels": "Paneles",
+    "more": "Más widgets",
+    "minimizeBar": "Minimizar la barra de herramientas",
+    "showBar": "Mostrar la barra de herramientas"
+  },
+  "sidebar": {
+    "label": "Barra lateral",
+    "collapse": "Contraer la barra lateral",
+    "expand": "Expandir la barra lateral"
+  },
+  "dock": {
+    "region": "Cajón de datos",
+    "tabs": "Contenido del cajón",
+    "collapse": "Contraer el cajón",
+    "expand": "Expandir el cajón",
+    "resize": "Cambiar el tamaño del cajón"
+  },
+  "popup": {
+    "previous": "Entidad anterior",
+    "next": "Entidad siguiente",
+    "pageOf": "{{index}} de {{total}}"
+  },
+  "dialog": {
+    "close": "Cerrar"
+  },
+  "toast": {
+    "notifications": "Notificaciones"
+  },
+  "whereParameters": {
+    "optional": "(opcional)",
+    "operatorLabel": "Operador de {{label}}",
+    "and": "y",
+    "upperBound": "Límite superior de {{label}}",
+    "loadingValues": "Cargando valores...",
+    "loadError": "No se pudieron cargar los valores: {{message}}",
+    "noValues": "No hay valores disponibles.",
+    "chooseValue": "Elige un valor",
+    "any": "Cualquiera",
+    "operators": {
+      "is": "es",
+      "isNot": "no es",
+      "contains": "contiene",
+      "startsWith": "empieza con",
+      "endsWith": "termina con",
+      "between": "entre",
+      "on": "el día",
+      "before": "antes de",
+      "after": "después de"
+    }
+  },
+  "auth": {
+    "signIn": {
+      "title": "Iniciar sesión en {{label}}",
+      "description": "Parte del contenido de este mapa solo está disponible para usuarios que iniciaron sesión.",
+      "continueWith": "Continuar con {{label}}",
+      "username": "Nombre de usuario",
+      "password": "Contraseña",
+      "cancel": "Cancelar",
+      "submit": "Iniciar sesión",
+      "errors": {
+        "windowBlocked": "No se pudo abrir la ventana de inicio de sesión. Permita las ventanas emergentes para este sitio e inténtelo de nuevo.",
+        "insecureTokenService": "Las credenciales solo se envían por HTTPS.",
+        "invalidCredentials": "Nombre de usuario o contraseña no válidos."
+      }
+    }
+  }
+}

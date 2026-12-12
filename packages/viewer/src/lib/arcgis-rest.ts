@@ -1,0 +1,201 @@
+import { httpFetch } from '@/core/auth/network';
+import type { FeatureCollection } from 'geojson';
+import { trimTrailingSlash, withQuery } from './url';
+
+export class ArcGisRequestError extends Error {
+  readonly code: number | undefined;
+
+  constructor(message: string, code?: number) {
+    super(message);
+    this.name = 'ArcGisRequestError';
+    this.code = code;
+  }
+}
+
+type QueryParams = Record<string, string | number | boolean | undefined>;
+
+function throwIfError<T>(
+  url: string,
+  body: T | { error: { message?: string; code?: number; details?: string[] } },
+): T {
+  if (body && typeof body === 'object' && 'error' in body && body.error) {
+    const details = body.error.details?.filter(Boolean).join(' ');
+    const message = body.error.message ?? `Request to ${url} failed`;
+    throw new ArcGisRequestError(details ? `${message} ${details}` : message, body.error.code);
+  }
+  return body as T;
+}
+
+/**
+ * Performs a GET request against an ArcGIS REST endpoint. ArcGIS reports most
+ * errors with HTTP 200 and an `{ error }` body, so both cases are handled.
+ */
+export async function arcgisRequest<T>(url: string, params: QueryParams, signal?: AbortSignal): Promise<T> {
+  const response = await httpFetch(withQuery(url, { f: 'json', ...params }), { signal });
+  if (!response.ok) {
+    throw new ArcGisRequestError(`Request to ${url} failed with HTTP ${response.status}`, response.status);
+  }
+  return throwIfError<T>(url, await response.json());
+}
+
+/**
+ * Performs a form-encoded POST request (used by write operations such as
+ * `applyEdits`, whose payloads are too large for a query string). Query
+ * parameters already present in `url` (e.g. a token) are kept, as for GET.
+ */
+export async function arcgisPost<T>(url: string, params: QueryParams, signal?: AbortSignal): Promise<T> {
+  const body = new URLSearchParams();
+  for (const [key, value] of Object.entries({ f: 'json', ...params })) {
+    if (value !== undefined) body.set(key, String(value));
+  }
+  const response = await httpFetch(url, { method: 'POST', body, signal });
+  if (!response.ok) {
+    throw new ArcGisRequestError(`Request to ${url} failed with HTTP ${response.status}`, response.status);
+  }
+  return throwIfError<T>(url, await response.json());
+}
+
+export type FieldDomain =
+  | { type: 'codedValue'; name?: string; codedValues: { name: string; code: string | number }[] }
+  | { type: 'range'; name?: string; range: [number, number] };
+
+export interface FieldInfo {
+  name: string;
+  alias?: string;
+  /** e.g. `esriFieldTypeString`, `esriFieldTypeDate`. */
+  type: string;
+  length?: number;
+  nullable?: boolean;
+  editable?: boolean;
+  domain?: FieldDomain | null;
+  defaultValue?: unknown;
+}
+
+/** Subset of the Esri renderer JSON used to derive feature templates. */
+export interface EsriRenderer {
+  type: string;
+  field1?: string;
+  symbol?: { color?: number[] | null };
+  uniqueValueInfos?: { value: string | number; label?: string; symbol?: { color?: number[] | null } }[];
+}
+
+export interface FeatureLayerInfo {
+  name?: string;
+  /** `Feature Layer`, `Table`, `Raster Layer`, `Group Layer`... */
+  type?: string;
+  geometryType?: string;
+  copyrightText?: string;
+  /** Comma separated operations, e.g. `Query,Create,Update,Delete,Editing`. */
+  capabilities?: string;
+  objectIdField?: string;
+  fields?: FieldInfo[];
+  drawingInfo?: { renderer?: EsriRenderer };
+  maxRecordCount?: number;
+  advancedQueryCapabilities?: { supportsPagination?: boolean };
+}
+
+/**
+ * Extent of the features matching `where`, in WGS84 as `[west, south, east, north]`.
+ * Returns `null` when the layer is empty or the server cannot compute it.
+ */
+export async function queryExtent(
+  url: string,
+  where: string,
+  signal?: AbortSignal,
+): Promise<[number, number, number, number] | null> {
+  const response = await arcgisRequest<{
+    extent?: { xmin?: number; ymin?: number; xmax?: number; ymax?: number } | null;
+  }>(`${trimTrailingSlash(url)}/query`, { where, returnExtentOnly: true, outSR: 4326 }, signal);
+  const extent = response.extent;
+  if (!extent) return null;
+  const values = [extent.xmin, extent.ymin, extent.xmax, extent.ymax];
+  if (!values.every((value): value is number => typeof value === 'number' && Number.isFinite(value)))
+    return null;
+  return values as [number, number, number, number];
+}
+
+const layerInfoCache = new Map<string, Promise<FeatureLayerInfo>>();
+
+export function getFeatureLayerInfo(url: string, signal?: AbortSignal): Promise<FeatureLayerInfo> {
+  const key = trimTrailingSlash(url);
+  let pending = layerInfoCache.get(key);
+  if (!pending) {
+    pending = arcgisRequest<FeatureLayerInfo>(key, {}, signal);
+    pending.catch(() => layerInfoCache.delete(key));
+    layerInfoCache.set(key, pending);
+  }
+  return pending;
+}
+
+export interface FeatureQuery {
+  where: string;
+  outFields: readonly string[];
+  /** `[west, south, east, north]` in WGS84. */
+  bbox?: readonly [number, number, number, number];
+  maxFeatures: number;
+  returnGeometry?: boolean;
+}
+
+/**
+ * Queries a feature layer as GeoJSON (WGS84), following pagination until all
+ * matching features (up to `maxFeatures`) have been fetched.
+ */
+export async function queryFeaturesAsGeoJson(
+  url: string,
+  query: FeatureQuery,
+  signal?: AbortSignal,
+): Promise<{ collection: FeatureCollection; truncated: boolean }> {
+  const layerUrl = trimTrailingSlash(url);
+  const info = await getFeatureLayerInfo(layerUrl, signal);
+  const pageSize = Math.min(info.maxRecordCount ?? 1000, query.maxFeatures);
+  const paginate = info.advancedQueryCapabilities?.supportsPagination === true;
+
+  const features: FeatureCollection['features'] = [];
+  let truncated: boolean;
+  let offset = 0;
+
+  for (;;) {
+    const page = await arcgisRequest<
+      FeatureCollection & {
+        exceededTransferLimit?: boolean;
+        properties?: { exceededTransferLimit?: boolean };
+      }
+    >(
+      `${layerUrl}/query`,
+      {
+        f: 'geojson',
+        where: query.where,
+        outFields: query.outFields.join(','),
+        returnGeometry: query.returnGeometry ?? true,
+        outSR: 4326,
+        ...(query.bbox
+          ? {
+              geometry: query.bbox.join(','),
+              geometryType: 'esriGeometryEnvelope',
+              inSR: 4326,
+              spatialRel: 'esriSpatialRelIntersects',
+            }
+          : {}),
+        ...(paginate ? { resultOffset: offset, resultRecordCount: pageSize } : {}),
+      },
+      signal,
+    );
+
+    features.push(...(page.features ?? []));
+    const exceeded = page.exceededTransferLimit === true || page.properties?.exceededTransferLimit === true;
+    const pageFull = (page.features?.length ?? 0) >= pageSize;
+
+    if (features.length >= query.maxFeatures) {
+      truncated = exceeded || pageFull;
+      features.length = query.maxFeatures;
+      break;
+    }
+    if (!paginate || !(exceeded || pageFull) || (page.features?.length ?? 0) === 0) {
+      truncated = !paginate && exceeded;
+      break;
+    }
+    offset += page.features.length;
+  }
+
+  return { collection: { type: 'FeatureCollection', features }, truncated };
+}
