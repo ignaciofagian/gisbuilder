@@ -84,7 +84,10 @@ export function uniqueWidgetId(document: AppConfigInput, base: string): string {
 
 export function addWidget(
   document: AppConfigInput,
-  definition: Pick<WidgetDefinition, 'type' | 'placements' | 'defaultPlacement' | 'defaultConfig'>,
+  definition: Pick<
+    WidgetDefinition,
+    'type' | 'placements' | 'defaultPlacement' | 'defaultConfig' | 'versioning'
+  >,
   group: WidgetGroup = defaultGroup(definition),
 ): { document: AppConfigInput; id: string } {
   const id = uniqueWidgetId(document, definition.type);
@@ -92,6 +95,10 @@ export function addWidget(
     id,
     type: definition.type,
     placement: placementFor(document, group),
+    // Configs start at the widget's current format; version 1 is the default and is not written.
+    ...(definition.versioning && definition.versioning.version > 1
+      ? { version: definition.versioning.version }
+      : {}),
     config: structuredClone((definition.defaultConfig as Record<string, unknown> | undefined) ?? {}),
   };
   return { document: { ...document, widgets: [...(document.widgets ?? []), widget] }, id };

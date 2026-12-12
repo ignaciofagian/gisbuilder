@@ -1,4 +1,4 @@
-import { AppConfigSchema, type AppConfigInput } from '@ignaciofagian/gisbuilder-config';
+import { AppConfigSchema, migrateWidgetConfig, type AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import type { WidgetRegistry } from '@/core/widgets/registry';
 import { supportsPlacement } from '@/core/widgets/resolve';
 import type { Section } from '~/router';
@@ -61,7 +61,17 @@ export function validateDocument(document: AppConfigInput, widgets: WidgetRegist
         `${definition.title} cannot be placed in "${instance.placement.type}"`,
       );
     }
-    const parsed = definition.configSchema.safeParse(instance.config ?? {});
+    const migrated = migrateWidgetConfig(instance.config ?? {}, instance.version, definition.versioning);
+    if (!migrated.success) {
+      add(
+        ['widgets', index, 'version'],
+        migrated.reason === 'newer'
+          ? `${definition.title} was set up with a newer version of GisBuilder`
+          : `${definition.title} settings cannot be upgraded from version ${migrated.version}`,
+      );
+      return;
+    }
+    const parsed = definition.configSchema.safeParse(migrated.config);
     if (!parsed.success) {
       parsed.error.issues.forEach((issue) =>
         add(['widgets', index, 'config', ...toPath(issue.path)], issue.message),

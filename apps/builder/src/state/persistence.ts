@@ -1,4 +1,5 @@
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
+import { assertReadableVersion } from './upgrade';
 import type { LibraryApp } from './library';
 
 const DRAFT_KEY = 'gisbuilder-builder:draft';
@@ -53,9 +54,12 @@ export function downloadApp(document: AppConfigInput, fileName: string): void {
 
 export async function readAppFile(file: File): Promise<AppConfigInput> {
   const text = await file.text();
+  let document: unknown;
   try {
-    return JSON.parse(text) as AppConfigInput;
+    document = JSON.parse(text);
   } catch {
     throw new Error(`${file.name} is not valid JSON.`);
   }
+  assertReadableVersion(document);
+  return document as AppConfigInput;
 }

@@ -5,6 +5,8 @@ import type { MigrationReport } from './app-import';
 import type { LibraryApp } from './library';
 import { commit, createHistory, redo, undo, type History } from './history';
 import { loadDraft } from './persistence';
+import { upgradeDocument } from './upgrade';
+import { widgetRegistry } from '~/registries';
 
 export type Device = 'desktop' | 'tablet' | 'phone';
 export type SaveState = 'saved' | 'saving' | 'error';
@@ -75,7 +77,7 @@ export const useBuilder = create<BuilderState>()((set) => ({
 
   open: (document, fileName = 'app.json', migrationReport, libraryApp) =>
     set({
-      history: createHistory(document),
+      history: createHistory(upgradeDocument(document, widgetRegistry)),
       fileName,
       hoveredWidgetId: null,
       migrationReport: migrationReport ?? null,
