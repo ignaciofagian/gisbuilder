@@ -1,7 +1,7 @@
 import type { Bounds, SearchWidgetConfig } from '@ignaciofagian/gisbuilder-config';
 import { CheckIcon, ChevronDownIcon, LoaderCircleIcon, MapPinIcon, SearchIcon, XIcon } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -50,6 +50,9 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
   const [text, setText] = useState('');
   const [groups, setGroups] = useState<ResultGroup[]>([]);
   const [loading, setLoading] = useState(false);
+  // Result highlighted with the arrow keys, as an index into every visible result.
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listId = useId();
   const markerRef = useRef<maplibregl.Marker | null>(null);
   // Label of the result just picked: shown in the box, but not searched again.
   const pickedLabel = useRef<string | null>(null);
@@ -70,6 +73,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
       const request = { text: query, signal: controller.signal, mapBounds: mapBounds(map) };
       const settled = await Promise.allSettled(active.map((provider) => provider.search(request)));
       if (controller.signal.aborted) return;
+      setActiveIndex(-1);
       setGroups(
         settled.map((result, index) => ({
           title: active[index]!.title,
@@ -108,11 +112,13 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     pickedLabel.current = result.label.trim();
     setText(result.label);
     setGroups([]);
+    setActiveIndex(-1);
   };
 
   const clear = (): void => {
     setText('');
     setGroups([]);
+    setActiveIndex(-1);
     markerRef.current?.remove();
     markerRef.current = null;
   };
@@ -120,12 +126,38 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
   const pick = (index: number | null): void => {
     setPicked(index);
     setGroups([]);
+    setActiveIndex(-1);
   };
 
   const visibleGroups =
     query.length >= config.minChars ? groups.filter((group) => group.results.length > 0 || group.error) : [];
   const showEmpty =
     !loading && query.length >= config.minChars && groups.length > 0 && visibleGroups.length === 0;
+  const results = visibleGroups.flatMap((group) => group.results);
+  const optionId = (index: number): string => `${listId}-${index}`;
+  const open = results.length > 0;
+
+  // Arrow keys move through the results, Enter picks the highlighted one (or the first), Escape closes the list.
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (!open) return;
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setActiveIndex((index) =>
+        index < 0 && step < 0 ? results.length - 1 : (index + step + results.length) % results.length,
+      );
+    } else if (event.key === 'Enter') {
+      const result = results[activeIndex] ?? results[0];
+      if (!result) return;
+      event.preventDefault();
+      select(result);
+    } else if (event.key === 'Escape' && (open || showEmpty)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setGroups([]);
+      setActiveIndex(-1);
+    }
+  };
 
   return (
     <div className={cn('relative', isControl ? 'w-72 max-w-[calc(100vw-9rem)]' : 'w-full')}>
@@ -169,6 +201,12 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onKeyDown={onKeyDown}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           placeholder={placeholder}
           aria-label={instance.title ?? t('title')}
           className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
@@ -187,34 +225,62 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
       </div>
       {(visibleGroups.length > 0 || showEmpty) && (
         <div
+          id={listId}
+          role={open ? 'listbox' : undefined}
+          aria-label={open ? (instance.title ?? t('title')) : undefined}
           className={cn(
             'mt-1 max-h-80 overflow-y-auto rounded-md border bg-popover text-popover-foreground',
             isControl && 'absolute inset-x-0 z-10 shadow-lg',
           )}
         >
           {showEmpty && <p className="p-3 text-sm text-muted-foreground">{t('noResults')}</p>}
-          {visibleGroups.map((group) => (
-            <section key={group.title} className="py-1">
-              {active.length > 1 && (
-                <h3 className="px-3 py-1 text-xs font-medium text-muted-foreground">{group.title}</h3>
-              )}
-              {group.error && <p className="px-3 py-1 text-xs text-destructive">{group.error}</p>}
-              <ul>
-                {group.results.map((result) => (
-                  <li key={result.id}>
-                    <button
-                      type="button"
-                      onClick={() => select(result)}
-                      className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none"
-                    >
-                      <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <span>{result.label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {visibleGroups.map((group, groupIndex) => {
+            const first = visibleGroups
+              .slice(0, groupIndex)
+              .reduce((count, previous) => count + previous.results.length, 0);
+            const headingId = `${listId}-group-${groupIndex}`;
+            return (
+              <section
+                key={group.title}
+                role={open ? 'group' : undefined}
+                aria-labelledby={open && active.length > 1 ? headingId : undefined}
+                className="py-1"
+              >
+                {active.length > 1 && (
+                  <h3 id={headingId} className="px-3 py-1 text-xs font-medium text-muted-foreground">
+                    {group.title}
+                  </h3>
+                )}
+                {group.error && <p className="px-3 py-1 text-xs text-destructive">{group.error}</p>}
+                <ul role="presentation">
+                  {group.results.map((result, resultIndex) => {
+                    const index = first + resultIndex;
+                    const highlighted = index === activeIndex;
+                    return (
+                      // Options of the combobox: the input keeps the focus and handles the keys (ARIA combobox pattern).
+                      <li
+                        key={result.id}
+                        id={optionId(index)}
+                        role="option"
+                        aria-selected={highlighted}
+                        onClick={() => select(result)}
+                        onMouseMove={() => setActiveIndex(index)}
+                        // Keeps the focus in the input, so typing can go on after a click.
+                        onMouseDown={(event) => event.preventDefault()}
+                        className={cn(
+                          'flex w-full cursor-pointer items-start gap-2 px-3 py-2 text-left text-sm',
+                          highlighted && 'bg-accent text-accent-foreground',
+                        )}
+                      >
+                        <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                        <span>{result.label}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>
