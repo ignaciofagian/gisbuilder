@@ -35,7 +35,7 @@ const MIN_SIZE: PanelSize = { width: 240, height: 200 };
  * one. Panels can be dragged, resized and minimized to a square the size of
  * their title bar. On medium screens the bottom corner controls are lifted
  * above the bar; on narrow screens the front-most panel spans the full width
- * from the top of the map down to the bar.
+ * just above the bar, over half the map, and can be maximized up to its top.
  */
 export function DartLayout({ slots }: LayoutThemeProps) {
   const { app, layout, widgets, panels } = slots;
@@ -117,7 +117,12 @@ export function DartLayout({ slots }: LayoutThemeProps) {
           narrow={
             narrow
               ? {
-                  normal: { className: 'inset-x-0 top-0', style: { bottom: panelBottom } },
+                  // Half the map, so tools that work on it (measure, draw, select...) leave it in sight.
+                  normal: {
+                    className: 'inset-x-0',
+                    style: { bottom: panelBottom, height: `min(55%, 100% - ${panelBottom}px)` },
+                  },
+                  maximized: { className: 'inset-x-0 top-0', style: { bottom: panelBottom } },
                   minimized: { className: 'inset-x-0 h-12', style: { bottom: panelBottom } },
                 }
               : undefined
