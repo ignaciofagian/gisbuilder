@@ -144,7 +144,7 @@ function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
         widgets={cardWidgets}
         slots={slots}
         style={style}
-        className={cn(narrow ? 'm-1.5 max-h-[70vh] min-h-56 shrink-0' : 'm-1.5', grow)}
+        className={cn(narrow ? 'm-1.5 max-h-[70vh] min-h-56 shrink-0' : 'm-1.5 min-h-32 min-w-56', grow)}
       />
     );
   }
