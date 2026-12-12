@@ -1,6 +1,6 @@
 {
   "name": "@ignaciofagian/gisbuilder-builder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Visual app builder for GisBuilder applications.",
   "type": "module",
   "license": "AGPL-3.0-only",

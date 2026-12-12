@@ -20,7 +20,7 @@ converter are not part of it.
     <title>Rivers</title>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
+      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.0/gisbuilder.js"
     ></script>
   </head>
   <body style="margin: 0; height: 100vh">
@@ -50,7 +50,7 @@ be sent or hosted anywhere:
 ```html
 <div id="map" style="height: 100vh"></div>
 <script type="module">
-  import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
+  import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.0/gisbuilder.js';
 
   const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
   // Later: viewer.unmount();
