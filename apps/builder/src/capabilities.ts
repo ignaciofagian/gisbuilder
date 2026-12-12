@@ -12,9 +12,16 @@ export interface Capabilities {
   browserImport: boolean;
   /** The import service (`GISBUILDER_WAB_IMPORT_URL`) is configured, for servers that block the browser. */
   serviceImport: boolean;
+  /** Apps are saved on the server, published under /apps/ and exported as sites (the self-hosted server). */
+  appLibrary: boolean;
 }
 
-const NONE: Capabilities = { webMapImport: false, browserImport: false, serviceImport: false };
+const NONE: Capabilities = {
+  webMapImport: false,
+  browserImport: false,
+  serviceImport: false,
+  appLibrary: false,
+};
 let current: Capabilities = NONE;
 const listeners = new Set<() => void>();
 

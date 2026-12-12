@@ -6,7 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/async';
 import { useCapabilities } from '~/capabilities';
+import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { ImportAppDialog } from '~/migration/ImportAppDialog';
+import type { MigrationReport } from '~/state/app-import';
+import { createApp, type LibraryApp } from '~/state/library';
+import { AppLibrary } from './AppLibrary';
 import { BuilderColorModeMenu } from './color-mode';
 import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
 import { goToSection } from '~/router';
@@ -47,20 +51,34 @@ function ChoiceCard({
  */
 export function WelcomeScreen() {
   const openDocument = useBuilder((state) => state.open);
-  const open: typeof openDocument = (document, fileName) => {
-    openDocument(document, fileName);
-    goToSection('theme');
+  const { webMapImport, appLibrary } = useCapabilities();
+  /**
+   * Opens a new or imported app. With the server library it is saved there
+   * first, so it shows up in the list and is saved as you go.
+   */
+  const open = async (
+    document: AppConfigInput,
+    fileName?: string,
+    report?: MigrationReport,
+    libraryApp?: LibraryApp,
+  ): Promise<void> => {
+    try {
+      const saved = libraryApp ?? (appLibrary ? await createApp(document) : undefined);
+      openDocument(document, fileName, report, saved);
+      goToSection('theme');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
   };
   const [draft] = useState(loadDraft);
   const [title, setTitle] = useState('');
   const [importing, setImporting] = useState(false);
-  const { webMapImport } = useCapabilities();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const openFile = async (file: File | undefined): Promise<void> => {
     if (!file) return;
     try {
-      open(await readAppFile(file), file.name);
+      await open(await readAppFile(file), file.name);
     } catch (error) {
       toast.error(errorMessage(error));
     }
@@ -83,7 +101,8 @@ export function WelcomeScreen() {
           </p>
         </div>
 
-        {draft && (
+        {/* With the server library, the list of apps replaces the browser draft. */}
+        {draft && !appLibrary && (
           <div className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-xs">
             <HistoryIcon className="size-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
@@ -104,10 +123,22 @@ export function WelcomeScreen() {
             >
               Discard
             </Button>
-            <Button size="sm" onClick={() => open(draft.document, draft.fileName)}>
+            <Button
+              size="sm"
+              onClick={() => void open(draft.document, draft.fileName, undefined, draft.libraryApp)}
+            >
               Continue
             </Button>
           </div>
+        )}
+
+        {appLibrary && (
+          <AppLibrary
+            onOpen={({ meta, document }) => {
+              openDocument(document, 'app.json', undefined, meta);
+              goToSection('map');
+            }}
+          />
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -125,7 +156,7 @@ export function WelcomeScreen() {
               className="space-y-2"
               onSubmit={(event) => {
                 event.preventDefault();
-                open(createBlankApp(title.trim() || undefined));
+                void open(createBlankApp(title.trim() || undefined));
               }}
             >
               <Label htmlFor="new-app-title" className="sr-only">
@@ -144,8 +175,12 @@ export function WelcomeScreen() {
           </div>
           <ChoiceCard
             icon={<FileJsonIcon />}
-            title="Open an app"
-            description="Continue editing an app.json you saved before, or one made by the Web AppBuilder migrator."
+            title={appLibrary ? 'Upload an app' : 'Open an app'}
+            description={
+              appLibrary
+                ? 'Add an app.json to your apps, for example one made by the Web AppBuilder migrator.'
+                : 'Continue editing an app.json you saved before, or one made by the Web AppBuilder migrator.'
+            }
             onClick={() => fileInput.current?.click()}
           />
           {webMapImport && (
@@ -161,10 +196,7 @@ export function WelcomeScreen() {
           <ImportAppDialog
             open
             onClose={() => setImporting(false)}
-            onImported={({ config, report }) => {
-              openDocument(config, 'app.json', report);
-              goToSection('theme');
-            }}
+            onImported={({ config, report }) => void open(config, 'app.json', report)}
           />
         )}
         <input

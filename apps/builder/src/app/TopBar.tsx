@@ -1,7 +1,11 @@
 import {
   DownloadIcon,
   ExternalLinkIcon,
+  CloudAlertIcon,
+  CloudCheckIcon,
   FolderOpenIcon,
+  GlobeIcon,
+  LoaderCircleIcon,
   MonitorIcon,
   Redo2Icon,
   RotateCwIcon,
@@ -10,7 +14,7 @@ import {
   TriangleAlertIcon,
   Undo2Icon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -19,6 +23,7 @@ import { useBuilder, useDocument, type Device } from '~/state/store';
 import { describePath } from '~/state/validation';
 import { MigrationReportButton } from '~/migration/MigrationReportButton';
 import { BuilderColorModeMenu } from './color-mode';
+import { PublishDialog } from './PublishDialog';
 import { useIssues } from './issues';
 import { TABS } from './NavRail';
 import { openLaunchWindow } from './launch';
@@ -41,6 +46,8 @@ export function TopBar() {
   const { undo, redo, setDevice, toggleLandscape } = useBuilder.getState();
   const device = useBuilder((state) => state.device);
   const issues = useIssues();
+  const libraryApp = useBuilder((state) => state.libraryApp);
+  const [publishing, setPublishing] = useState(false);
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-background px-3">
@@ -128,12 +135,23 @@ export function TopBar() {
             Launch
           </Button>
         </IconTip>
-        <IconTip label={`Download ${fileName}`}>
-          <Button size="sm" onClick={() => downloadApp(document, fileName)}>
-            <DownloadIcon />
-            Save
-          </Button>
-        </IconTip>
+        {libraryApp ? (
+          <>
+            <SaveState />
+            <Button size="sm" onClick={() => setPublishing(true)}>
+              <GlobeIcon />
+              Publish
+            </Button>
+            {publishing && <PublishDialog app={libraryApp} onClose={() => setPublishing(false)} />}
+          </>
+        ) : (
+          <IconTip label={`Download ${fileName}`}>
+            <Button size="sm" onClick={() => downloadApp(document, fileName)}>
+              <DownloadIcon />
+              Save
+            </Button>
+          </IconTip>
+        )}
         <BuilderColorModeMenu />
         <IconTip label="Open another app">
           <Button variant="ghost" size="icon-sm" aria-label="Open another app" onClick={goToStart}>
@@ -142,5 +160,30 @@ export function TopBar() {
         </IconTip>
       </div>
     </header>
+  );
+}
+
+/** Whether the app is saved on the server. */
+function SaveState() {
+  const state = useBuilder((builder) => builder.saveState);
+  const [icon, label] =
+    state === 'saving'
+      ? [<LoaderCircleIcon key="icon" className="animate-spin" />, 'Saving…']
+      : state === 'error'
+        ? [<CloudAlertIcon key="icon" />, 'Not saved']
+        : [<CloudCheckIcon key="icon" />, 'Saved'];
+  return (
+    <span
+      role="status"
+      className={`flex items-center gap-1.5 text-xs [&_svg]:size-4 ${state === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
+      title={
+        state === 'error'
+          ? 'Changes could not be saved on the server. They are kept in this browser and saved again with your next change.'
+          : undefined
+      }
+    >
+      {icon}
+      {label}
+    </span>
   );
 }

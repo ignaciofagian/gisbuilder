@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PreviewBridge, PreviewBridgeContext } from '~/preview/bridge';
@@ -11,6 +12,7 @@ import {
   type Section,
   type Selection,
 } from '~/router';
+import { saveApp } from '~/state/library';
 import { loadDraft, saveDraft } from '~/state/persistence';
 import { useBuilder } from '~/state/store';
 import { validateDocument } from '~/state/validation';
@@ -40,7 +42,7 @@ export function BuilderApp() {
     if (route.page === 'editor' && !isOpen) {
       // An editor URL without an open app resumes the browser draft, or falls back to the start page.
       const draft = loadDraft();
-      if (draft) useBuilder.getState().open(draft.document, draft.fileName);
+      if (draft) useBuilder.getState().open(draft.document, draft.fileName, undefined, draft.libraryApp);
       else navigate({ page: 'start' }, { replace: true });
     }
   }, [route, isOpen]);
@@ -61,13 +63,17 @@ function Editor({ section, selection }: { section: Section; selection?: Selectio
   const [bridge] = useState(() => new PreviewBridge());
   const document = useBuilder((state) => state.history!.present);
   const fileName = useBuilder((state) => state.fileName);
+  const libraryId = useBuilder((state) => state.libraryApp?.id);
   const issues = useMemo(() => validateDocument(document, widgetRegistry), [document]);
 
   // Every change is kept as a browser draft, so a reload never loses work.
   useEffect(() => {
-    const timer = setTimeout(() => saveDraft(fileName, document), 400);
+    const timer = setTimeout(() => saveDraft(fileName, document, useBuilder.getState().libraryApp), 400);
     return () => clearTimeout(timer);
   }, [document, fileName]);
+
+  // Apps from the server library are saved there as you go.
+  useLibraryAutosave(libraryId, document);
 
   // Clicking a widget in the preview opens its settings, like WAB's on-screen placeholders.
   useEffect(() => bridge.onWidgetClicked(openWidgetSettings), [bridge]);
@@ -104,4 +110,37 @@ function Editor({ section, selection }: { section: Section; selection?: Selectio
       </IssuesContext.Provider>
     </PreviewBridgeContext.Provider>
   );
+}
+
+/** Saves the document to the server library a moment after each change. */
+function useLibraryAutosave(libraryId: string | undefined, document: AppConfigInput): void {
+  const first = useRef(true);
+  useEffect(() => {
+    first.current = true;
+  }, [libraryId]);
+  useEffect(() => {
+    if (!libraryId) return;
+    // Opening an app is not a change: nothing to save yet.
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const { setSaveState, setLibraryApp } = useBuilder.getState();
+    setSaveState('saving');
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      saveApp(libraryId, document).then(
+        (meta) => {
+          if (cancelled) return;
+          setLibraryApp(meta);
+          setSaveState('saved');
+        },
+        () => !cancelled && setSaveState('error'),
+      );
+    }, 800);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [libraryId, document]);
 }

@@ -1,4 +1,5 @@
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
+import type { LibraryApp } from './library';
 
 const DRAFT_KEY = 'gisbuilder-builder:draft';
 
@@ -6,6 +7,8 @@ interface Draft {
   fileName: string;
   document: AppConfigInput;
   savedAt: string;
+  /** The app in the server library this draft belongs to, if any. */
+  libraryApp?: LibraryApp;
 }
 
 /** The last edited app, kept in the browser so a reload never loses work. */
@@ -18,12 +21,15 @@ export function loadDraft(): Draft | null {
   }
 }
 
-export function saveDraft(fileName: string, document: AppConfigInput): void {
+export function saveDraft(fileName: string, document: AppConfigInput, libraryApp?: LibraryApp | null): void {
   try {
-    localStorage.setItem(
-      DRAFT_KEY,
-      JSON.stringify({ fileName, document, savedAt: new Date().toISOString() }),
-    );
+    const draft: Draft = {
+      fileName,
+      document,
+      savedAt: new Date().toISOString(),
+      ...(libraryApp ? { libraryApp } : {}),
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
   } catch {
     // Storage full or disabled: the draft is a convenience, never an error for the user.
   }

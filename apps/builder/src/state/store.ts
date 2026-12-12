@@ -2,10 +2,12 @@ import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import type { PreviewInteraction } from '@ignaciofagian/gisbuilder-config/preview';
 import { create } from 'zustand';
 import type { MigrationReport } from './app-import';
+import type { LibraryApp } from './library';
 import { commit, createHistory, redo, undo, type History } from './history';
 import { loadDraft } from './persistence';
 
 export type Device = 'desktop' | 'tablet' | 'phone';
+export type SaveState = 'saved' | 'saving' | 'error';
 
 export interface BuilderState {
   /** The app being edited, with its undo history. `null` until an app is opened. */
@@ -20,8 +22,19 @@ export interface BuilderState {
   hoveredWidgetId: string | null;
   /** Report of the Web AppBuilder migration the app came from, while it is edited in this tab. */
   migrationReport: MigrationReport | null;
+  /** The app in the server library being edited (self-hosted server only); saved there as you go. */
+  libraryApp: LibraryApp | null;
+  /** State of saving to the library. */
+  saveState: SaveState;
 
-  open: (document: AppConfigInput, fileName?: string, migrationReport?: MigrationReport) => void;
+  open: (
+    document: AppConfigInput,
+    fileName?: string,
+    migrationReport?: MigrationReport,
+    libraryApp?: LibraryApp,
+  ) => void;
+  setLibraryApp: (libraryApp: LibraryApp) => void;
+  setSaveState: (saveState: SaveState) => void;
   close: () => void;
   /**
    * Applies an immutable change to the document. Changes sharing a `key` in
@@ -40,11 +53,15 @@ export interface BuilderState {
  * Opening the builder on an editor URL (a bookmark, a reload) resumes the
  * draft kept in the browser, if there is one.
  */
-function initialDocument(): { history: History<AppConfigInput> | null; fileName: string } {
+function initialDocument(): Pick<BuilderState, 'history' | 'fileName' | 'libraryApp'> {
   const draft = window.location.hash.startsWith('#/edit') ? loadDraft() : null;
   return draft
-    ? { history: createHistory(draft.document), fileName: draft.fileName }
-    : { history: null, fileName: 'app.json' };
+    ? {
+        history: createHistory(draft.document),
+        fileName: draft.fileName,
+        libraryApp: draft.libraryApp ?? null,
+      }
+    : { history: null, fileName: 'app.json', libraryApp: null };
 }
 
 export const useBuilder = create<BuilderState>()((set) => ({
@@ -54,15 +71,20 @@ export const useBuilder = create<BuilderState>()((set) => ({
   interaction: 'edit',
   hoveredWidgetId: null,
   migrationReport: null,
+  saveState: 'saved',
 
-  open: (document, fileName = 'app.json', migrationReport) =>
+  open: (document, fileName = 'app.json', migrationReport, libraryApp) =>
     set({
       history: createHistory(document),
       fileName,
       hoveredWidgetId: null,
       migrationReport: migrationReport ?? null,
+      libraryApp: libraryApp ?? null,
+      saveState: 'saved',
     }),
-  close: () => set({ history: null, hoveredWidgetId: null, migrationReport: null }),
+  setLibraryApp: (libraryApp) => set({ libraryApp }),
+  setSaveState: (saveState) => set({ saveState }),
+  close: () => set({ history: null, hoveredWidgetId: null, migrationReport: null, libraryApp: null }),
   update: (change, key) =>
     set((state) =>
       state.history ? { history: commit(state.history, change(state.history.present), key) } : state,
