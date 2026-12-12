@@ -14,6 +14,7 @@ import { Slider } from '@/components/ui/slider';
 import { useLayers, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
+import { useWidgetVisible } from '@/core/widgets/visibility';
 import { errorMessage } from '@/lib/async';
 import { cn } from '@/lib/utils';
 import {
@@ -80,6 +81,8 @@ function parseTime(value: string | undefined): number | undefined {
 export default function TimeSliderWidget({ config, instance }: WidgetProps<TimeSliderWidgetConfig>) {
   const { t, locale } = useWidgetTranslation();
   const setLayerFilter = useViewerStore((state) => state.setLayerFilter);
+  // A closed panel stays mounted: the layers show all their data again until it is reopened, as in WAB.
+  const visible = useWidgetVisible();
   const loaded = useTimeLayers(config);
   const targets = loaded.status === 'ready' ? loaded.targets : [];
 
@@ -115,11 +118,11 @@ export default function TimeSliderWidget({ config, instance }: WidgetProps<TimeS
   const current = Math.min(step, Math.max(0, stepCount - 1));
   const cumulative = config.mode === 'cumulative';
 
-  // Filter the layers to the current step; remove the filters when the widget goes away.
+  // Filter the layers to the current step while the widget is on screen; remove the filters when it is closed.
   const owner = `time-slider:${instance.id}`;
   const filterKey = targets.map((target) => `${target.layerId}/${target.sublayer ?? ''}`).join('|');
   useEffect(() => {
-    if (stepCount === 0) return;
+    if (stepCount === 0 || !visible) return;
     const from = cumulative ? boundaries[0]! : boundaries[current]!;
     const to = boundaries[current + 1]!;
     const filters = timeFilters(targets, from, to, current === stepCount - 1);
@@ -128,10 +131,11 @@ export default function TimeSliderWidget({ config, instance }: WidgetProps<TimeS
       for (const layerId of filters.keys()) setLayerFilter(layerId, owner, null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterKey, boundaries, current, cumulative, owner, setLayerFilter, stepCount]);
+  }, [filterKey, boundaries, current, cumulative, owner, setLayerFilter, stepCount, visible]);
 
   useEffect(() => {
-    if (!playing || stepCount < 2) return;
+    // Playing pauses while the widget is closed and goes on when it is reopened.
+    if (!playing || !visible || stepCount < 2) return;
     const timer = setInterval(() => {
       setStep((previous) => {
         const next = Math.min(previous, stepCount - 1) + 1;
@@ -139,7 +143,7 @@ export default function TimeSliderWidget({ config, instance }: WidgetProps<TimeS
       });
     }, config.playSpeed);
     return () => clearInterval(timer);
-  }, [playing, stepCount, config.loop, config.playSpeed]);
+  }, [playing, visible, stepCount, config.loop, config.playSpeed]);
 
   // Without looping, playing stops on the last step.
   if (playing && !config.loop && stepCount > 0 && current === stepCount - 1) setPlaying(false);
