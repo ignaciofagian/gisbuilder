@@ -3,9 +3,9 @@ import { JewelryBoxLayout } from './JewelryBoxLayout';
 
 export const jewelryBoxTheme = defineLayoutTheme({
   id: 'jewelry-box',
-  title: 'Icon box',
+  title: 'Header icons',
   description:
-    'Header, compact icon box at the top corner of the map and one foldable panel docked at its side.',
+    'Header with the widget icons, one foldable panel docked at the side; a compact icon box when the header is hidden.',
   wabTheme: 'Jewelry Box Theme',
   panelMode: 'single',
   defaultPanelSide: 'right',

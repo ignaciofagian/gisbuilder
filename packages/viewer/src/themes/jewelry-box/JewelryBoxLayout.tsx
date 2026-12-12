@@ -15,12 +15,13 @@ import type { LayoutThemeProps } from '../types';
 const GAP = 12;
 
 /**
- * Counterpart of the WAB Jewelry Box Theme: a header with the title, the
- * widget icons grouped in a compact box at the top corner of the map, and
- * widgets opening, as in the Foldable theme, in one foldable panel docked at
- * the side of the map (right by default). The icon box sits on the panel
- * side and the corner map controls are pushed below it. On narrow screens the
- * panel is a bottom sheet that can be minimized or maximized.
+ * Counterpart of the WAB Jewelry Box Theme: a header with the logo, the title
+ * and the widget icons on its right, and widgets opening in one foldable panel
+ * docked at the side of the map, below the header (right by default). Without
+ * header, the icons are grouped in a compact box at the top corner of the map,
+ * on the panel side, and the corner map controls are pushed below it. On
+ * narrow screens the panel is a bottom sheet that can be minimized or
+ * maximized.
  */
 export function JewelryBoxLayout({ slots }: LayoutThemeProps) {
   const { app, layout, widgets, panels } = slots;
@@ -29,14 +30,29 @@ export function JewelryBoxLayout({ slots }: LayoutThemeProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const boxHeight = useElementHeight(boxRef);
   const boxCorner = side === 'right' ? 'top-right' : 'top-left';
+  const showBox = !layout.header && widgets.panel.length > 0;
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {layout.header && <AppHeader app={app} />}
+      {layout.header && (
+        <AppHeader app={app}>
+          <WidgetLauncherBar
+            widgets={widgets.panel}
+            panels={panels}
+            orientation="horizontal"
+            tone="header"
+            label={t('launcher.widgets')}
+            className="min-w-0 shrink overflow-x-auto"
+          />
+        </AppHeader>
+      )}
       <div className="relative flex min-h-0 flex-1">
         <FoldablePanel slots={slots} side={side} />
-        <MapArea slots={slots} style={mapInsetStyle({ [boxCorner]: boxHeight > 0 ? boxHeight + GAP : 0 })}>
-          {widgets.panel.length > 0 && (
+        <MapArea
+          slots={slots}
+          style={showBox ? mapInsetStyle({ [boxCorner]: boxHeight > 0 ? boxHeight + GAP : 0 }) : undefined}
+        >
+          {showBox && (
             <div
               ref={boxRef}
               className={cn(
