@@ -24,7 +24,8 @@ const MIN_SIZE: PanelSize = { width: 260, height: 220 };
  * around the map, all visible at once. Each card shows one `panel` widget, or
  * several as tabs. Panel widgets left out of the grid open from the header as
  * floating windows over the map. On narrow screens the grid becomes a single
- * scrolling column (the same elements, so the map is never recreated).
+ * scrolling column, map first (the same elements reordered with CSS, so the
+ * map is never recreated).
  */
 export function DashboardLayout({ slots }: LayoutThemeProps) {
   const { app, layout, widgets, panels, appActions } = slots;
@@ -69,7 +70,10 @@ export function DashboardLayout({ slots }: LayoutThemeProps) {
         </AppHeader>
       )}
       <div
-        className={cn('flex min-h-0 flex-1 bg-muted p-1.5', narrow ? 'overflow-y-auto' : 'overflow-hidden')}
+        className={cn(
+          'flex min-h-0 flex-1 bg-muted p-1.5',
+          narrow ? 'flex-col overflow-y-auto' : 'overflow-hidden',
+        )}
       >
         <GridNode
           node={grid}
@@ -118,9 +122,19 @@ function sizeStyle(size: number | undefined, narrow: boolean): CSSProperties | u
   return { flexGrow: size, flexShrink: 1, flexBasis: 0 };
 }
 
+function containsMap(node: DashboardNode): boolean {
+  if (node.type === 'map') return true;
+  return node.type !== 'widgets' && node.children.some(containsMap);
+}
+
 function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
   const style = sizeStyle(node.size, narrow);
-  const grow = !narrow && node.size === undefined ? 'flex-1' : undefined;
+  // In the single column, every node spans the width, and the branch holding the map comes first.
+  const grow = narrow
+    ? cn('w-auto self-stretch', containsMap(node) && '-order-1')
+    : node.size === undefined
+      ? 'flex-1'
+      : undefined;
 
   if (node.type === 'map') {
     return (
@@ -128,7 +142,7 @@ function GridNode({ node, slots, byId, narrow, renderMap }: GridNodeProps) {
         style={style}
         className={cn(
           'relative flex min-h-0 min-w-0 overflow-hidden rounded-md border bg-background p-0',
-          narrow ? 'm-1.5 h-[60vh] shrink-0' : 'm-1.5',
+          narrow ? 'm-1.5 h-[50dvh] shrink-0' : 'm-1.5',
           grow,
         )}
       >
