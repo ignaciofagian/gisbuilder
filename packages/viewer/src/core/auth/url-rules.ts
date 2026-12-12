@@ -17,9 +17,18 @@ export function serverRootOf(url: string): string | null {
   return match ? `${parsed.origin}${match[1]}`.toLowerCase() : null;
 }
 
-/** Case-insensitive prefix test on normalized URLs (scheme and host are case-insensitive). */
+/**
+ * Case-insensitive prefix test on normalized URLs (scheme and host are case-insensitive).
+ * The prefix must end at a host or path boundary: `https://host/arcgis` covers
+ * `https://host/arcgis/rest/...` but not `https://host.evil.net/...` or
+ * `https://host/arcgis-other/...`, so credentials never go to look-alike URLs.
+ */
 export function hasUrlPrefix(url: string, prefix: string): boolean {
-  return url.toLowerCase().startsWith(trimTrailingSlash(prefix.toLowerCase()));
+  const normalized = trimTrailingSlash(prefix.toLowerCase());
+  const target = url.toLowerCase();
+  if (!target.startsWith(normalized)) return false;
+  const next = target.charAt(normalized.length);
+  return next === '' || next === '/' || next === '?' || next === '#';
 }
 
 /** ArcGIS Online hosts share the www.arcgis.com sign-in. */
