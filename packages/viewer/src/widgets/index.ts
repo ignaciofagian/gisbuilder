@@ -6,6 +6,7 @@ import { attributeTableWidget } from './attribute-table';
 import { basemapGalleryWidget } from './basemap-gallery';
 import { bookmarksWidget } from './bookmarks';
 import { chartWidget } from './chart';
+import { indicatorWidget } from './indicator';
 import { coordinatesWidget } from './coordinates';
 import { drawWidget } from './draw';
 import { editWidget } from './edit';
@@ -45,6 +46,7 @@ export function createDefaultWidgetRegistry(): WidgetRegistry {
     .register(basemapGalleryWidget)
     .register(bookmarksWidget)
     .register(chartWidget)
+    .register(indicatorWidget)
     .register(coordinatesWidget)
     .register(drawWidget)
     .register(editWidget)

@@ -414,7 +414,7 @@ function ChartFields({
               value={chart.maxEntries}
               placeholder="25"
               min={1}
-              max={500}
+              max={2000}
               onChange={(maxEntries) => onChange({ ...chart, maxEntries })}
             />
           )}

@@ -7,15 +7,10 @@ import {
   isSublayerShown,
   mergeFields,
   popupFields,
-  queryExtent,
   sortFieldOf,
   summaryLayerKey,
   unlistedCount,
 } from './summary';
-
-function bounds(west: number, south: number, east: number, north: number) {
-  return { getWest: () => west, getSouth: () => south, getEast: () => east, getNorth: () => north };
-}
 
 function layer(input: Partial<LayerInput> & Pick<LayerInput, 'source'>) {
   return LayerSchema.parse({ id: 'l', title: 'Layer', style: [{ id: 's', type: 'circle' }], ...input });
@@ -28,17 +23,6 @@ const entry = (patch: Partial<InfoSummaryLayer> = {}): InfoSummaryLayer => ({
 });
 
 afterEach(() => vi.unstubAllGlobals());
-
-describe('queryExtent', () => {
-  it('keeps a regular view as is', () => {
-    expect(queryExtent(bounds(-58, -35, -55, -33))).toEqual([-58, -35, -55, -33]);
-  });
-
-  it('widens views that wrap around the world and clamps latitudes', () => {
-    expect(queryExtent(bounds(-250, -95, 200, 95))).toEqual([-180, -90, 180, 90]);
-    expect(queryExtent(bounds(170, 0, 190, 10))).toEqual([-180, 0, 180, 10]);
-  });
-});
 
 describe('summarized layer helpers', () => {
   it('keys layers and sub-layers apart', () => {

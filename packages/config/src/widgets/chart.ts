@@ -39,7 +39,7 @@ export const ChartSchema = z
     sortBy: z.enum(['value', 'label', 'none']).default('value'),
     sortOrder: z.enum(['asc', 'desc']).default('desc'),
     /** Entries shown; a note tells when more were left out. */
-    maxEntries: z.number().int().positive().max(500).default(25),
+    maxEntries: z.number().int().positive().max(2000).default(25),
     /** Series colors, in order. The theme's colors when omitted. */
     colors: z.array(CssColorSchema).optional(),
     /** Show each value on its bar, point or slice. */

@@ -155,13 +155,34 @@ export function finishChartData(
   };
 }
 
-/** Shows the names of coded values instead of their codes. */
-function applyDomain(
+const DATE_FIELD_TYPES = new Set([
+  'esriFieldTypeDate',
+  'esriFieldTypeDateOnly',
+  'esriFieldTypeTimestampOffset',
+]);
+
+/**
+ * A date value (epoch milliseconds, as ArcGIS returns dates) as `YYYY-MM-DD`,
+ * plus `HH:mm` when it has a time of day: readable in every language, and
+ * sorting as text keeps the dates in order.
+ */
+export function dateLabel(label: string): string {
+  const time = Number(label);
+  if (label === '' || !Number.isFinite(time)) return label;
+  const iso = new Date(time).toISOString();
+  const day = iso.slice(0, 10);
+  const clock = iso.slice(11, 16);
+  return clock === '00:00' ? day : `${day} ${clock}`;
+}
+
+/** Labels as people read them: names of coded values instead of codes, dates instead of timestamps. */
+export function displayLabels(
   labels: string[],
   fields: readonly FieldInfo[] | undefined,
   field: string | undefined,
 ): string[] {
   const info = fields?.find((candidate) => candidate.name.toLowerCase() === field?.toLowerCase());
+  if (info && DATE_FIELD_TYPES.has(info.type)) return labels.map(dateLabel);
   if (info?.domain?.type !== 'codedValue') return labels;
   const names = new Map(info.domain.codedValues.map((coded) => [String(coded.code), coded.name]));
   return labels.map((label) => names.get(label) ?? label);
@@ -219,7 +240,7 @@ async function serverStatistics(
   }
   const labels = rows.map((row) => toLabel(rowValue(row, chart.categoryField ?? '')));
   return {
-    labels: applyDomain(labels, info.fields, chart.categoryField),
+    labels: displayLabels(labels, info.fields, chart.categoryField),
     series: fields.map((field, index) => ({
       field,
       values: rows.map((row) => toNumber(rowValue(row, `gb_value_${index}`))),
@@ -263,7 +284,7 @@ export async function loadChartData(
     const rows = (response.features ?? []).map((feature) => feature.attributes ?? {});
     const data = aggregateRows(rows, chart);
     return finishChartData(
-      { ...data, labels: applyDomain(data.labels, info.fields, chart.labelField) },
+      { ...data, labels: displayLabels(data.labels, info.fields, chart.labelField) },
       chart,
       response.exceededTransferLimit === true,
     );
@@ -285,7 +306,7 @@ export async function loadChartData(
   return finishChartData(
     {
       ...data,
-      labels: chart.mode === 'field' ? data.labels : applyDomain(data.labels, result.fields, labelField),
+      labels: chart.mode === 'field' ? data.labels : displayLabels(data.labels, result.fields, labelField),
     },
     chart,
     result.truncated,

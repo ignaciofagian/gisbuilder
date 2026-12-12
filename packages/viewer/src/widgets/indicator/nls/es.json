@@ -1,0 +1,8 @@
+{
+  "title": "Indicador",
+  "description": "Una estadística de una capa como número grande, medidor o barra, para tableros.",
+  "loading": "Cargando el valor",
+  "failed": "No se pudo cargar el valor: {{message}}",
+  "missingLayer": "La capa \"{{layerId}}\" no está en el mapa.",
+  "noValue": "—"
+}

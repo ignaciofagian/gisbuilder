@@ -234,6 +234,18 @@ function BarChart({ data, colors, seriesNames, showValues, locale, emptyLabel }:
   );
 }
 
+/** Smallest gap between two axis labels, in chart units (about the height of a line of text). */
+const MIN_LABEL_GAP = 12;
+
+/**
+ * Every how many entries an axis label is drawn, so long series (a curve of
+ * hundreds of days) show readable, evenly spaced labels instead of a blur.
+ */
+export function labelStride(count: number, plotWidth: number): number {
+  if (count <= 0) return 1;
+  return Math.max(1, Math.ceil(MIN_LABEL_GAP / (plotWidth / count)));
+}
+
 /** Column and line charts: entries along the horizontal axis, values up. */
 function VerticalChart({ data, type, colors, seriesNames, showValues, locale, emptyLabel }: ChartViewProps) {
   const format = numberFormats(locale);
@@ -251,6 +263,7 @@ function VerticalChart({ data, type, colors, seriesNames, showValues, locale, em
   const seriesCount = Math.max(1, data.series.length);
   const barWidth = Math.min(28, (band * 0.75) / seriesCount);
   const center = (index: number) => margin.left + band * index + band / 2;
+  const stride = labelStride(count, plotWidth);
 
   return (
     <div className="space-y-2">
@@ -271,6 +284,7 @@ function VerticalChart({ data, type, colors, seriesNames, showValues, locale, em
           </g>
         ))}
         {data.labels.map((rawLabel, index) => {
+          if (index % stride !== 0) return null;
           const label = rawLabel || emptyLabel;
           const x = center(index);
           const top = height - margin.bottom + 10;
