@@ -11,6 +11,7 @@ import type { MapController } from '@/core/map/map-controller';
 import { createViewerStore, type ViewerStore } from '@/core/store/viewer-store';
 import type { WidgetRegistry } from '@/core/widgets/registry';
 import { resolveWidgets } from '@/core/widgets/resolve';
+import { preloadComponent } from '@/core/widgets/lazy-widget';
 import { WidgetHost } from '@/core/widgets/WidgetHost';
 import type { LayoutThemeRegistry } from '@/themes/registry';
 import { resolveLayoutTheme } from '@/themes/resolve-theme';
@@ -99,6 +100,21 @@ export function ViewerApp({
     onEngineChange(controller ? { controller, store } : null);
   }, [controller, store, onEngineChange]);
   useEffect(() => warnings.forEach((warning) => console.warn(warning)), [warnings]);
+  // Fetch widget code while the map starts. Widgets on screen from the start
+  // come first; panels load when the browser is idle, so they open at once.
+  useEffect(() => {
+    const ok = resolved.flatMap((widget) => (widget.status === 'ok' ? [widget] : []));
+    const onScreen = (type: string) => type === 'map-control' || type === 'overlay' || type === 'dock';
+    for (const widget of ok)
+      if (onScreen(widget.instance.placement.type)) preloadComponent(widget.definition.component);
+    const rest = () => ok.forEach((widget) => preloadComponent(widget.definition.component));
+    if (typeof window.requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(rest, 2000);
+      return () => window.clearTimeout(timer);
+    }
+    const handle = window.requestIdleCallback(rest, { timeout: 5000 });
+    return () => window.cancelIdleCallback(handle);
+  }, [resolved]);
   useEffect(() => {
     for (const widget of resolved) {
       if (widget.status === 'error') console.error(`Widget "${widget.instance.id}": ${widget.error}`);

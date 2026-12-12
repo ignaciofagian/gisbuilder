@@ -1,7 +1,7 @@
 import { HomeWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { HouseIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const homeWidget = defineWidget({
@@ -10,6 +10,6 @@ export const homeWidget = defineWidget({
   icon: HouseIcon,
   configSchema: HomeWidgetConfigSchema,
   placements: ['map-control'],
-  component: lazy(() => import('./HomeWidget')),
+  component: lazyWidget(() => import('./HomeWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

@@ -1,7 +1,7 @@
 import { ZoomWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { ZoomInIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const zoomWidget = defineWidget({
@@ -10,6 +10,6 @@ export const zoomWidget = defineWidget({
   icon: ZoomInIcon,
   configSchema: ZoomWidgetConfigSchema,
   placements: ['map-control'],
-  component: lazy(() => import('./ZoomWidget')),
+  component: lazyWidget(() => import('./ZoomWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

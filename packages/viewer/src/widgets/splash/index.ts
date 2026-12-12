@@ -1,7 +1,7 @@
 import { SplashWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { PanelTopIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const splashWidget = defineWidget({
@@ -10,6 +10,6 @@ export const splashWidget = defineWidget({
   icon: PanelTopIcon,
   configSchema: SplashWidgetConfigSchema,
   placements: ['overlay'],
-  component: lazy(() => import('./SplashWidget')),
+  component: lazyWidget(() => import('./SplashWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });
