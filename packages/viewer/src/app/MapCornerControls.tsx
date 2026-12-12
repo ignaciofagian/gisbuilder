@@ -13,9 +13,12 @@ const CORNERS: readonly MapCorner[] = ['top-left', 'top-right', 'bottom-left', '
 class PortalControl implements IControl {
   readonly container: HTMLDivElement;
 
-  constructor() {
+  constructor(corner: MapCorner) {
     this.container = document.createElement('div');
-    this.container.className = 'maplibregl-ctrl flex flex-col gap-2';
+    // Align controls to their corner's edge: stretching would widen compact controls
+    // (zoom, home) to the width of wide ones (search) in the same corner.
+    const align = corner.endsWith('left') ? 'items-start' : 'items-end';
+    this.container.className = `maplibregl-ctrl flex flex-col gap-2 ${align}`;
   }
 
   onAdd(): HTMLElement {
@@ -33,7 +36,7 @@ class PortalControl implements IControl {
  */
 export function MapCornerControls({ widgets }: { widgets: readonly ResolvedWidget[] }) {
   const map = useMap();
-  const [controls] = useState(() => new Map(CORNERS.map((corner) => [corner, new PortalControl()])));
+  const [controls] = useState(() => new Map(CORNERS.map((corner) => [corner, new PortalControl(corner)])));
 
   const byCorner = new Map<MapCorner, ResolvedWidget[]>();
   for (const widget of widgets) {
