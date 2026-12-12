@@ -11,6 +11,19 @@ export const WidgetPlacementSchema = z.discriminatedUnion('type', [
     order: z.number().default(0),
   }),
   /**
+   * Icon button on the map, in one of the corners, that opens the widget in
+   * its own floating panel, independent of the theme's panels. Buttons of the
+   * same corner form a toolbar and only one of their panels is open at a time.
+   * Counterpart of WAB's on-screen widgets (widget placeholders and widgets
+   * placed on the map), as opposed to the header or launcher widgets.
+   */
+  z.object({
+    type: z.literal('map-button'),
+    position: MapCornerSchema,
+    order: z.number().default(0),
+    openOnStart: z.boolean().default(false),
+  }),
+  /**
    * Opened from a launcher into a panel (legend, layer list...). The layout
    * theme decides how launchers and panels look: docked side panel, card,
    * floating window or bottom sheet on narrow screens.
