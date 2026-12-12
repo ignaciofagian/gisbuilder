@@ -1,0 +1,95 @@
+import { ChartSchema, type ChartInput } from '@ignaciofagian/gisbuilder-config';
+import { describe, expect, it } from 'vitest';
+import { aggregateRows, combine, finishChartData, rowValue } from './chart-data';
+import { niceCeiling, valueDomain } from './ChartView';
+
+const chart = (input: Omit<ChartInput, 'title' | 'layerId'>) =>
+  ChartSchema.parse({ title: 'T', layerId: 'l', ...input });
+
+const rows = [
+  { TIPO: 'Escuela', ALUMNOS: 120, DOCENTES: 10 },
+  { tipo: 'Liceo', alumnos: 300, docentes: 25 },
+  { TIPO: 'Escuela', ALUMNOS: 80, DOCENTES: null },
+  { TIPO: null, ALUMNOS: 5, DOCENTES: 1 },
+];
+
+describe('chart data', () => {
+  it('reads fields whatever their case', () => {
+    expect(rowValue({ Nombre: 'x' }, 'NOMBRE')).toBe('x');
+    expect(rowValue({}, 'NOMBRE')).toBeUndefined();
+  });
+
+  it('combines values with a statistic', () => {
+    expect(combine([1, 2, null, 3], 'sum')).toBe(6);
+    expect(combine([1, 2, null, 3], 'avg')).toBe(2);
+    expect(combine([1, 2, null, 3], 'count')).toBe(3);
+    expect(combine([null], 'max')).toBeNull();
+  });
+
+  it('counts features per category', () => {
+    const config = chart({ mode: 'category', categoryField: 'TIPO' });
+    const data = finishChartData(aggregateRows(rows, config), config, false);
+    expect(data.labels).toEqual(['Escuela', 'Liceo', '']);
+    expect(data.series).toEqual([{ field: 'count', values: [2, 1, 1] }]);
+  });
+
+  it('sums value fields per category, one series each', () => {
+    const config = chart({
+      mode: 'category',
+      categoryField: 'TIPO',
+      statistic: 'sum',
+      valueFields: ['ALUMNOS', 'DOCENTES'],
+      sortBy: 'label',
+      sortOrder: 'asc',
+    });
+    const data = finishChartData(aggregateRows(rows, config), config, false);
+    expect(data.labels).toEqual(['', 'Escuela', 'Liceo']);
+    expect(data.series[0]?.values).toEqual([5, 200, 300]);
+    expect(data.series[1]?.values).toEqual([1, 10, 25]);
+  });
+
+  it('charts one entry per feature and keeps the largest ones', () => {
+    const config = chart({ mode: 'feature', labelField: 'TIPO', valueFields: ['ALUMNOS'], maxEntries: 2 });
+    const data = finishChartData(aggregateRows(rows, config), config, true);
+    expect(data.labels).toEqual(['Liceo', 'Escuela']);
+    expect(data.series[0]?.values).toEqual([300, 120]);
+    expect(data.omitted).toBe(2);
+    expect(data.truncated).toBe(true);
+  });
+
+  it('charts a statistic per field in the configured order', () => {
+    const config = chart({ mode: 'field', statistic: 'max', valueFields: ['DOCENTES', 'ALUMNOS'] });
+    const data = finishChartData(aggregateRows(rows, config), config, false);
+    expect(data.labels).toEqual(['DOCENTES', 'ALUMNOS']);
+    expect(data.series[0]?.values).toEqual([25, 300]);
+  });
+
+  it('rounds axis maxima up to round numbers', () => {
+    expect(niceCeiling(87)).toBe(100);
+    expect(niceCeiling(52_000_000)).toBe(60_000_000);
+    expect(niceCeiling(230)).toBe(250);
+    expect(niceCeiling(0)).toBe(1);
+    const counts = {
+      labels: ['a', 'b'],
+      series: [{ field: 'count', values: [1, 3] }],
+      omitted: 0,
+      truncated: false,
+    };
+    expect(valueDomain(counts)).toEqual([0, 4]);
+    const averages = { ...counts, series: [{ field: 'avg', values: [1.5, 2.9] }] };
+    expect(valueDomain(averages)).toEqual([0, 3]);
+  });
+});
+
+describe('chart schema', () => {
+  it('asks for the fields each mode needs', () => {
+    const messages = (input: Record<string, unknown>) =>
+      ChartSchema.safeParse({ title: 'T', layerId: 'l', ...input }).error?.issues.map((issue) =>
+        issue.path.join('.'),
+      );
+    expect(messages({ mode: 'category' })).toEqual(['categoryField']);
+    expect(messages({ mode: 'category', categoryField: 'A', statistic: 'sum' })).toEqual(['valueFields']);
+    expect(messages({ mode: 'feature', valueFields: ['A'] })).toEqual(['labelField']);
+    expect(messages({ mode: 'field', valueFields: ['A'] })).toBeUndefined();
+  });
+});

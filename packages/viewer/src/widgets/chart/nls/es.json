@@ -1,0 +1,23 @@
+{
+  "title": "Gráfico",
+  "description": "Gráficos de columnas, barras, líneas y torta con datos de las capas, según la extensión del mapa.",
+  "chart": "Gráfico",
+  "loading": "Cargando el gráfico",
+  "failed": "No se pudieron cargar los datos del gráfico: {{message}}",
+  "missingLayer": "La capa \"{{layerId}}\" no está en el mapa.",
+  "empty": "No hay datos para graficar.",
+  "emptyExtent": "No hay datos en la extensión actual del mapa.",
+  "noValue": "(Sin valor)",
+  "omitted_one": "{{count}} entrada más no se muestra.",
+  "omitted_many": "{{count}} de entradas más no se muestran.",
+  "omitted_other": "{{count}} entradas más no se muestran.",
+  "truncated": "Solo se leyó una parte de las entidades; el gráfico puede estar incompleto.",
+  "statisticOf": "{{statistic}} de {{field}}",
+  "statistic": {
+    "count": "Cantidad",
+    "sum": "Suma",
+    "avg": "Promedio",
+    "min": "Mínimo",
+    "max": "Máximo"
+  }
+}

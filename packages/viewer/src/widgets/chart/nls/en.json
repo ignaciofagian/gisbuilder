@@ -1,0 +1,22 @@
+{
+  "title": "Chart",
+  "description": "Column, bar, line and pie charts of layer data, following the map extent.",
+  "chart": "Chart",
+  "loading": "Loading chart",
+  "failed": "The chart data could not be loaded: {{message}}",
+  "missingLayer": "The layer \"{{layerId}}\" is not on the map.",
+  "empty": "No data to chart.",
+  "emptyExtent": "No data in the current map extent.",
+  "noValue": "(No value)",
+  "omitted_one": "{{count}} more entry not shown.",
+  "omitted_other": "{{count}} more entries not shown.",
+  "truncated": "Only part of the features were read; the chart may be incomplete.",
+  "statisticOf": "{{statistic}} of {{field}}",
+  "statistic": {
+    "count": "Count",
+    "sum": "Sum",
+    "avg": "Average",
+    "min": "Minimum",
+    "max": "Maximum"
+  }
+}
