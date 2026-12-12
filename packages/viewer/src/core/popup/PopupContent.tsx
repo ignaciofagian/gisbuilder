@@ -1,6 +1,6 @@
 import type { Popup } from '@ignaciofagian/gisbuilder-config';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { SafeHtml } from '@/components/safe-html';
 import { Button } from '@/components/ui/button';
 import { useCoreTranslation } from '@/core/i18n';
@@ -26,12 +26,14 @@ export function PopupContent({ features, layerTitles, locale }: PopupContentProp
     : undefined;
 
   return (
-    <div className="flex max-h-[min(20rem,var(--popup-max-height,20rem))] w-64 max-w-[70vw] flex-col">
+    // Sized by its content, like ArcGIS popups: as wide as the rows need (16 to 24rem) and as tall as
+    // the free map allows. Only the body scrolls, and only when the feature does not fit.
+    <div className="flex max-h-[min(40rem,var(--popup-max-height,40rem))] w-max min-w-64 max-w-[min(24rem,calc(100vw-2rem))] flex-col">
       <header className="border-b px-3 py-2 pr-8">
         <p className="text-xs text-muted-foreground">{layerTitle}</p>
         {title && <h3 className="text-sm font-semibold">{title}</h3>}
       </header>
-      <div className="overflow-y-auto px-3 py-2">
+      <div className="min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-2 [scrollbar-width:thin]">
         <FeatureBody feature={feature} popup={feature.popup} locale={locale} />
       </div>
       {features.length > 1 && (
@@ -102,32 +104,33 @@ function FeatureBody({
         }));
 
   return (
-    <table className="w-full text-xs">
-      <tbody>
-        {rows.map((row) => {
-          const formatted = formatValue(row.value, row.field, locale);
-          return (
-            <tr key={row.key} className="border-b last:border-0 align-top">
-              <th className="py-1 pr-2 text-left font-medium text-muted-foreground">{row.label}</th>
-              <td className="py-1 break-words">
-                {row.field?.type === 'url' && formatted ? (
-                  <a
-                    href={formatted}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary underline"
-                  >
-                    {formatted}
-                  </a>
-                ) : (
-                  formatted
-                )}
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    // Labels take the width they need up to 9rem, then wrap; values take the rest and never overflow.
+    <dl className="grid grid-cols-[fit-content(9rem)_minmax(0,1fr)] text-xs [&>*:nth-last-child(-n+2)]:border-0">
+      {rows.map((row) => {
+        const formatted = formatValue(row.value, row.field, locale);
+        return (
+          <Fragment key={row.key}>
+            <dt className="border-b py-1 pr-3 font-medium text-muted-foreground">{row.label}</dt>
+            <dd className="min-w-0 border-b py-1 [overflow-wrap:anywhere]">
+              {row.field?.type === 'url' && formatted ? (
+                // Long links are cut to one line, like ArcGIS does; the full address is in the tooltip.
+                <a
+                  href={formatted}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={formatted}
+                  className="block truncate text-primary underline"
+                >
+                  {formatted.replace(/^https?:\/\//, '')}
+                </a>
+              ) : (
+                formatted
+              )}
+            </dd>
+          </Fragment>
+        );
+      })}
+    </dl>
   );
 }
 

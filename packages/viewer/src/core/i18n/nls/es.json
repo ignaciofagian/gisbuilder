@@ -63,7 +63,8 @@
   "popup": {
     "previous": "Entidad anterior",
     "next": "Entidad siguiente",
-    "pageOf": "{{index}} de {{total}}"
+    "pageOf": "{{index}} de {{total}}",
+    "loading": "Cargando datos de la entidad"
   },
   "dialog": {
     "close": "Cerrar"

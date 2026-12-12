@@ -63,7 +63,8 @@
   "popup": {
     "previous": "Previous feature",
     "next": "Next feature",
-    "pageOf": "{{index}} of {{total}}"
+    "pageOf": "{{index}} of {{total}}",
+    "loading": "Loading feature details"
   },
   "dialog": {
     "close": "Close"
