@@ -12,5 +12,7 @@ export const searchWidget = defineWidget({
   placements: ['map-control', 'panel'],
   mapControlSize: 'wide',
   component: lazy(() => import('./SearchWidget')),
+  description: 'Find addresses, places and features of your layers.',
+  settings: lazy(() => import('./settings/SearchSettings')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

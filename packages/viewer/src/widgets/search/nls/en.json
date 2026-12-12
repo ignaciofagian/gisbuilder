@@ -2,6 +2,9 @@
   "title": "Search",
   "clear": "Clear search",
   "noResults": "No results found.",
+  "allSources": "All",
+  "pickSource": "Choose where to search",
+  "searchIn": "Search {{title}}",
   "errors": {
     "nominatimFailed": "Nominatim search failed (HTTP {{status}})"
   }

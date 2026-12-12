@@ -1,11 +1,18 @@
-import type { SearchWidgetConfig } from '@ignaciofagian/gisbuilder-config';
-import { LoaderCircleIcon, MapPinIcon, SearchIcon, XIcon } from 'lucide-react';
+import type { Bounds, SearchWidgetConfig } from '@ignaciofagian/gisbuilder-config';
+import { CheckIcon, ChevronDownIcon, LoaderCircleIcon, MapPinIcon, SearchIcon, XIcon } from 'lucide-react';
 import * as maplibregl from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { useAppConfig, useMap } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
+import { showPopup } from '@/core/popup/show-popup';
 import type { WidgetProps } from '@/core/widgets/types';
 import { errorMessage, isAbortError } from '@/lib/async';
 import { cn } from '@/lib/utils';
@@ -20,6 +27,16 @@ interface ResultGroup {
 
 const DEBOUNCE_MS = 350;
 
+function mapBounds(map: maplibregl.Map): Bounds {
+  const bounds = map.getBounds();
+  return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
+}
+
+/**
+ * Finds addresses, places and features as the user types, like WAB's Search
+ * widget: every source at once, or one picked from the menu at the left of
+ * the box. Choosing a result zooms to it and, for a feature, opens its popup.
+ */
 export default function SearchWidget({ config, instance }: WidgetProps<SearchWidgetConfig>) {
   const appConfig = useAppConfig();
   const map = useMap();
@@ -28,25 +45,32 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     () => config.sources.map((source) => createSearchProvider(source, appConfig, t)),
     [config.sources, appConfig, t],
   );
+  // Index of the source searched alone, or `null` for every source.
+  const [picked, setPicked] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [groups, setGroups] = useState<ResultGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const isControl = instance.placement.type === 'map-control';
   const query = text.trim();
+  const pickedProvider = picked !== null ? providers[picked] : undefined;
+  const active = useMemo(() => (pickedProvider ? [pickedProvider] : providers), [pickedProvider, providers]);
+  const showPicker = config.sourcePicker && providers.length > 1;
+  const placeholder = pickedProvider
+    ? (pickedProvider.placeholder ?? t('searchIn', { title: pickedProvider.title }))
+    : config.placeholder;
 
   useEffect(() => {
     if (query.length < config.minChars) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
-      const settled = await Promise.allSettled(
-        providers.map((provider) => provider.search(query, controller.signal)),
-      );
+      const request = { text: query, signal: controller.signal, mapBounds: mapBounds(map) };
+      const settled = await Promise.allSettled(active.map((provider) => provider.search(request)));
       if (controller.signal.aborted) return;
       setGroups(
         settled.map((result, index) => ({
-          title: providers[index]!.title,
+          title: active[index]!.title,
           results: result.status === 'fulfilled' ? result.value : [],
           ...(result.status === 'rejected' && !isAbortError(result.reason)
             ? { error: errorMessage(result.reason) }
@@ -58,19 +82,27 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     return () => {
       clearTimeout(timer);
       controller.abort();
+      // A search cut short by a new one, or by a shorter text, must not leave the spinner on.
+      setLoading(false);
     };
-  }, [query, providers, config.minChars]);
+  }, [query, active, config.minChars, map]);
 
   useEffect(() => () => void markerRef.current?.remove(), []);
 
   const select = (result: SearchResult): void => {
+    const zoom = result.zoom ?? config.resultZoom;
     if (result.bounds && (result.bounds[0] !== result.bounds[2] || result.bounds[1] !== result.bounds[3])) {
-      map.fitBounds(result.bounds, { padding: 48, maxZoom: config.resultZoom });
+      map.fitBounds(result.bounds, { padding: 48, maxZoom: zoom });
     } else {
-      map.flyTo({ center: result.center, zoom: config.resultZoom });
+      map.flyTo({ center: result.center, zoom });
     }
     markerRef.current?.remove();
     markerRef.current = new maplibregl.Marker().setLngLat(result.center).addTo(map);
+    if (config.showPopup && result.feature) {
+      // After the camera settles, so the popup is not hidden by the move.
+      const feature = result.feature;
+      map.once('moveend', () => showPopup(map, { lngLat: result.center, features: [feature] }));
+    }
     setText(result.label);
     setGroups([]);
   };
@@ -82,28 +114,63 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     markerRef.current = null;
   };
 
+  const pick = (index: number | null): void => {
+    setPicked(index);
+    setGroups([]);
+  };
+
   const visibleGroups =
     query.length >= config.minChars ? groups.filter((group) => group.results.length > 0 || group.error) : [];
   const showEmpty =
     !loading && query.length >= config.minChars && groups.length > 0 && visibleGroups.length === 0;
 
   return (
-    <div className={cn('relative', isControl ? 'w-64 max-w-[calc(100vw-9rem)]' : 'w-full')}>
-      <div className="relative">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+    <div className={cn('relative', isControl ? 'w-72 max-w-[calc(100vw-9rem)]' : 'w-full')}>
+      <div
+        className={cn(
+          'flex h-9 items-center rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
+          // On the map: opaque in dark mode too, like the other map controls.
+          isControl && 'bg-background shadow-md dark:border-border dark:bg-background',
+        )}
+      >
+        {showPicker ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-full max-w-28 shrink-0 gap-1 rounded-r-none border-r px-2 text-xs font-medium"
+                aria-label={t('pickSource')}
+              >
+                <span className="truncate">{pickedProvider?.title ?? t('allSources')}</span>
+                <ChevronDownIcon className="size-3.5 shrink-0 opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onSelect={() => pick(null)}>
+                <CheckIcon className={cn(picked !== null && 'invisible')} />
+                {t('allSources')}
+              </DropdownMenuItem>
+              {providers.map((provider, index) => (
+                <DropdownMenuItem key={index} onSelect={() => pick(index)}>
+                  <CheckIcon className={cn(picked !== index && 'invisible')} />
+                  {provider.title}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <SearchIcon className="ml-2.5 size-4 shrink-0 text-muted-foreground" />
+        )}
         <Input
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder={config.placeholder}
+          placeholder={placeholder}
           aria-label={instance.title ?? t('title')}
-          className={cn(
-            'pr-9 pl-8 [&::-webkit-search-cancel-button]:hidden',
-            // On the map: opaque in dark mode too, like the other map controls.
-            isControl && 'h-9 bg-background shadow-md dark:border-border dark:bg-background',
-          )}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent [&::-webkit-search-cancel-button]:hidden"
         />
-        <div className="absolute top-1/2 right-1 -translate-y-1/2">
+        <div className="flex shrink-0 items-center pr-1">
           {loading ? (
             <LoaderCircleIcon className="mr-1.5 size-4 animate-spin text-muted-foreground" />
           ) : (
@@ -125,7 +192,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
           {showEmpty && <p className="p-3 text-sm text-muted-foreground">{t('noResults')}</p>}
           {visibleGroups.map((group) => (
             <section key={group.title} className="py-1">
-              {config.sources.length > 1 && (
+              {active.length > 1 && (
                 <h3 className="px-3 py-1 text-xs font-medium text-muted-foreground">{group.title}</h3>
               )}
               {group.error && <p className="px-3 py-1 text-xs text-destructive">{group.error}</p>}

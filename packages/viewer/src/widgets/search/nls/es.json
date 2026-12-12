@@ -2,6 +2,9 @@
   "title": "Buscar",
   "clear": "Borrar búsqueda",
   "noResults": "No se encontraron resultados.",
+  "allSources": "Todo",
+  "pickSource": "Elegir dónde buscar",
+  "searchIn": "Buscar en {{title}}",
   "errors": {
     "nominatimFailed": "La búsqueda en Nominatim falló (HTTP {{status}})"
   }
