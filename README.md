@@ -9,17 +9,34 @@ An application is described by a single, validated configuration file, `app.json
 
 GisBuilder is designed as a modern successor to configuration-driven map application builders such as ArcGIS Web AppBuilder. Existing Web AppBuilder applications can be migrated with [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder).
 
+<p align="center">
+  <img src="docs/images/viewer.webp" alt="The GisBuilder viewer with a nested layer list, per-layer legends and a map service drawn with a custom class-breaks renderer" width="900">
+</p>
+
+<p align="center">
+  <a href="#getting-started">Getting started</a> &middot;
+  <a href="#screenshots">Screenshots</a> &middot;
+  <a href="#gisbuilder-lite">GisBuilder Lite</a> &middot;
+  <a href="#self-hosting">Self-hosting</a> &middot;
+  <a href="#documentation">Documentation</a>
+</p>
+
 ## Contents
 
 - [Highlights](#highlights)
+- [Screenshots](#screenshots)
+- [Ways to deploy](#ways-to-deploy)
 - [Repository layout](#repository-layout)
 - [Requirements](#requirements)
 - [Getting started](#getting-started)
 - [The application configuration](#the-application-configuration)
 - [Viewer](#viewer)
+- [GisBuilder Lite](#gisbuilder-lite)
 - [Builder](#builder)
 - [Self-hosting](#self-hosting)
 - [Development](#development)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
 - [Project status](#project-status)
 - [License](#license)
 
@@ -28,16 +45,48 @@ GisBuilder is designed as a modern successor to configuration-driven map applica
 - **Configuration-driven.** A whole application is one `app.json`, validated against a versioned schema that also ships as JSON Schema for editor support.
 - **Open map stack.** Built on MapLibre GL JS:
   - vector and raster basemaps;
-  - ArcGIS feature and map image services;
+  - ArcGIS feature and map image services, drawn with their own renderers and legends;
   - WMS, GeoJSON and Mapbox/MapLibre styles.
 - **Isolated widgets.** Every widget owns its folder, settings schema, translations and lifecycle, so widgets can be added without touching the core.
 - **Layout themes.** Five themes cover the common web GIS layouts: a side panel, floating windows, a corner box, side tabs and a bottom dock.
 - **Visual builder.**
   - Configure the application, layers, basemaps, widgets and theme with a live preview of the real viewer.
   - Import ArcGIS web maps and Web AppBuilder apps.
+- **Embeddable.** GisBuilder Lite runs an app from a single `<script>` tag in any HTML page.
 - **Self-hosted.** One Docker image runs the builder, keeps your apps and publishes them under `/apps/`.
 - **Secured services.** OAuth 2.0 sign-in with PKCE against ArcGIS portals, and resource proxy support.
 - **Internationalization.** The interface ships in English and Spanish.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/builder.webp" alt="The builder editing a layer next to a live preview of the viewer">
+      <p><strong>Builder.</strong> Layers, basemaps, widgets and theme are edited in forms next to a live preview of the real viewer.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/attribute-table.webp" alt="The attribute table docked under the map, listing the features of a layer">
+      <p><strong>Attribute table.</strong> Sorting, search, map-extent filtering, CSV export and server-side paging for large ArcGIS layers.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/images/viewer-dark.webp" alt="The viewer in dark mode with the dock bar layout and a floating legend over imagery">
+      <p><strong>Layouts and color modes.</strong> The same app in the <code>dart</code> layout, in dark mode, over an imagery basemap. Five layout themes cover the common web GIS arrangements.</p>
+    </td>
+  </tr>
+</table>
+
+## Ways to deploy
+
+The same `app.json` runs in three ways. Choose by how much infrastructure you want to run.
+
+| Option                              | What you run                                       | Best for                                                            |
+| ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| [Self-hosted server](#self-hosting) | One Docker image: builder, app library, publishing | Teams that build and publish several apps on their own server       |
+| Static website                      | The `.zip` the builder exports, on any web server  | Publishing one app on existing hosting, without a backend           |
+| [GisBuilder Lite](#gisbuilder-lite) | One script and an `app.json`                       | Embedding a map in an existing site, CMS page or a single HTML file |
 
 ## Repository layout
 
@@ -92,17 +141,6 @@ Versioning:
 
 ## Viewer
 
-### GisBuilder Lite
-
-The viewer also builds as a single script for plain HTML pages, with no build step:
-
-```html
-<script type="module" src="https://cdn.example.com/gisbuilder/0.1.0/gisbuilder.js"></script>
-<gisbuilder-app src="./app.json"></gisbuilder-app>
-```
-
-Build it with `pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite`. See [GisBuilder Lite](packages/viewer/docs/lite.md) for inline configs, the JavaScript API, hosting and sizes.
-
 ### Layer sources
 
 | Source             | Description                                                |
@@ -134,6 +172,60 @@ Build it with `pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite`. See [
 | `jewelry-box` | Header with a compact icon box and a docked panel                  |
 | `tab`         | Header and a collapsible sidebar of tabs                           |
 | `dart`        | Dock bar centered at the bottom and floating panels                |
+
+## GisBuilder Lite
+
+GisBuilder Lite is the viewer packaged as a single ES module for plain HTML pages. It renders any `app.json` the builder produces, with no build step, no framework and no server code. Use it to embed a map in an existing website, a CMS page or an intranet, or to ship an app as one self-contained HTML file.
+
+Lite contains the viewer only. The builder, the server and the Web AppBuilder converter are not part of it.
+
+**A page and its configuration**
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rivers</title>
+    <script type="module" src="/gisbuilder/0.1.0/gisbuilder.js"></script>
+  </head>
+  <body style="margin: 0; height: 100vh">
+    <gisbuilder-app src="./app.json"></gisbuilder-app>
+  </body>
+</html>
+```
+
+Without `src`, the element loads `./app.json` next to the page. The configuration can also go inline, inside a `<script type="application/json">` child, to produce a single file.
+
+**From JavaScript**
+
+```js
+import { mount } from '/gisbuilder/0.1.0/gisbuilder.js';
+
+const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
+// Later: viewer.unmount();
+```
+
+`config` accepts a URL or a configuration object.
+
+**How it loads**
+
+- The first load is about 620 KB gzip-compressed, MapLibre GL JS included, plus its worker (about 150 KB) in parallel.
+- Widgets such as print, drawing, editing, data import and the attribute table are downloaded only when they are opened.
+- Configurations written for older versions are upgraded on load, as in the full viewer.
+
+**Building and hosting**
+
+```sh
+pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite
+```
+
+The files are written to `packages/viewer/dist-lite/`. Serve that folder as it is, from your site or a CDN, and pin the version in the URL so that published pages do not change when a new version is released.
+
+The viewer owns the page it runs in: it sets the theme, colors and language on the document. To place a map inside a page with other content, load the Lite page in an `<iframe>`.
+
+See [GisBuilder Lite](packages/viewer/docs/lite.md) for the full reference: inline configurations, the JavaScript API, cross-origin hosting, Content Security Policy and sizes.
 
 ## Builder
 
@@ -227,6 +319,23 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 | `pnpm lint`      | Lint with ESLint               |
 | `pnpm format`    | Format with Prettier           |
 | `pnpm check`     | Typecheck, lint and test       |
+
+## Documentation
+
+| Document                                                     | Content                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------- |
+| [Versioning and migrations](docs/versioning.md)              | How `app.json` and widget settings are versioned and upgraded |
+| [GisBuilder Lite](packages/viewer/docs/lite.md)              | Embedding the viewer in plain HTML pages                      |
+| [Internationalization](packages/viewer/docs/i18n.md)         | Languages, translations and text overrides                    |
+| [JSON Schema](packages/config/schema/app-config.schema.json) | The `app.json` contract, for editors and validation           |
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+- **Bug reports.** Describe what you expected and what happened. For map content, include the `app.json` or the URL of the service or Web AppBuilder app when it is public.
+- **Pull requests.** Keep each change focused, add tests for new behavior, and run `pnpm check` and `pnpm format` before opening it. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+- **New widgets.** Each widget lives in its own folder under `packages/viewer/src/widgets`, with its settings schema and translations. Existing widgets are the best reference.
 
 ## Project status
 
