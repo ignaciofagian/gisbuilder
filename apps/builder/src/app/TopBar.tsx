@@ -20,6 +20,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { downloadApp } from '~/state/persistence';
 import { useBuilder, useDocument, type Device } from '~/state/store';
 import { describePath } from '~/state/validation';
+import { MigrationReportButton } from '~/migration/MigrationReportButton';
 import { useIssues } from './issues';
 import { TABS } from './NavRail';
 import { openLaunchWindow } from './launch';
@@ -149,6 +150,7 @@ export function TopBar() {
             </Button>
           </IconTip>
         )}
+        <MigrationReportButton />
         <IconTip label="Open your app in a new tab">
           <Button variant="outline" size="sm" onClick={() => openLaunchWindow(document)}>
             <ExternalLinkIcon />

@@ -1,10 +1,12 @@
-import { FileJsonIcon, HistoryIcon, SparklesIcon } from 'lucide-react';
+import { FileJsonIcon, GlobeIcon, HistoryIcon, SparklesIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/async';
+import { useCapabilities } from '~/capabilities';
+import { ImportAppDialog } from '~/migration/ImportAppDialog';
 import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
 import { goToSection } from '~/router';
 import { useBuilder } from '~/state/store';
@@ -38,7 +40,10 @@ function ChoiceCard({
   );
 }
 
-/** First screen: continue the draft, start a new app or open an existing `app.json`. */
+/**
+ * First screen: continue the draft, start a new app, open an existing
+ * `app.json` or, with the import service, import a Web AppBuilder app.
+ */
 export function WelcomeScreen() {
   const openDocument = useBuilder((state) => state.open);
   const open: typeof openDocument = (document, fileName) => {
@@ -47,6 +52,8 @@ export function WelcomeScreen() {
   };
   const [draft] = useState(loadDraft);
   const [title, setTitle] = useState('');
+  const [importing, setImporting] = useState(false);
+  const { webMapImport } = useCapabilities();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const openFile = async (file: File | undefined): Promise<void> => {
@@ -136,7 +143,25 @@ export function WelcomeScreen() {
             description="Continue editing an app.json you saved before, or one made by the Web AppBuilder migrator."
             onClick={() => fileInput.current?.click()}
           />
+          {webMapImport && (
+            <ChoiceCard
+              icon={<GlobeIcon />}
+              title="Import a Web AppBuilder app"
+              description="Paste the link of an app on ArcGIS Online or Enterprise. Its theme, widgets and web map are converted, with a report of what changed."
+              onClick={() => setImporting(true)}
+            />
+          )}
         </div>
+        {importing && (
+          <ImportAppDialog
+            open
+            onClose={() => setImporting(false)}
+            onImported={({ config, report }) => {
+              openDocument(config, 'app.json', report);
+              goToSection('theme');
+            }}
+          />
+        )}
         <input
           ref={fileInput}
           type="file"

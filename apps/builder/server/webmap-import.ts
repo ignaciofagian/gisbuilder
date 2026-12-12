@@ -7,6 +7,7 @@ import { HttpImporter, ImportError, type Importer, type ImportRequest } from './
  *
  *   GET  /api/capabilities     { webMapImport: boolean }, so the page can hide what is not available
  *   POST /api/webmap/import    { input, portalUrl? } → layers, groups, basemaps, view of a web map
+ *   POST /api/app/import       { input, portalUrl? } → a whole Web AppBuilder app and its migration report
  *
  * The conversion itself is done by an `Importer` (the converter service set
  * in `GISBUILDER_WAB_IMPORT_URL`). The browser never talks to it directly and
@@ -69,6 +70,14 @@ async function importWebMap(importer: Importer, request: ImportRequest) {
   };
 }
 
+/** A whole Web AppBuilder app (or web map), with every issue of the migration report. */
+async function importApp(importer: Importer, request: ImportRequest) {
+  const { config, report } = await importer.import(request);
+  return { config, issues: report.issues };
+}
+
+export type AppImportResponse = Awaited<ReturnType<typeof importApp>>;
+
 export type WebMapImportResponse = Awaited<ReturnType<typeof importWebMap>>;
 
 export function webMapImportPlugin(): Plugin {
@@ -85,22 +94,29 @@ export function webMapImportPlugin(): Plugin {
         send(response, 200, { webMapImport: importer !== null }),
       );
 
-      server.middlewares.use('/api/webmap/import', (request, response) => {
-        if (request.method !== 'POST') return send(response, 405, { error: 'Use POST.' });
-        if (!importer)
-          return send(response, 404, {
-            error: 'Web map import is not configured (GISBUILDER_WAB_IMPORT_URL).',
-          });
-        void (async () => {
-          try {
-            const body = parseRequest(await readJson(request));
-            send(response, 200, await importWebMap(importer, body));
-          } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            send(response, error instanceof ImportError ? 400 : 502, { error: message });
-          }
-        })();
-      });
+      const route = (
+        path: string,
+        handle: (importer: Importer, request: ImportRequest) => Promise<unknown>,
+      ) =>
+        server.middlewares.use(path, (request, response) => {
+          if (request.method !== 'POST') return send(response, 405, { error: 'Use POST.' });
+          if (!importer)
+            return send(response, 404, {
+              error: 'Importing is not configured (GISBUILDER_WAB_IMPORT_URL).',
+            });
+          void (async () => {
+            try {
+              const body = parseRequest(await readJson(request));
+              send(response, 200, await handle(importer, body));
+            } catch (error) {
+              const message = error instanceof Error ? error.message : String(error);
+              send(response, error instanceof ImportError ? 400 : 502, { error: message });
+            }
+          })();
+        });
+
+      route('/api/webmap/import', importWebMap);
+      route('/api/app/import', importApp);
     },
   };
 }

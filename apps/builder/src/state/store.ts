@@ -1,6 +1,7 @@
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import type { PreviewInteraction } from '@ignaciofagian/gisbuilder-config/preview';
 import { create } from 'zustand';
+import type { MigrationReport } from './app-import';
 import { commit, createHistory, redo, undo, type History } from './history';
 import { loadDraft } from './persistence';
 
@@ -17,8 +18,10 @@ export interface BuilderState {
   interaction: PreviewInteraction;
   /** Widget under the pointer in the widget lists, outlined in the preview. */
   hoveredWidgetId: string | null;
+  /** Report of the Web AppBuilder migration the app came from, while it is edited in this tab. */
+  migrationReport: MigrationReport | null;
 
-  open: (document: AppConfigInput, fileName?: string) => void;
+  open: (document: AppConfigInput, fileName?: string, migrationReport?: MigrationReport) => void;
   close: () => void;
   /**
    * Applies an immutable change to the document. Changes sharing a `key` in
@@ -50,10 +53,16 @@ export const useBuilder = create<BuilderState>()((set) => ({
   landscape: false,
   interaction: 'edit',
   hoveredWidgetId: null,
+  migrationReport: null,
 
-  open: (document, fileName = 'app.json') =>
-    set({ history: createHistory(document), fileName, hoveredWidgetId: null }),
-  close: () => set({ history: null, hoveredWidgetId: null }),
+  open: (document, fileName = 'app.json', migrationReport) =>
+    set({
+      history: createHistory(document),
+      fileName,
+      hoveredWidgetId: null,
+      migrationReport: migrationReport ?? null,
+    }),
+  close: () => set({ history: null, hoveredWidgetId: null, migrationReport: null }),
   update: (change, key) =>
     set((state) =>
       state.history ? { history: commit(state.history, change(state.history.present), key) } : state,
