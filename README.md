@@ -129,16 +129,18 @@ The builder edits an `app.json` and shows the result in a live preview of the re
 
 **Importing ArcGIS content**
 
-ArcGIS web maps and Web AppBuilder apps are imported through the [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder) import service:
+ArcGIS web maps and Web AppBuilder apps are converted by [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder), which runs in the browser as a Web Worker:
 
-1. Start the service with `wab2gisbuilder serve`.
-2. Set its address in `apps/builder/.env`:
+1. Clone wab-to-gisbuilder next to this repository and run `pnpm build` there. The builder serves its `dist/worker/converter-worker.js` and copies it into its own build. Set `GISBUILDER_WAB_CONVERTER` in `apps/builder/.env` if the file is elsewhere.
+2. Optionally, for servers that block browser requests (CORS), start the import service with `wab2gisbuilder serve` and set its address:
 
    ```sh
    GISBUILDER_WAB_IMPORT_URL=http://127.0.0.1:5190/import
    ```
 
-The import actions are hidden when no service is configured.
+   When the browser cannot reach a server, the builder retries through the service. The migration report says where each conversion ran.
+
+The import actions are hidden when neither is available.
 
 ## Development
 
