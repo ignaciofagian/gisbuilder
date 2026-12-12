@@ -2,6 +2,26 @@ import { httpFetch } from '@/core/auth/network';
 import type { FeatureCollection } from 'geojson';
 import { trimTrailingSlash, withQuery } from './url';
 
+/**
+ * Query parameters that limit an ArcGIS query to the features intersecting a
+ * WGS84 bounding box `[west, south, east, north]`, or none for a box wider
+ * than 180 degrees of longitude. Some servers (seen on ArcGIS Server services
+ * in Web Mercator) take such an envelope the short way around the globe and
+ * match only what lies outside it; a view that wide shows nearly the whole
+ * world, so the box is dropped instead.
+ */
+export function envelopeParams(bbox: readonly number[] | null | undefined): Record<string, string | number> {
+  if (!bbox || bbox.length < 4) return {};
+  const [west = 0, south = 0, east = 0, north = 0] = bbox;
+  if (east - west > 180) return {};
+  return {
+    geometry: [west, south, east, north].join(','),
+    geometryType: 'esriGeometryEnvelope',
+    inSR: 4326,
+    spatialRel: 'esriSpatialRelIntersects',
+  };
+}
+
 export class ArcGisRequestError extends Error {
   readonly code: number | undefined;
 
@@ -206,14 +226,7 @@ export async function queryFeaturesAsGeoJson(
         outFields: query.outFields.join(','),
         returnGeometry: query.returnGeometry ?? true,
         outSR: 4326,
-        ...(query.bbox
-          ? {
-              geometry: query.bbox.join(','),
-              geometryType: 'esriGeometryEnvelope',
-              inSR: 4326,
-              spatialRel: 'esriSpatialRelIntersects',
-            }
-          : {}),
+        ...envelopeParams(query.bbox),
         ...(generalizedBy !== undefined ? { maxAllowableOffset: generalizedBy } : {}),
         ...(orderBy ? { orderByFields: orderBy } : {}),
         ...(paginate ? { resultOffset: offset, resultRecordCount: pageSize } : {}),
