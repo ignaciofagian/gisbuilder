@@ -292,7 +292,7 @@
     },
     {
       "id": "quakes",
-      "title": "Earthquakes, last 90 days",
+      "title": "Recent earthquakes",
       "groupId": "live",
       "source": {
         "type": "arcgis-feature",
@@ -965,7 +965,7 @@
         "order": 17
       },
       "config": {
-        "content": "<p><strong>Restless Earth</strong> is the GisBuilder demo: one <code>app.json</code> that the viewer turns into a complete map app.</p><p>Earthquakes come live from the <a href=\"https://earthquake.usgs.gov/\">USGS</a> through ArcGIS Living Atlas. Volcanoes, significant historical earthquakes and plate boundaries come from <a href=\"https://www.ngdc.noaa.gov/hazard/\">NOAA NCEI</a> and the Smithsonian Global Volcanism Program.</p><p>Try the time slider, the charts, or switch the layout with <code>?layoutTheme=launchpad</code>.</p>"
+        "content": "<p><strong>Restless Earth</strong> is the GisBuilder demo: one <code>app.json</code> that the viewer turns into a complete map app.</p><p>Earthquakes come live from the <a href=\"https://earthquake.usgs.gov/\">USGS</a> through ArcGIS Living Atlas: every event of the past week and the larger ones of the weeks before. Volcanoes, significant historical earthquakes and plate boundaries come from <a href=\"https://www.ngdc.noaa.gov/hazard/\">NOAA NCEI</a> and the Smithsonian Global Volcanism Program.</p><p>Try the time slider, the charts, or switch the layout with <code>?layoutTheme=launchpad</code>.</p>"
       }
     },
     {
