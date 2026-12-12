@@ -8,6 +8,7 @@ import { useAppConfig, useMap, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
 import { resolveThemeColor } from '@/lib/css-color';
+import { isNarrowScreen } from '@/lib/media-query';
 import { useStableValue } from '@/lib/use-stable-value';
 import { cn } from '@/lib/utils';
 import { basemapStyle, draggedCenter, overviewZoom, viewportPolygon } from './extent';
@@ -28,7 +29,8 @@ export default function OverviewMapWidget({ config }: WidgetProps<OverviewMapWid
   const appConfig = useAppConfig();
   const activeBasemapId = useViewerStore((state) => state.activeBasemapId);
   const corner = useMapCorner();
-  const [expanded, setExpanded] = useState(config.expandedOnStart);
+  // Collapsed on phones, as in WAB.
+  const [expanded, setExpanded] = useState(() => config.expandedOnStart && !isNarrowScreen());
   const container = useRef<HTMLDivElement>(null);
   const overview = useRef<MapLibreMap | null>(null);
   const drag = useRef<Drag | null>(null);

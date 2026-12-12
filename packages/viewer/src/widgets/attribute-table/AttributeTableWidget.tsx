@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLayers, useMap, useRuntimeLayerIds, useViewerStore } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
+import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
 import type { WidgetProps } from '@/core/widgets/types';
 import { fitMapToBounds, type BoundingBox } from '@/lib/geometry';
 import { cn } from '@/lib/utils';
@@ -89,12 +90,16 @@ export default function AttributeTableWidget({ config, instance }: WidgetProps<A
   const [sort, setSort] = useState<ColumnSort | null>(null);
   const ids = { layer: useId(), search: useId(), extent: useId() };
 
-  const { state, reload } = useTableData(target, config.maxFeatures);
+  const runtimeWhere = useRuntimeWhere(
+    target?.layer,
+    target?.kind === 'arcgis' ? target.sublayerId : undefined,
+  );
+  const { state, reload } = useTableData(target, config.maxFeatures, runtimeWhere);
   const data = state.status === 'ready' ? state.data : undefined;
   const paged = data?.mode === 'paged';
   const extent = useMapExtent(byExtent);
   // Back to the first page whenever what the pages list changes.
-  const pagingKey = JSON.stringify([target?.key, sort, deferredSearch, extent]);
+  const pagingKey = JSON.stringify([target?.key, runtimeWhere, sort, deferredSearch, extent]);
   const page = pageAt.key === pagingKey ? pageAt.page : 0;
   const setPage = (update: (value: number) => number): void =>
     setPageAt({ key: pagingKey, page: update(page) });
@@ -114,7 +119,7 @@ export default function AttributeTableWidget({ config, instance }: WidgetProps<A
 
   const { highlight } = useFeatureHighlight(`attribute-table-${instance.id}`);
   // Rows are identified per target, and per page for paged tables.
-  const selectionKey = target ? `${target.key}#${paged ? page : 0}` : '';
+  const selectionKey = target ? `${target.key}#${runtimeWhere ?? ''}#${paged ? page : 0}` : '';
   const selectedIndex = selected && selected.key === selectionKey ? selected.index : null;
 
   const rows = useMemo(() => {

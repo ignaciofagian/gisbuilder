@@ -3,6 +3,7 @@ import type { Layer } from '@ignaciofagian/gisbuilder-config';
 import type { Feature } from 'geojson';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { Translate } from '@/core/i18n';
+import { combineWhere } from '@/core/layers/filters';
 import {
   ArcGisRequestError,
   arcgisRequest,
@@ -13,6 +14,7 @@ import {
 import { boundsOf, type BoundingBox } from '@/lib/geometry';
 import { toFeatureCollection } from '@/lib/geojson';
 import { resolveQueryableSource } from '@/lib/layer-features';
+import { compileWhere } from '@/lib/sql-where';
 import { trimTrailingSlash } from '@/lib/url';
 import { inferColumns, toCellValue, type AttributeColumn, type CellValue } from '@/lib/table/columns';
 import { vectorSourceLayers, type TableTarget } from './table-targets';
@@ -122,8 +124,14 @@ function isServerError(error: unknown): boolean {
   return error instanceof ArcGisRequestError && error.code !== undefined && error.code >= 500;
 }
 
-async function loadArcgis(target: TableTarget, maxFeatures: number, signal: AbortSignal): Promise<TableData> {
-  const { url, where } = arcgisTargetSource(target);
+async function loadArcgis(
+  target: TableTarget,
+  maxFeatures: number,
+  signal: AbortSignal,
+  runtimeWhere: string,
+): Promise<TableData> {
+  const { url, where: configured } = arcgisTargetSource(target);
+  const where = combineWhere(configured, runtimeWhere) ?? '1=1';
   const configuredMax =
     target.layer.source.type === 'arcgis-feature' ? target.layer.source.maxFeatures : maxFeatures;
   const limit = Math.min(maxFeatures, configuredMax);
@@ -157,8 +165,10 @@ async function loadArcgis(target: TableTarget, maxFeatures: number, signal: Abor
 }
 
 /**
- * Loads the rows of a target. ArcGIS layers with more features than
- * `maxFeatures` are paged on the server instead. Errors are translated with `t`.
+ * Loads the rows of a target that pass `where` (the filters other widgets put
+ * on the layer: sent to ArcGIS, evaluated here for GeoJSON). ArcGIS layers with
+ * more features than `maxFeatures` are paged on the server instead. Errors
+ * are translated with `t`.
  */
 export async function loadTableData(
   target: TableTarget,
@@ -166,11 +176,12 @@ export async function loadTableData(
   signal: AbortSignal,
   t: Translate,
   map: MapLibreMap,
+  where = '1=1',
 ): Promise<TableData> {
   const { source } = target.layer;
   switch (target.kind) {
     case 'arcgis':
-      return loadArcgis(target, maxFeatures, signal);
+      return loadArcgis(target, maxFeatures, signal, where);
     case 'geojson': {
       if (source.type !== 'geojson') break;
       let data: unknown = source.data;
@@ -179,7 +190,8 @@ export async function loadTableData(
         if (!response.ok) throw new Error(t('errors.httpStatus', { status: response.status }));
         data = await response.json();
       }
-      const features = toFeatureCollection(data).features;
+      const test = compileWhere(where);
+      const features = toFeatureCollection(data).features.filter((feature) => test(feature.properties));
       return {
         mode: 'all',
         table: toTable(features.slice(0, maxFeatures), { truncated: features.length > maxFeatures }),

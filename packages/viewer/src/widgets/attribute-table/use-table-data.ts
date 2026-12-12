@@ -17,32 +17,37 @@ export type TableDataState =
  * Loaded data per layer config and target (a removed and re-added layer is a
  * new config, so it is loaded again). Shared by every table instance.
  */
-const cache = new WeakMap<Layer, Map<string, { maxFeatures: number; data: TableData }>>();
+const cache = new WeakMap<Layer, Map<string, { maxFeatures: number; where: string; data: TableData }>>();
 
-function cachedData(target: TableTarget, maxFeatures: number): TableData | undefined {
+function cachedData(target: TableTarget, maxFeatures: number, where: string): TableData | undefined {
   const entry = cache.get(target.layer)?.get(target.key);
-  return entry && entry.maxFeatures === maxFeatures ? entry.data : undefined;
+  return entry && entry.maxFeatures === maxFeatures && entry.where === where ? entry.data : undefined;
 }
 
-function storeData(target: TableTarget, maxFeatures: number, data: TableData): void {
+function storeData(target: TableTarget, maxFeatures: number, where: string, data: TableData): void {
   let entries = cache.get(target.layer);
   if (!entries) {
     entries = new Map();
     cache.set(target.layer, entries);
   }
-  entries.set(target.key, { maxFeatures, data });
+  entries.set(target.key, { maxFeatures, where, data });
 }
 
 interface LoadFailure {
   target: TableTarget;
+  where: string;
   generation: number;
   error: string;
 }
 
-/** Loads the rows of the selected target; `reload` refetches them. */
+/**
+ * Loads the rows of the selected target that pass `where`, the filters other
+ * widgets put on the layer; `reload` refetches them.
+ */
 export function useTableData(
   target: TableTarget | undefined,
   maxFeatures: number,
+  where = '1=1',
 ): { state: TableDataState; reload: () => void } {
   const { t } = useWidgetTranslation();
   const map = useMap();
@@ -52,18 +57,18 @@ export function useTableData(
   const [failure, setFailure] = useState<LoadFailure | null>(null);
 
   useEffect(() => {
-    if (!target || cachedData(target, maxFeatures)) return;
+    if (!target || cachedData(target, maxFeatures, where)) return;
     const request = new AbortController();
-    loadTableData(target, maxFeatures, request.signal, t, map)
+    loadTableData(target, maxFeatures, request.signal, t, map, where)
       .then((data) => {
-        storeData(target, maxFeatures, data);
+        storeData(target, maxFeatures, where, data);
         setLoaded((value) => value + 1);
       })
       .catch((error: unknown) => {
-        if (!isAbortError(error)) setFailure({ target, generation, error: errorMessage(error) });
+        if (!isAbortError(error)) setFailure({ target, where, generation, error: errorMessage(error) });
       });
     return () => request.abort();
-  }, [target, maxFeatures, generation, t, map]);
+  }, [target, maxFeatures, where, generation, t, map]);
 
   const reload = useCallback(() => {
     if (target) cache.get(target.layer)?.delete(target.key);
@@ -71,10 +76,10 @@ export function useTableData(
   }, [target]);
 
   let state: TableDataState;
-  const data = target ? cachedData(target, maxFeatures) : undefined;
+  const data = target ? cachedData(target, maxFeatures, where) : undefined;
   if (!target) state = { status: 'idle' };
   else if (data) state = { status: 'ready', data };
-  else if (failure?.target === target && failure.generation === generation)
+  else if (failure?.target === target && failure.where === where && failure.generation === generation)
     state = { status: 'error', error: failure.error };
   else state = { status: 'loading' };
 
