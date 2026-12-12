@@ -61,6 +61,9 @@ export interface ViewerState {
   setDockOpen: (open: boolean) => void;
   setActiveDock: (widgetId: string | null) => void;
   setActiveMapTool: (widgetId: string | null) => void;
+  /** The `map-button` widget whose floating panel is open. Only one is open at a time. */
+  openMapButtonId: string | null;
+  setOpenMapButton: (widgetId: string | null) => void;
   /**
    * Runtime attribute filters per layer id, then per owner (e.g. a widget id).
    * The layer manager ANDs every owner's filter and applies the result.
@@ -92,12 +95,23 @@ function initialLayerState(layer: Layer): LayerRuntimeState {
   return { visible: layer.visible, opacity: layer.opacity, status: 'idle' };
 }
 
+function mapButtonOrder(widget: AppConfig['widgets'][number]): number {
+  return widget.placement.type === 'map-button' ? widget.placement.order : 0;
+}
+
 export function createViewerStore(config: AppConfig): ViewerStore {
   const initialPanelId = initialOpenPanelId(config.widgets);
   const dockWidgets = config.widgets.filter((widget) => widget.enabled && widget.placement.type === 'dock');
   const initialDock = dockWidgets.find(
     (widget) => widget.placement.type === 'dock' && widget.placement.openOnStart,
   );
+
+  const initialMapButton = config.widgets
+    .filter(
+      (widget) => widget.enabled && widget.placement.type === 'map-button' && widget.placement.openOnStart,
+    )
+    .sort((a, b) => mapButtonOrder(a) - mapButtonOrder(b))
+    .at(0);
 
   return createStore<ViewerState>()((set, get) => {
     const patchLayer = (layerId: string, patch: Partial<LayerRuntimeState>): void =>
@@ -163,6 +177,8 @@ export function createViewerStore(config: AppConfig): ViewerStore {
       setDockOpen: (open) => set({ dockOpen: open }),
       setActiveDock: (widgetId) => set({ activeDockId: widgetId }),
       setActiveMapTool: (widgetId) => set({ activeMapToolId: widgetId }),
+      openMapButtonId: initialMapButton?.id ?? null,
+      setOpenMapButton: (widgetId) => set({ openMapButtonId: widgetId }),
       layerFilters: {},
       setLayerFilter: (layerId, owner, filter) =>
         set((state) => {

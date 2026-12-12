@@ -23,7 +23,13 @@ describe('parseAppConfig', () => {
     expect(result.success).toBe(true);
     if (!result.success) return;
     expect(result.data.theme.mode).toBe('light');
-    expect(result.data.layout).toEqual({ theme: 'foldable', header: true, panelWidth: 360, dockHeight: 280 });
+    expect(result.data.layout).toEqual({
+      theme: 'foldable',
+      header: true,
+      panelWidth: 360,
+      dockHeight: 280,
+      mapButtons: 'horizontal',
+    });
     expect(result.data.layers).toEqual([]);
     expect(result.data.map.glyphs).toContain('{fontstack}');
   });

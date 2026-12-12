@@ -33,6 +33,12 @@ export interface WidgetDefinition<TConfig = unknown, TConfigInput = unknown> {
   readonly configSchema: z.ZodType<TConfig, TConfigInput>;
   /** Placements the widget can render in. */
   readonly placements: readonly WidgetPlacementType[];
+  /**
+   * As a `map-control`: `compact` (the default) for icon-sized controls that
+   * stack against the map edge, such as zoom or home; `wide` for controls that
+   * sit beside them, such as search or coordinates.
+   */
+  readonly mapControlSize?: 'compact' | 'wide';
   /** Prefer `React.lazy` so the widget code is only loaded when used. */
   readonly component: WidgetComponent<TConfig>;
   /**

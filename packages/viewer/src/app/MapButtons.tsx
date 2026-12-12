@@ -1,7 +1,8 @@
+import type { MapButtonDirection } from '@ignaciofagian/gisbuilder-config';
 import { MapControlButton } from '@/components/map-control';
 import type { ResolvedWidget } from '@/core/widgets/resolve';
 import { WidgetIcon } from '@/core/widgets/WidgetIcon';
-import { FloatingPanel, SHEET_CLASS_NAME } from '@/themes/building-blocks/FloatingPanel';
+import { FloatingPanel, SHEET_PRESENTATIONS } from '@/themes/building-blocks/FloatingPanel';
 import { useIsNarrow } from '@/themes/building-blocks/hooks';
 
 /** Default size of a map button panel, as WAB's on-screen widget panels. */
@@ -17,26 +18,32 @@ export interface PanelAnchor {
   bottom: number;
 }
 
-/** Row of icon buttons on the map; each one toggles its widget's panel. */
+/** Row or column of icon buttons on the map; each one toggles its widget's panel. */
 export function MapButtonToolbar({
   widgets,
+  orientation,
   openId,
   onToggle,
 }: {
   widgets: readonly ResolvedWidget[];
+  orientation: MapButtonDirection;
   openId: string | null;
-  onToggle: (widgetId: string, button: HTMLElement) => void;
+  onToggle: (widgetId: string) => void;
 }) {
   return (
-    <div role="toolbar" aria-orientation="horizontal" className="flex gap-1">
+    <div
+      role="toolbar"
+      aria-orientation={orientation}
+      className={orientation === 'horizontal' ? 'flex gap-1' : 'flex flex-col gap-1'}
+    >
       {widgets.map((widget) => (
         <MapControlButton
           key={widget.instance.id}
           label={widget.title}
           aria-pressed={widget.instance.id === openId}
           data-widget-id={widget.instance.id}
-          className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
-          onClick={(event) => onToggle(widget.instance.id, event.currentTarget)}
+          className="aria-pressed:bg-accent aria-pressed:text-accent-foreground dark:aria-pressed:bg-accent"
+          onClick={() => onToggle(widget.instance.id)}
         >
           <WidgetIcon widget={widget} />
         </MapControlButton>
@@ -106,11 +113,12 @@ function PlacedMapButtonPanel({
         maxWidth: `calc(100% - ${used.width + 12}px)`,
         maxHeight: `calc(100% - ${used.height + 12}px)`,
       }}
-      narrow={narrow ? { normal: { className: SHEET_CLASS_NAME } } : undefined}
+      narrow={narrow ? SHEET_PRESENTATIONS : undefined}
       size={PANEL_SIZE}
       resizable
       minSize={{ width: 260, height: 200 }}
-      minimizedSize={40}
+      // WAB's on-screen widget panels fold to their title bar.
+      minimize="title-bar"
     />
   );
 }

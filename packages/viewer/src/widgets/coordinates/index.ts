@@ -10,6 +10,7 @@ export const coordinatesWidget = defineWidget({
   icon: CrosshairIcon,
   configSchema: CoordinatesWidgetConfigSchema,
   placements: ['map-control'],
+  mapControlSize: 'wide',
   component: lazy(() => import('./CoordinatesWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

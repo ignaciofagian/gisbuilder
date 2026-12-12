@@ -72,3 +72,45 @@ describe('viewer store runtime layers', () => {
     expect(store.getState().layerConfigs).toBe(before);
   });
 });
+
+describe('viewer store map buttons', () => {
+  const withButtons = (): AppConfig => ({
+    ...config([]),
+    widgets: [
+      {
+        id: 'about',
+        type: 'about',
+        enabled: true,
+        config: {},
+        placement: { type: 'map-button', position: 'top-left', order: 2, openOnStart: true },
+      },
+      {
+        id: 'print',
+        type: 'print',
+        enabled: false,
+        config: {},
+        placement: { type: 'map-button', position: 'top-left', order: 0, openOnStart: true },
+      },
+      {
+        id: 'legend',
+        type: 'legend',
+        enabled: true,
+        config: {},
+        placement: { type: 'map-button', position: 'top-right', order: 1, openOnStart: true },
+      },
+    ],
+  });
+
+  it('opens the first enabled map button flagged to open on start', () => {
+    expect(createViewerStore(withButtons()).getState().openMapButtonId).toBe('legend');
+    expect(createViewerStore(config([])).getState().openMapButtonId).toBeNull();
+  });
+
+  it('keeps one map button open at a time', () => {
+    const store = createViewerStore(withButtons());
+    store.getState().setOpenMapButton('about');
+    expect(store.getState().openMapButtonId).toBe('about');
+    store.getState().setOpenMapButton(null);
+    expect(store.getState().openMapButtonId).toBeNull();
+  });
+});

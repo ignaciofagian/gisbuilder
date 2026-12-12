@@ -11,6 +11,7 @@ export const overviewMapWidget = defineWidget({
   description: 'A small inset map showing the current extent; drag the box to pan.',
   configSchema: OverviewMapWidgetConfigSchema,
   placements: ['map-control'],
+  mapControlSize: 'wide',
   component: lazy(() => import('./OverviewMapWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

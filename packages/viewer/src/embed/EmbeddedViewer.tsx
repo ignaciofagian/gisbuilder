@@ -60,6 +60,7 @@ export function EmbeddedViewer({ widgets, layerAdapters, layoutThemes }: Embedde
     if (!store || !widget) return;
     const actions = store.getState();
     if (widget.placement.type === 'panel') actions.openPanel(widgetId, { exclusive: true });
+    if (widget.placement.type === 'map-button') actions.setOpenMapButton(widgetId);
     if (widget.placement.type === 'dock') {
       actions.setActiveDock(widgetId);
       actions.setDockOpen(true);

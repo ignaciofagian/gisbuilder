@@ -10,6 +10,7 @@ export const searchWidget = defineWidget({
   icon: SearchIcon,
   configSchema: SearchWidgetConfigSchema,
   placements: ['map-control', 'panel'],
+  mapControlSize: 'wide',
   component: lazy(() => import('./SearchWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

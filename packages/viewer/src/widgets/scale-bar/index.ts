@@ -10,6 +10,7 @@ export const scaleBarWidget = defineWidget({
   icon: RulerIcon,
   configSchema: ScaleBarWidgetConfigSchema,
   placements: ['map-control'],
+  mapControlSize: 'wide',
   component: lazy(() => import('./ScaleBarWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

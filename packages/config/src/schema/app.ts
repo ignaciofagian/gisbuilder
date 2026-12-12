@@ -46,6 +46,9 @@ export const LayoutThemeIdSchema = z.enum(LAYOUT_THEME_IDS);
 
 export const PanelSideSchema = z.enum(['left', 'right']);
 
+/** How the buttons on the map (`map-button` widgets) of a corner line up. */
+export const MapButtonDirectionSchema = z.enum(['horizontal', 'vertical']);
+
 /** Theme-agnostic layout options. Each theme applies the ones that make sense for it. */
 export const LayoutSchema = z.object({
   /** Layout theme (distribution of the UI chrome). Overridable at runtime with `?layoutTheme=<id>`. */
@@ -61,6 +64,12 @@ export const LayoutSchema = z.object({
   panelWidth: z.number().int().min(240).max(720).default(360),
   /** Initial height in pixels of the bottom dock drawer (tabular widgets). Users can resize it. */
   dockHeight: z.number().int().min(120).max(800).default(280),
+  /**
+   * Buttons on the map: `horizontal` puts them in a row beside the zoom
+   * buttons, as Web AppBuilder places its on-screen widgets; `vertical` stacks
+   * them in a column under the zoom buttons.
+   */
+  mapButtons: MapButtonDirectionSchema.default('horizontal'),
 });
 
 export const MetadataSchema = z
@@ -145,3 +154,4 @@ export type AppInfo = z.infer<typeof AppInfoSchema>;
 export type Layout = z.infer<typeof LayoutSchema>;
 export type LayoutThemeId = z.infer<typeof LayoutThemeIdSchema>;
 export type PanelSide = z.infer<typeof PanelSideSchema>;
+export type MapButtonDirection = z.infer<typeof MapButtonDirectionSchema>;

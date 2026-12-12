@@ -8,13 +8,19 @@ describe('LayoutSchema', () => {
       header: true,
       panelWidth: 360,
       dockHeight: 280,
+      mapButtons: 'horizontal',
     });
     expect(DEFAULT_LAYOUT_THEME_ID).toBe('foldable');
   });
 
   it('keeps legacy layouts (without theme) valid', () => {
     const legacy = { header: true, panelSide: 'left', panelWidth: 340 };
-    expect(LayoutSchema.parse(legacy)).toEqual({ ...legacy, theme: 'foldable', dockHeight: 280 });
+    expect(LayoutSchema.parse(legacy)).toEqual({
+      ...legacy,
+      theme: 'foldable',
+      dockHeight: 280,
+      mapButtons: 'horizontal',
+    });
   });
 
   it('leaves panelSide undefined so each theme can use its natural side', () => {

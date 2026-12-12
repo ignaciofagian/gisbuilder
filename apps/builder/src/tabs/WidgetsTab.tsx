@@ -1,7 +1,8 @@
 import type { MapCorner, WidgetInstanceInput } from '@ignaciofagian/gisbuilder-config';
-import { EyeIcon, EyeOffIcon, GripVerticalIcon, PlusIcon } from 'lucide-react';
+import { Columns3Icon, EyeIcon, EyeOffIcon, GripVerticalIcon, PlusIcon, Rows3Icon } from 'lucide-react';
 import { useState, type DragEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useIssues } from '~/app/issues';
@@ -77,6 +78,7 @@ export function WidgetsTab({ selectedId }: { selectedId?: string }) {
       <Section
         title="Buttons on the map"
         description="Icons over the map that open their tool in a window of its own, one at a time, apart from the toolbar."
+        actions={<MapButtonDirectionToggle />}
       >
         <div className="space-y-1.5">
           {MAP_CORNERS.map((corner) => (
@@ -99,6 +101,39 @@ export function WidgetsTab({ selectedId }: { selectedId?: string }) {
 
       <AddWidgetDialog group={addTo} onClose={() => setAddTo(null)} />
     </>
+  );
+}
+
+/**
+ * How the buttons of a corner line up: in a row beside the zoom buttons, as
+ * Web AppBuilder places its on-screen widgets, or in a column under them.
+ */
+function MapButtonDirectionToggle() {
+  const document = useDocument();
+  const update = useBuilder((state) => state.update);
+  const direction = document.layout?.mapButtons ?? 'horizontal';
+  return (
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      aria-label="Line up the buttons"
+      value={direction}
+      onValueChange={(value) =>
+        value &&
+        update((doc) => ({
+          ...doc,
+          layout: { ...doc.layout, mapButtons: value as 'horizontal' | 'vertical' },
+        }))
+      }
+    >
+      <ToggleGroupItem value="horizontal" aria-label="In a row" title="In a row, beside the zoom buttons">
+        <Columns3Icon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="vertical" aria-label="In a column" title="In a column, under the zoom buttons">
+        <Rows3Icon />
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }
 

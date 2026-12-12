@@ -1,21 +1,46 @@
-import type { MapCorner } from '@ignaciofagian/gisbuilder-config';
+import type { MapButtonDirection, MapCorner } from '@ignaciofagian/gisbuilder-config';
 import type { ResolvedWidget } from '@/core/widgets/resolve';
 
 /**
- * What a map corner shows, top to bottom (or bottom to top in the bottom
- * corners, as MapLibre stacks them): `map-control` widgets one by one, and the
- * `map-button` widgets of the corner together, as one toolbar placed where the
- * first of them is in `order`.
+ * One entry of a map corner: a `map-control` widget, or the `map-button`
+ * widgets of the corner together, as one toolbar.
  */
 export type MapCornerItem =
   { kind: 'control'; widget: ResolvedWidget } | { kind: 'buttons'; widgets: ResolvedWidget[] };
+
+/**
+ * What a map corner shows, in two lanes, as Web AppBuilder lays out its
+ * on-screen widgets:
+ *
+ * - the `rail`, against the map edge: compact controls (zoom, home, locate...)
+ *   in a column;
+ * - the `side`, next to the rail: wide controls (search, coordinates...) and,
+ *   when buttons are horizontal, the button toolbar as a row.
+ *
+ * With vertical buttons the toolbar joins the rail instead, as a column of
+ * the same width as the zoom buttons. Within each lane, items follow `order`;
+ * the toolbar sits where its first button is.
+ */
+export interface MapCornerLayout {
+  rail: MapCornerItem[];
+  side: MapCornerItem[];
+}
 
 function cornerOrder(widget: ResolvedWidget): number {
   const { placement } = widget.instance;
   return placement.type === 'map-control' || placement.type === 'map-button' ? placement.order : 0;
 }
 
-export function mapCornerItems(widgets: readonly ResolvedWidget[], corner: MapCorner): MapCornerItem[] {
+/** Wide controls go beside the rail. A widget that failed to resolve shows an error card, which is wide too. */
+function isWide(widget: ResolvedWidget): boolean {
+  return widget.status === 'error' || widget.definition.mapControlSize === 'wide';
+}
+
+export function mapCornerLayout(
+  widgets: readonly ResolvedWidget[],
+  corner: MapCorner,
+  direction: MapButtonDirection = 'horizontal',
+): MapCornerLayout {
   const inCorner = widgets
     .filter(({ instance: { placement } }) => {
       return (
@@ -24,25 +49,21 @@ export function mapCornerItems(widgets: readonly ResolvedWidget[], corner: MapCo
     })
     .sort((a, b) => cornerOrder(a) - cornerOrder(b));
 
-  const items: MapCornerItem[] = [];
+  const layout: MapCornerLayout = { rail: [], side: [] };
   let toolbar: ResolvedWidget[] | null = null;
   for (const widget of inCorner) {
     if (widget.instance.placement.type === 'map-control') {
-      items.push({ kind: 'control', widget });
+      layout[isWide(widget) ? 'side' : 'rail'].push({ kind: 'control', widget });
     } else if (toolbar) {
       toolbar.push(widget);
     } else {
       toolbar = [widget];
-      items.push({ kind: 'buttons', widgets: toolbar });
+      layout[direction === 'horizontal' ? 'side' : 'rail'].push({ kind: 'buttons', widgets: toolbar });
     }
   }
-  return items;
+  return layout;
 }
 
-/** The `map-button` widget open when the app starts: the first one flagged `openOnStart`. */
-export function initialMapButtonId(widgets: readonly ResolvedWidget[]): string | null {
-  const candidates = widgets
-    .filter(({ instance: { placement } }) => placement.type === 'map-button' && placement.openOnStart)
-    .sort((a, b) => cornerOrder(a) - cornerOrder(b));
-  return candidates[0]?.instance.id ?? null;
+export function isEmptyLayout(layout: MapCornerLayout): boolean {
+  return layout.rail.length === 0 && layout.side.length === 0;
 }
