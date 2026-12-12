@@ -1,5 +1,8 @@
 # GisBuilder
 
+> [!WARNING]
+> **Beta.** GisBuilder is under active development. The `app.json` format may change before 1.0, and some Web AppBuilder widgets and ArcGIS features are only partly supported. Try it, report what breaks, and pin a version for production use.
+
 GisBuilder is an open-source platform for building web GIS applications on [MapLibre GL JS](https://maplibre.org/) without writing code.
 
 An application is described by a single, validated configuration file, `app.json`. That file sets the map, the basemaps, the operational layers, the widgets, the layout theme and the branding. The GisBuilder viewer renders the application from it, and the GisBuilder builder edits it visually with a live preview.
@@ -227,7 +230,9 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 
 ## Project status
 
-GisBuilder is in active development and has not reached a stable release. The configuration format is versioned. Breaking changes are announced and come with a migration path.
+GisBuilder is in **beta**: it is in active development and has not reached a stable release. The configuration format is versioned (0.x until 1.0). Breaking changes can still happen before 1.0; they are announced and come with a migration path.
+
+Bug reports are welcome, especially Web AppBuilder apps that do not convert or display correctly. Please include the app or service URL when it is public.
 
 ## License
 
