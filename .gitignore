@@ -10,3 +10,6 @@ coverage/
 packages/viewer/public/apps/*
 !packages/viewer/public/apps/.gitkeep
 out/
+
+# Local agent worktrees
+.claude/

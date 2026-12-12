@@ -3,3 +3,4 @@ coverage
 pnpm-lock.yaml
 packages/viewer/src/components/ui
 packages/config/schema
+.claude

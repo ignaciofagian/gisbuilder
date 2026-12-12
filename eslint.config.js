@@ -5,7 +5,13 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', 'packages/viewer/src/components/ui/**'],
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '.claude/**',
+      'packages/viewer/src/components/ui/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
