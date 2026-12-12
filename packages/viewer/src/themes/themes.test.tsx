@@ -34,10 +34,11 @@ const WIDGETS: WidgetInstanceInput[] = [
   { id: 'chart', type: 'fake', title: 'Chart', placement: { type: 'dock', order: 1 } },
 ];
 
-function makeConfig(widgets: WidgetInstanceInput[] = WIDGETS): AppConfig {
+function makeConfig(widgets: WidgetInstanceInput[] = WIDGETS, layout?: Record<string, unknown>): AppConfig {
   const result = parseAppConfig({
     schemaVersion: 1,
     app: { title: 'Theme test' },
+    ...(layout ? { layout } : {}),
     map: {
       initialView: { center: [0, 0], zoom: 2 },
       basemaps: [
@@ -51,8 +52,16 @@ function makeConfig(widgets: WidgetInstanceInput[] = WIDGETS): AppConfig {
   return result.data;
 }
 
-function Harness({ theme, widgets: inputs }: { theme: LayoutTheme; widgets?: WidgetInstanceInput[] }) {
-  const [config] = useState(() => makeConfig(inputs));
+function Harness({
+  theme,
+  widgets: inputs,
+  layout,
+}: {
+  theme: LayoutTheme;
+  widgets?: WidgetInstanceInput[];
+  layout?: Record<string, unknown>;
+}) {
+  const [config] = useState(() => makeConfig(inputs, layout));
   const [store] = useState(() => createViewerStore(config));
   const [widgets] = useState(() => resolveWidgets(config.widgets, new WidgetRegistry().register(fakeWidget)));
   const slots = useLayoutSlots({
@@ -114,13 +123,15 @@ function closeFrontPanel(): void {
 
 describe.each(LAYOUT_THEME_IDS)('%s layout theme', (id) => {
   const theme = registry.get(id)!;
+  // The dashboard shows its panel widgets as cards in a grid instead of opening them from launchers.
+  const opensPanels = id !== 'dashboard';
 
   it('shows the app actions next to the title', () => {
     render(<Harness theme={theme} />);
     expect(screen.getAllByRole('button', { name: 'App action' })).toHaveLength(1);
   });
 
-  it('renders the map once and opens, closes and keeps panels mounted', () => {
+  it.runIf(opensPanels)('renders the map once and opens, closes and keeps panels mounted', () => {
     render(<Harness theme={theme} />);
     expect(screen.getAllByTestId('map')).toHaveLength(1);
 
@@ -134,14 +145,17 @@ describe.each(LAYOUT_THEME_IDS)('%s layout theme', (id) => {
     expect(screen.getByRole('button', { name: 'Layers' }).getAttribute('aria-pressed')).toBe('false');
   });
 
-  it(`shows ${theme.panelMode === 'multiple' ? 'several panels' : 'one panel'} at a time`, () => {
-    render(<Harness theme={theme} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Legend' }));
-    expect(isShown(screen.getByText('Body of legend'))).toBe(true);
-    if (theme.panelMode === 'multiple') expect(isShown(screen.getByText('Body of layers'))).toBe(true);
-    else expect(isShown(screen.getByText('Body of layers'))).toBe(false);
-  });
+  it.runIf(opensPanels)(
+    `shows ${theme.panelMode === 'multiple' ? 'several panels' : 'one panel'} at a time`,
+    () => {
+      render(<Harness theme={theme} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Layers' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Legend' }));
+      expect(isShown(screen.getByText('Body of legend'))).toBe(true);
+      if (theme.panelMode === 'multiple') expect(isShown(screen.getByText('Body of layers'))).toBe(true);
+      else expect(isShown(screen.getByText('Body of layers'))).toBe(false);
+    },
+  );
 
   it('hosts dock widgets in a tabbed, collapsible drawer', () => {
     render(<Harness theme={theme} />);
@@ -203,6 +217,53 @@ describe.each(['foldable', 'jewelry-box'] as const)('%s docked panel', (id) => {
     expect(screen.getByRole('button', { name: 'Layers' }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Unfold Layers panel' }));
     expect(folded()).toBe(false);
+  });
+});
+
+describe('dashboard layout theme grid', () => {
+  const theme = registry.get('dashboard')!;
+
+  it('shows every panel widget at once in cards beside the map', () => {
+    render(<Harness theme={theme} />);
+    expect(screen.getAllByTestId('map')).toHaveLength(1);
+    expect(isShown(screen.getByText('Body of layers'))).toBe(true);
+    expect(isShown(screen.getByText('Body of legend'))).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Close panel' })).toBeNull();
+  });
+
+  it('shows several widgets of one card as tabs', () => {
+    render(
+      <Harness
+        theme={theme}
+        layout={{
+          theme: 'dashboard',
+          dashboard: {
+            type: 'row',
+            children: [{ type: 'widgets', widgetIds: ['layers', 'legend'] }, { type: 'map' }],
+          },
+        }}
+      />,
+    );
+    expect(isShown(screen.getByText('Body of layers'))).toBe(true);
+    fireEvent.click(screen.getByRole('tab', { name: 'Legend' }));
+    expect(isShown(screen.getByText('Body of legend'))).toBe(true);
+    expect(isShown(screen.getByText('Body of layers'))).toBe(false);
+  });
+
+  it('opens the panel widgets left out of the grid from the header', () => {
+    render(
+      <Harness
+        theme={theme}
+        layout={{
+          theme: 'dashboard',
+          dashboard: { type: 'row', children: [{ type: 'widgets', widgetIds: ['layers'] }, { type: 'map' }] },
+        }}
+      />,
+    );
+    expect(screen.queryByText('Body of legend')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Legend' }));
+    expect(isShown(screen.getByText('Body of legend'))).toBe(true);
+    expect(isShown(screen.getByText('Body of layers'))).toBe(true);
   });
 });
 

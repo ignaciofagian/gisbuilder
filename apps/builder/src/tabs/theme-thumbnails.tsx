@@ -69,6 +69,18 @@ export function ThemeThumbnail({
           <rect x="50" y="26" width="40" height="48" rx="3" fill={panel} stroke={line} />
         </>
       )}
+      {id === 'dashboard' && (
+        <>
+          <rect width="160" height="16" fill={header} />
+          <rect x="0" y="16" width="160" height="84" fill="oklch(0.9 0 0)" />
+          <rect x="4" y="20" width="40" height="36" rx="2" fill={panel} stroke={line} />
+          <rect x="4" y="60" width="40" height="36" rx="2" fill={panel} stroke={line} />
+          <rect x="9" y="26" width="24" height="4" rx="2" fill={accent} />
+          <rect x="9" y="66" width="24" height="4" rx="2" fill={accent} />
+          <rect x="48" y="20" width="108" height="76" rx="2" fill={map} />
+          <path d="M48 80 Q80 64 110 76 T156 70" stroke="oklch(0.8 0.05 230)" strokeWidth="5" fill="none" />
+        </>
+      )}
       {id === 'dart' && (
         <>
           <rect x="30" y="80" width="100" height="14" rx="7" fill={header} />

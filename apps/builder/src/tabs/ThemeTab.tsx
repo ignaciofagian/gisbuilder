@@ -71,7 +71,7 @@ const PRESETS: readonly { name: string; colors: ThemeColors }[] = [
 
 const DEFAULT_HEADER = '#262626';
 const DEFAULT_PRIMARY = '#262626';
-const THEMES_WITH_HEADER: readonly LayoutThemeId[] = ['foldable', 'jewelry-box', 'tab'];
+const THEMES_WITH_HEADER: readonly LayoutThemeId[] = ['foldable', 'jewelry-box', 'tab', 'dashboard'];
 const THEMES_WITH_SIDE: readonly LayoutThemeId[] = ['foldable', 'jewelry-box', 'tab'];
 
 /** A color swatch (native picker) plus a text box that accepts any CSS color. */
