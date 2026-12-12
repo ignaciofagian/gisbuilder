@@ -15,7 +15,7 @@ import { WidgetIcon } from '@/core/widgets/WidgetIcon';
 import { cn } from '@/lib/utils';
 import type { LayoutSlots } from '../types';
 import { ActivePanel } from './ActivePanel';
-import { SHEET_CLASS_NAME, type PanelWindowState } from './FloatingPanel';
+import { SHEET_PRESENTATIONS, type PanelWindowState } from './FloatingPanel';
 import { useIsNarrow } from './hooks';
 import { panelWidthStyle } from './map-insets';
 
@@ -23,14 +23,6 @@ export interface FoldablePanelProps {
   slots: LayoutSlots;
   side: PanelSide;
 }
-
-/** Narrow-screen presentation of each window state (WAB FoldablePanel in mobile mode). */
-const NARROW_CLASS_NAMES: Record<PanelWindowState, string> = {
-  normal: SHEET_CLASS_NAME,
-  // Only the title bar remains, at the bottom of the screen.
-  minimized: 'fixed inset-x-0 bottom-0 z-40 h-12 w-full rounded-t-xl border-t shadow-2xl',
-  maximized: 'fixed inset-0 z-40 size-full',
-};
 
 /**
  * The WAB FoldablePanel, shared by the Foldable and Jewelry Box themes: one
@@ -81,7 +73,7 @@ export function FoldablePanel({ slots, side }: FoldablePanelProps) {
         frameRef={panelRef}
         className={
           narrow
-            ? NARROW_CLASS_NAMES[state]
+            ? SHEET_PRESENTATIONS[state].className
             : cn(
                 'relative z-10 w-(--panel-width) max-w-[60%] shrink-0',
                 side === 'right' ? 'order-last border-l' : 'order-first border-r',

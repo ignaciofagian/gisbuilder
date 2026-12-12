@@ -26,8 +26,6 @@ const COMPACT_QUERY = '(max-width: 1023px)';
 const PANEL_HEIGHT = 450;
 /** Smallest size a panel can be resized to. */
 const MIN_SIZE: PanelSize = { width: 240, height: 200 };
-/** Edge of a minimized panel: the height of its title bar. */
-const MINIMIZED_SIZE = 48;
 
 /**
  * Counterpart of the WAB Dart Theme: no header, a dock bar centered at the
@@ -115,9 +113,14 @@ export function DartLayout({ slots }: LayoutThemeProps) {
           size={size}
           minSize={MIN_SIZE}
           resizable
-          minimizedSize={MINIMIZED_SIZE}
+          minimize="icon"
           narrow={
-            narrow ? { normal: { className: 'inset-x-0 top-0', style: { bottom: panelBottom } } } : undefined
+            narrow
+              ? {
+                  normal: { className: 'inset-x-0 top-0', style: { bottom: panelBottom } },
+                  minimized: { className: 'inset-x-0 h-12', style: { bottom: panelBottom } },
+                }
+              : undefined
           }
           placement={(_widget, slot) => {
             const offset = cascadeOffset(slot);

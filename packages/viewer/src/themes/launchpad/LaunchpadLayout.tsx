@@ -18,8 +18,6 @@ import type { LayoutThemeProps } from '../types';
 const GAP = 12;
 /** Default panel height of the WAB LaunchpadPanel. */
 const PANEL_HEIGHT = 480;
-/** Edge of a minimized panel icon in WAB. */
-const MINIMIZED_SIZE = 40;
 
 /**
  * Counterpart of the WAB Launchpad Theme: no full header, a small title box
@@ -88,12 +86,13 @@ export function LaunchpadLayout({ slots }: LayoutThemeProps) {
           slots={slots}
           size={size}
           resizable
-          minimizedSize={MINIMIZED_SIZE}
+          minimize="icon"
           narrow={
             narrow
               ? {
                   normal: { className: 'inset-x-0', style: { top: '50%', bottom: barInset } },
                   maximized: { className: 'inset-x-0 top-0', style: { bottom: barInset } },
+                  minimized: { className: 'inset-x-0 h-12', style: { bottom: barInset } },
                 }
               : undefined
           }

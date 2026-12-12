@@ -1,4 +1,11 @@
-import { GripIcon, Maximize2Icon, Minimize2Icon, MinusIcon } from 'lucide-react';
+import {
+  ChevronsDownIcon,
+  ChevronsUpIcon,
+  GripIcon,
+  Maximize2Icon,
+  Minimize2Icon,
+  MinusIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '@/components/ui/button';
 import { useCoreTranslation } from '@/core/i18n';
@@ -15,6 +22,19 @@ import { useResizable } from './use-resizable';
 /** Bottom sheet presentation used by docked themes on narrow screens. */
 export const SHEET_CLASS_NAME =
   'fixed inset-x-0 bottom-0 z-40 h-[60dvh] w-full rounded-t-xl border-t shadow-2xl';
+
+/** Height of a panel's title bar, which is all a panel folded to its title bar shows. */
+export const TITLE_BAR_HEIGHT = 48;
+
+/**
+ * Narrow-screen states of a bottom sheet, as WAB's panels in mobile mode: half
+ * the screen, folded to its title bar at the bottom, or the whole screen.
+ */
+export const SHEET_PRESENTATIONS = {
+  normal: { className: SHEET_CLASS_NAME },
+  minimized: { className: 'fixed inset-x-0 bottom-0 z-40 h-12 w-full rounded-t-xl border-t shadow-2xl' },
+  maximized: { className: 'fixed inset-0 z-40 size-full' },
+} satisfies Required<NarrowPanelPresentation>;
 
 /** Window state of a panel: as opened, reduced to an icon or a title bar, or filling its area. */
 export type PanelWindowState = 'normal' | 'minimized' | 'maximized';
@@ -33,7 +53,19 @@ export interface NarrowPanelPresentation {
   normal: PanelPresentation;
   /** Presentation when maximized; omit it to hide the maximize button. */
   maximized?: PanelPresentation;
+  /** Presentation when folded to its title bar; omit it to hide the fold button. */
+  minimized?: PanelPresentation;
 }
+
+/**
+ * How a floating window minimizes, following the WAB panel it stands for:
+ *
+ * - `icon`: to a draggable square with the widget icon, as the floating
+ *   windows of the Launchpad and Dart themes;
+ * - `title-bar`: folded to its title bar, in place, as WAB's on-screen
+ *   widget panels and the Foldable panel.
+ */
+export type PanelMinimize = 'icon' | 'title-bar';
 
 /** What the user can do with a floating panel (wide screens). */
 export interface FloatingPanelFeatures {
@@ -43,8 +75,8 @@ export interface FloatingPanelFeatures {
   resizable?: boolean;
   /** Minimum size when resizable. Defaults to `size`, as in WAB. */
   minSize?: PanelSize;
-  /** Edge, in pixels, of the draggable square shown when minimized; omit it to disallow minimizing. */
-  minimizedSize?: number;
+  /** How the window minimizes on wide screens; omit it to disallow minimizing. */
+  minimize?: PanelMinimize;
   /** Show a maximize button (the panel then fills the map area). */
   maximizable?: boolean;
 }
@@ -84,7 +116,7 @@ export function FloatingPanel({
   size,
   resizable = false,
   minSize,
-  minimizedSize,
+  minimize,
   maximizable = false,
 }: FloatingPanelProps) {
   const { t } = useCoreTranslation();
@@ -92,7 +124,9 @@ export function FloatingPanel({
   const frameRef = useRef<HTMLElement>(null);
   const [windowState, setWindowState] = useState<PanelWindowState>('normal');
   const floating = narrow === undefined;
-  const canMinimize = floating && minimizedSize !== undefined;
+  const canMinimize = floating ? minimize !== undefined : narrow.minimized !== undefined;
+  // Narrow sheets always fold to their title bar.
+  const minimizeTo: PanelMinimize = floating ? (minimize ?? 'icon') : 'title-bar';
   const canMaximize = floating ? maximizable : narrow.maximized !== undefined;
   const minimized = canMinimize && windowState === 'minimized';
   const maximized = canMaximize && windowState === 'maximized';
@@ -131,19 +165,34 @@ export function FloatingPanel({
     setWindowState('normal');
   };
 
+  const iconified = minimized && minimizeTo === 'icon';
+  const folded = minimized && minimizeTo === 'title-bar';
+
   let presentation: PanelPresentation;
   if (!floating) {
-    presentation = (maximized && narrow.maximized) || narrow.normal;
+    presentation = (maximized && narrow.maximized) || (minimized && narrow.minimized) || narrow.normal;
   } else if (maximized) {
     presentation = { className: 'inset-0' };
-  } else {
-    const current = minimized ? { width: minimizedSize, height: minimizedSize } : (resize.size ?? size);
+  } else if (iconified) {
     presentation = {
       style: {
         // A minimized square keeps the position but not the maximum sizes.
-        ...(minimized ? { left: position?.left, top: position?.top } : position),
+        left: position?.left,
+        top: position?.top,
+        right: position?.right,
+        bottom: position?.bottom,
+        width: TITLE_BAR_HEIGHT,
+        height: TITLE_BAR_HEIGHT,
+        transform: `translate(${move.offset.x}px, ${move.offset.y}px)`,
+      },
+    };
+  } else {
+    const current = resize.size ?? size;
+    presentation = {
+      style: {
+        ...position,
         width: current.width,
-        height: current.height,
+        height: folded ? TITLE_BAR_HEIGHT : current.height,
         transform: `translate(${move.offset.x}px, ${move.offset.y}px)`,
       },
     };
@@ -162,7 +211,7 @@ export function FloatingPanel({
       className={cn('absolute', presentation.className)}
       style={{ ...presentation.style, zIndex }}
     >
-      {minimized && (
+      {iconified && (
         <button
           type="button"
           autoFocus
@@ -183,7 +232,7 @@ export function FloatingPanel({
         ref={frameRef}
         role="dialog"
         aria-modal={false}
-        hidden={minimized}
+        hidden={iconified}
         title={title}
         icon={<WidgetIcon widget={widget} />}
         onClose={onClose}
@@ -204,7 +253,7 @@ export function FloatingPanel({
                 <GripIcon />
               </Button>
             )}
-            {canMinimize && (
+            {canMinimize && minimizeTo === 'icon' && (
               <Button
                 variant="ghost"
                 size="icon"
@@ -215,7 +264,19 @@ export function FloatingPanel({
                 <MinusIcon />
               </Button>
             )}
-            {canMaximize && (
+            {canMinimize && minimizeTo === 'title-bar' && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={folded ? t('panel.unfold', { title }) : t('panel.fold')}
+                aria-expanded={!folded}
+                onClick={() => (folded ? restore() : setWindowState('minimized'))}
+              >
+                {folded ? <ChevronsUpIcon /> : <ChevronsDownIcon />}
+              </Button>
+            )}
+            {canMaximize && !folded && (
               <Button
                 variant="ghost"
                 size="icon"
