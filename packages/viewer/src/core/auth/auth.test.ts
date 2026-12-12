@@ -6,7 +6,9 @@ import { hasUrlPrefix, proxyFor, serverRootOf, withTokenParam } from './url-rule
 
 describe('url rules', () => {
   it('matches URL prefixes only at a host or path boundary', () => {
-    expect(hasUrlPrefix('https://Services.arcgis.com/x/arcgis/rest', 'https://services.arcgis.com')).toBe(true);
+    expect(hasUrlPrefix('https://Services.arcgis.com/x/arcgis/rest', 'https://services.arcgis.com')).toBe(
+      true,
+    );
     expect(hasUrlPrefix('https://host/arcgis?f=json', 'https://host/arcgis/')).toBe(true);
     expect(hasUrlPrefix('https://services.arcgis.com.evil.net/x', 'https://services.arcgis.com')).toBe(false);
     expect(hasUrlPrefix('https://host/arcgis-other/rest', 'https://host/arcgis')).toBe(false);
