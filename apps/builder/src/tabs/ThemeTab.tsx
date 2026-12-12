@@ -102,12 +102,9 @@ export function ThemeTab() {
 
   return (
     <>
-      <TabHeader
-        title="Theme"
-        description="Choose how your app is laid out and what it looks like. The preview updates as you click."
-      />
+      <TabHeader title="Theme" description="Layout and colors of your app." />
 
-      <Section title="Layout" description="Where the title, the widget buttons and the panels go.">
+      <Section title="Layout">
         <div role="radiogroup" aria-label="Layout" className="space-y-1.5">
           {layoutThemeRegistry.list().map((option) => {
             const selected = option.id === layoutTheme;
@@ -134,14 +131,7 @@ export function ThemeTab() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{option.title}</span>
-                  <span className="line-clamp-2 block text-xs text-muted-foreground">
-                    {option.description}
-                  </span>
-                  {option.wabTheme && (
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground/80">
-                      Similar to Web AppBuilder’s {option.wabTheme}
-                    </span>
-                  )}
+                  <span className="block truncate text-xs text-muted-foreground">{option.description}</span>
                 </span>
                 {selected && <CheckIcon className="size-4 shrink-0 text-primary" />}
               </button>
@@ -150,7 +140,7 @@ export function ThemeTab() {
         </div>
       </Section>
 
-      <Section title="Colors" description="Start from a style, then fine-tune any color.">
+      <Section title="Colors">
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((preset) => (
             <button
@@ -194,7 +184,7 @@ export function ThemeTab() {
               />
             )}
           </Field>
-          <Field label="Buttons and highlights" hint="Used for active buttons, links and selected items.">
+          <Field label="Accent">
             {(id) => (
               <ColorInput
                 id={id}
@@ -294,10 +284,7 @@ export function ThemeTab() {
             />
           )}
         </Field>
-        <Field
-          label={`Bottom drawer height · ${layout.dockHeight ?? 280}px`}
-          hint="Used by table widgets such as the attribute table."
-        >
+        <Field label={`Bottom drawer height · ${layout.dockHeight ?? 280}px`}>
           {(id) => (
             <Slider
               id={id}
