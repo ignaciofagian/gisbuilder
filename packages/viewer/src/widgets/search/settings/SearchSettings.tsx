@@ -339,7 +339,7 @@ const SOURCE_KINDS = {
 
 function defaultTitle(source: Source): string {
   if (source.title) return source.title;
-  return source.type === 'arcgis-geocoder' ? 'Address' : source.type === 'nominatim' ? 'Places' : 'Layer';
+  return source.type === 'arcgis-geocoder' ? 'Addresses' : source.type === 'nominatim' ? 'Places' : 'Layer';
 }
 
 function SourceCard({
@@ -547,7 +547,7 @@ export default function SearchSettings({
   issues,
   context,
 }: WidgetSettingsProps<SearchWidgetConfigInput>) {
-  const sources: Source[] = value.sources ?? [{ type: 'nominatim', title: 'Places' }];
+  const sources: Source[] = value.sources ?? [{ type: 'nominatim' }];
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const firstLayer = context.layers.find((layer) => layer.source.type === 'arcgis-feature');
 
@@ -652,11 +652,11 @@ export default function SearchSettings({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => add({ type: 'arcgis-geocoder', title: 'Address' })}>
+              <DropdownMenuItem onSelect={() => add({ type: 'arcgis-geocoder' })}>
                 <MapPinnedIcon />
                 Addresses (Esri World Geocoder)
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => add({ type: 'nominatim', title: 'Places' })}>
+              <DropdownMenuItem onSelect={() => add({ type: 'nominatim' })}>
                 <GlobeIcon />
                 Places (OpenStreetMap)
               </DropdownMenuItem>

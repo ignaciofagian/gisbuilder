@@ -19,7 +19,8 @@ export const SearchSourceSchema = z.discriminatedUnion('type', [
   /** An ArcGIS geocoding service (Esri's World Geocoder by default, or an organization's own locator). */
   z.object({
     type: z.literal('arcgis-geocoder'),
-    title: z.string().default('Address'),
+    /** Name shown above its results; a translated "Addresses" when unset. */
+    title: z.string().optional(),
     url: z.string().url().default(ARCGIS_WORLD_GEOCODER_URL),
     /** ISO 3166 country code(s), comma separated. */
     countryCode: z.string().optional(),
@@ -28,7 +29,8 @@ export const SearchSourceSchema = z.discriminatedUnion('type', [
   /** OpenStreetMap place search, free and without a key. */
   z.object({
     type: z.literal('nominatim'),
-    title: z.string().default('Places'),
+    /** Name shown above its results; a translated "Places" when unset. */
+    title: z.string().optional(),
     url: z.string().url().default(NOMINATIM_URL),
     countryCodes: z.string().optional(),
     ...commonSourceFields,
@@ -70,9 +72,7 @@ export const SearchWidgetConfigSchema = z.object({
   sourcePicker: z.boolean().default(true),
   sources: z
     .array(SearchSourceSchema)
-    .default([
-      { type: 'nominatim', title: 'Places', url: NOMINATIM_URL, maxResults: 6, searchInMapExtent: false },
-    ]),
+    .default([{ type: 'nominatim', url: NOMINATIM_URL, maxResults: 6, searchInMapExtent: false }]),
 });
 
 export type SearchSource = z.infer<typeof SearchSourceSchema>;

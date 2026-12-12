@@ -2,6 +2,8 @@
   "title": "Buscar",
   "clear": "Borrar búsqueda",
   "noResults": "No se encontraron resultados.",
+  "addresses": "Direcciones",
+  "places": "Lugares",
   "allSources": "Todo",
   "pickSource": "Elegir dónde buscar",
   "searchIn": "Buscar en {{title}}",

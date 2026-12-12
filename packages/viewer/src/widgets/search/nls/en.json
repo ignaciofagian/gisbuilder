@@ -2,6 +2,8 @@
   "title": "Search",
   "clear": "Clear search",
   "noResults": "No results found.",
+  "addresses": "Addresses",
+  "places": "Places",
   "allSources": "All",
   "pickSource": "Choose where to search",
   "searchIn": "Search {{title}}",

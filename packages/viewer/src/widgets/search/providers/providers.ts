@@ -17,9 +17,12 @@ interface GeocodeCandidate {
   extent?: { xmin: number; ymin: number; xmax: number; ymax: number };
 }
 
-function arcgisGeocoder(source: Extract<SearchSource, { type: 'arcgis-geocoder' }>): SearchProvider {
+function arcgisGeocoder(
+  source: Extract<SearchSource, { type: 'arcgis-geocoder' }>,
+  t: Translate,
+): SearchProvider {
   return {
-    title: source.title,
+    title: source.title || t('addresses'),
     placeholder: source.placeholder,
     async search({ text, signal, mapBounds }) {
       const [xmin, ymin, xmax, ymax] = mapBounds;
@@ -66,7 +69,7 @@ interface NominatimPlace {
 
 function nominatim(source: Extract<SearchSource, { type: 'nominatim' }>, t: Translate): SearchProvider {
   return {
-    title: source.title,
+    title: source.title || t('places'),
     placeholder: source.placeholder,
     async search({ text, signal, mapBounds }) {
       const [west, south, east, north] = mapBounds;
@@ -210,7 +213,7 @@ function layerSearch(source: Extract<SearchSource, { type: 'layer' }>, config: A
 export function createSearchProvider(source: SearchSource, config: AppConfig, t: Translate): SearchProvider {
   switch (source.type) {
     case 'arcgis-geocoder':
-      return arcgisGeocoder(source);
+      return arcgisGeocoder(source, t);
     case 'nominatim':
       return nominatim(source, t);
     case 'layer':
