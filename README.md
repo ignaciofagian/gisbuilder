@@ -323,12 +323,13 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 
 ## Documentation
 
-| Document                                                     | Content                                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------- |
-| [Versioning and migrations](docs/versioning.md)              | How `app.json` and widget settings are versioned and upgraded |
-| [GisBuilder Lite](packages/viewer/docs/lite.md)              | Embedding the viewer in plain HTML pages                      |
-| [Internationalization](packages/viewer/docs/i18n.md)         | Languages, translations and text overrides                    |
-| [JSON Schema](packages/config/schema/app-config.schema.json) | The `app.json` contract, for editors and validation           |
+| Document                                                     | Content                                                        |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| [Versioning and migrations](docs/versioning.md)              | How `app.json` and widget settings are versioned and upgraded  |
+| [GisBuilder Lite](packages/viewer/docs/lite.md)              | Embedding the viewer in plain HTML pages                       |
+| [Internationalization](packages/viewer/docs/i18n.md)         | Languages, translations and text overrides                     |
+| [JSON Schema](packages/config/schema/app-config.schema.json) | The `app.json` contract, for editors and validation            |
+| [Dependencies](docs/dependencies.md)                         | What the viewer depends on, why, and the rules for adding more |
 
 ## Contributing
 

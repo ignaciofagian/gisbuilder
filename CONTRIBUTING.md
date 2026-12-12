@@ -22,7 +22,7 @@ For larger changes, open an issue first so the approach can be agreed before the
 - **Commits and titles.** [Conventional Commits](https://www.conventionalcommits.org/) with the package as scope: `feat(viewer): ...`, `fix(builder): ...`, `docs: ...`. Pull requests are squash-merged, so the title becomes the commit message.
 - **The configuration contract.** Changes to `app.json` should be additive and optional. Breaking changes need a schema version and a migration (see [Versioning and migrations](docs/versioning.md)).
 - **Widgets.** Each widget lives in its own folder under `packages/viewer/src/widgets`, with its settings schema and translations. Existing widgets are the reference.
-- **Dependencies.** Prefer the platform and the libraries already in use. A new dependency needs a reason in the pull request.
+- **Dependencies.** Prefer the platform and the libraries already in use. A new dependency needs a reason in the pull request (see [Dependencies](docs/dependencies.md)).
 
 ## Review and merging
 
