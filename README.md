@@ -1,0 +1,166 @@
+# GisBuilder
+
+GisBuilder is an open-source platform for building web GIS applications on [MapLibre GL JS](https://maplibre.org/) without writing code.
+
+An application is described by a single, validated configuration file, `app.json`. That file sets the map, the basemaps, the operational layers, the widgets, the layout theme and the branding. The GisBuilder viewer renders the application from it, and the GisBuilder builder edits it visually with a live preview.
+
+GisBuilder is designed as a modern successor to configuration-driven map application builders such as ArcGIS Web AppBuilder. Existing Web AppBuilder applications can be migrated with [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder).
+
+## Contents
+
+- [Highlights](#highlights)
+- [Repository layout](#repository-layout)
+- [Requirements](#requirements)
+- [Getting started](#getting-started)
+- [The application configuration](#the-application-configuration)
+- [Viewer](#viewer)
+- [Builder](#builder)
+- [Development](#development)
+- [Project status](#project-status)
+- [License](#license)
+
+## Highlights
+
+- **Configuration-driven.** A whole application is one `app.json`, validated against a versioned schema that also ships as JSON Schema for editor support.
+- **Open map stack.** Built on MapLibre GL JS:
+  - vector and raster basemaps;
+  - ArcGIS feature and map image services;
+  - WMS, GeoJSON and Mapbox/MapLibre styles.
+- **Isolated widgets.** Every widget owns its folder, settings schema, translations and lifecycle, so widgets can be added without touching the core.
+- **Layout themes.** Five themes cover the common web GIS layouts: a side panel, floating windows, a corner box, side tabs and a bottom dock.
+- **Visual builder.**
+  - Configure the application, layers, basemaps, widgets and theme with a live preview of the real viewer.
+  - Import ArcGIS web maps and Web AppBuilder apps.
+- **Secured services.** OAuth 2.0 sign-in with PKCE against ArcGIS portals, and resource proxy support.
+- **Internationalization.** The interface ships in English and Spanish.
+
+## Repository layout
+
+| Path              | Package                             | Description                                                                          |
+| ----------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `packages/config` | `@ignaciofagian/gisbuilder-config`  | The `app.json` contract: Zod schemas, TypeScript types and the generated JSON Schema |
+| `packages/viewer` | `@ignaciofagian/gisbuilder-viewer`  | The viewer: React, MapLibre GL JS, Tailwind CSS and shadcn/ui                        |
+| `apps/builder`    | `@ignaciofagian/gisbuilder-builder` | The visual application builder                                                       |
+
+## Requirements
+
+- Node.js 22.18 or later
+- pnpm 10 (`corepack enable`)
+
+## Getting started
+
+```sh
+git clone https://github.com/ignaciofagian/gisbuilder.git
+cd gisbuilder
+pnpm install
+```
+
+| Command        | Starts                                                           |
+| -------------- | ---------------------------------------------------------------- |
+| `pnpm dev`     | The viewer at `http://localhost:5173`, with the demo application |
+| `pnpm builder` | The builder at `http://localhost:5180`                           |
+
+The viewer loads `public/app.json` by default. Pass another configuration with `?config=<url-to-app.json>`.
+
+## The application configuration
+
+`app.json` is validated by `@ignaciofagian/gisbuilder-config`.
+
+| Section       | Purpose                                                           |
+| ------------- | ----------------------------------------------------------------- |
+| `app`         | Title, subtitle and logo                                          |
+| `theme`       | Light, dark or system mode and brand colors                       |
+| `layout`      | Layout theme, panel side and sizes                                |
+| `map`         | Initial view, basemaps and map options                            |
+| `layers`      | Operational layers with their sources, styling, labels and popups |
+| `layerGroups` | Grouping of layers in the layer list                              |
+| `widgets`     | Widget instances, their placement and their settings              |
+| `auth`        | Portals and proxy for secured services                            |
+| `i18n`        | Default and supported languages, and text overrides               |
+
+Versioning:
+
+- **`schemaVersion`.** It changes only on breaking changes to the contract. Additive, optional fields keep the current version.
+- **JSON Schema.** It is generated at `packages/config/schema/app-config.schema.json`. Reference it from `$schema` for validation and completion in your editor.
+
+## Viewer
+
+### Layer sources
+
+| Source             | Description                                                |
+| ------------------ | ---------------------------------------------------------- |
+| `arcgis-feature`   | ArcGIS feature services, with renderers, labels and popups |
+| `arcgis-map-image` | ArcGIS map image services, including dynamic sub-layers    |
+| `vector-style`     | MapLibre or Mapbox style documents and vector tiles        |
+| `raster-tiles`     | XYZ and TMS raster tiles                                   |
+| `wms`              | OGC Web Map Service                                        |
+| `geojson`          | Inline or remote GeoJSON                                   |
+
+### Widgets
+
+| Group       | Widgets                                                               |
+| ----------- | --------------------------------------------------------------------- |
+| Navigation  | Zoom, Home, My Location, Scale Bar, Coordinates, Overview Map, Search |
+| Map content | Legend, Layer List, Basemap Gallery, Bookmarks, Add Data, Swipe       |
+| Analysis    | Query, Filter, Select, Measure, Attribute Table                       |
+| Editing     | Draw, Edit                                                            |
+| Output      | Print                                                                 |
+| Application | About, Splash, Account                                                |
+
+### Layout themes
+
+| Theme         | Layout                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| `foldable`    | Header with widget icons and a foldable panel docked at the side   |
+| `launchpad`   | Floating title box, bottom anchor bar and several floating windows |
+| `jewelry-box` | Header with a compact icon box and a docked panel                  |
+| `tab`         | Header and a collapsible sidebar of tabs                           |
+| `dart`        | Dock bar centered at the bottom and floating panels                |
+
+## Builder
+
+The builder edits an `app.json` and shows the result in a live preview of the real viewer.
+
+**What you can edit**
+
+- **Application:** information, layout theme and colors.
+- **Widgets:** a palette to add and remove widgets, their placement and order, and settings forms generated from each widget's schema.
+- **Map content:** operational layers, layer groups, basemaps and the initial view.
+
+**Importing ArcGIS content**
+
+ArcGIS web maps and Web AppBuilder apps are imported through the [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder) import service:
+
+1. Start the service with `wab2gisbuilder serve`.
+2. Set its address in `apps/builder/.env`:
+
+   ```sh
+   GISBUILDER_WAB_IMPORT_URL=http://127.0.0.1:5190/import
+   ```
+
+The import actions are hidden when no service is configured.
+
+## Development
+
+| Command          | Description                    |
+| ---------------- | ------------------------------ |
+| `pnpm build`     | Build every package            |
+| `pnpm test`      | Run the test suite with Vitest |
+| `pnpm typecheck` | Type-check every package       |
+| `pnpm lint`      | Lint with ESLint               |
+| `pnpm format`    | Format with Prettier           |
+| `pnpm check`     | Typecheck, lint and test       |
+
+## Project status
+
+GisBuilder is in active development and has not reached a stable release. The configuration format is versioned. Breaking changes are announced and come with a migration path.
+
+## License
+
+Copyright (C) 2026 Ignacio Fagian.
+
+GisBuilder is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. See [LICENSE](LICENSE).
+
+Commercial licenses, hosting, support and custom development are available for organizations that need them. Contact the copyright holder for details.
+
+ArcGIS and Web AppBuilder are trademarks of Esri. GisBuilder is independent and is not affiliated with, sponsored by or endorsed by Esri.
