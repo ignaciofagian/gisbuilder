@@ -1,7 +1,7 @@
 import { NearMeWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { RadarIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const nearMeWidget = defineWidget({
@@ -11,6 +11,6 @@ export const nearMeWidget = defineWidget({
   description: 'Lists the features of some layers within a distance of an address, your position or a point.',
   configSchema: NearMeWidgetConfigSchema,
   placements: ['panel'],
-  component: lazy(() => import('./NearMeWidget')),
+  component: lazyWidget(() => import('./NearMeWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

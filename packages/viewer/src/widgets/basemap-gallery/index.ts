@@ -1,7 +1,7 @@
 import { BasemapGalleryWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { MapIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const basemapGalleryWidget = defineWidget({
@@ -10,6 +10,6 @@ export const basemapGalleryWidget = defineWidget({
   icon: MapIcon,
   configSchema: BasemapGalleryWidgetConfigSchema,
   placements: ['panel'],
-  component: lazy(() => import('./BasemapGalleryWidget')),
+  component: lazyWidget(() => import('./BasemapGalleryWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

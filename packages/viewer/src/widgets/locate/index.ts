@@ -1,7 +1,7 @@
 import { LocateWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { LocateFixedIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const locateWidget = defineWidget({
@@ -10,6 +10,6 @@ export const locateWidget = defineWidget({
   icon: LocateFixedIcon,
   configSchema: LocateWidgetConfigSchema,
   placements: ['map-control'],
-  component: lazy(() => import('./LocateWidget')),
+  component: lazyWidget(() => import('./LocateWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

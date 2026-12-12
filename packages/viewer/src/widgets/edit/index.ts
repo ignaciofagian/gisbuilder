@@ -1,7 +1,7 @@
 import { EditWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { SquarePenIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const editWidget = defineWidget({
@@ -11,6 +11,6 @@ export const editWidget = defineWidget({
   description: 'Creates, edits and deletes features of GeoJSON layers and editable ArcGIS feature services.',
   configSchema: EditWidgetConfigSchema,
   placements: ['panel'],
-  component: lazy(() => import('./EditWidget')),
+  component: lazyWidget(() => import('./EditWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

@@ -1,7 +1,7 @@
 import { AttributeTableWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { Table2Icon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 export const attributeTableWidget = defineWidget({
@@ -11,6 +11,6 @@ export const attributeTableWidget = defineWidget({
   description: 'Lists, sorts, searches and exports the attributes of vector layers.',
   configSchema: AttributeTableWidgetConfigSchema,
   placements: ['dock', 'panel'],
-  component: lazy(() => import('./AttributeTableWidget')),
+  component: lazyWidget(() => import('./AttributeTableWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });

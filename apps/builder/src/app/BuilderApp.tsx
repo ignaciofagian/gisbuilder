@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -64,7 +64,9 @@ function Editor({ section, selection }: { section: Section; selection?: Selectio
   const document = useBuilder((state) => state.history!.present);
   const fileName = useBuilder((state) => state.fileName);
   const libraryId = useBuilder((state) => state.libraryApp?.id);
-  const issues = useMemo(() => validateDocument(document, widgetRegistry), [document]);
+  // Validating the whole app takes a while on large apps: it runs after the edit has painted.
+  const validated = useDeferredValue(document);
+  const issues = useMemo(() => validateDocument(validated, widgetRegistry), [validated]);
 
   // Every change is kept as a browser draft, so a reload never loses work.
   useEffect(() => {

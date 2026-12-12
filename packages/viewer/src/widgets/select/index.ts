@@ -1,7 +1,7 @@
 import { SelectWidgetConfigSchema } from '@ignaciofagian/gisbuilder-config';
 import { SquareDashedMousePointerIcon } from 'lucide-react';
-import { lazy } from 'react';
 import { widgetMessages } from '@/core/i18n/messages';
+import { lazyWidget } from '@/core/widgets/lazy-widget';
 import { defineWidget } from '@/core/widgets/types';
 
 /**
@@ -16,6 +16,6 @@ export const selectWidget = defineWidget({
   description: 'Selects features of vector layers by rectangle, polygon, lasso or point.',
   configSchema: SelectWidgetConfigSchema,
   placements: ['panel'],
-  component: lazy(() => import('./SelectWidget')),
+  component: lazyWidget(() => import('./SelectWidget')),
   messages: widgetMessages(import.meta.glob('./nls/*.json')),
 });
