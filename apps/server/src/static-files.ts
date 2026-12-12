@@ -1,6 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import type { ServerResponse } from 'node:http';
+import { pipeline } from 'node:stream/promises';
 import { extname, join, normalize, sep } from 'node:path';
 
 const TYPES: Record<string, string> = {
@@ -80,8 +81,11 @@ export async function sendFile(
     response.end();
     return true;
   }
-  await new Promise<void>((resolve, reject) => {
-    createReadStream(path).on('error', reject).on('end', resolve).pipe(response);
-  });
+  try {
+    // pipeline destroys the file stream when the client goes away; pipe() would keep it open.
+    await pipeline(createReadStream(path), response);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE') throw error;
+  }
   return true;
 }

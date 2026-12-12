@@ -182,6 +182,12 @@ describe('capabilities', () => {
   it('reports the app library and the available importers', async () => {
     await start({ importUrl: 'http://127.0.0.1:1/import' });
     const body = await (await fetch(`${base}/api/capabilities`)).json();
-    expect(body).toEqual({ webMapImport: true, browserImport: false, serviceImport: true, appLibrary: true });
+    expect(body).toEqual({
+      webMapImport: true,
+      browserImport: false,
+      serviceImport: true,
+      appLibrary: true,
+      serverVersion: expect.stringMatching(/^\d+\.\d+\.\d+/),
+    });
   });
 });

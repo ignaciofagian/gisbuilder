@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { access } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
@@ -53,6 +54,9 @@ export interface ServerOptions {
 }
 
 const MAX_BODY_BYTES = 25 * 1024 * 1024;
+const SERVER_VERSION = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
+).version;
 const ITEM_ID = /^[0-9a-f]{32}$/i;
 
 class HttpError extends Error {
@@ -207,6 +211,7 @@ export function createGisBuilderServer(options: ServerOptions): Server {
         browserImport,
         serviceImport,
         appLibrary: true,
+        serverVersion: SERVER_VERSION,
       });
     }
     if (parts[0] === 'app' && parts[1] === 'import' && parts.length === 2 && method === 'POST') {
@@ -237,10 +242,10 @@ export function createGisBuilderServer(options: ServerOptions): Server {
     }
     if (action === 'publish' && parts.length === 3) {
       if (method === 'POST') {
-        const document = await store.draft(id);
-        const parsed = parseAppConfig(document);
-        if (!parsed.success) throw new HttpError(422, 'The app has problems to fix first.', parsed.issues);
-        const meta = await store.publish(id, document);
+        const meta = await store.publish(id, (document) => {
+          const parsed = parseAppConfig(document);
+          if (!parsed.success) throw new HttpError(422, 'The app has problems to fix first.', parsed.issues);
+        });
         log(`published app ${id}`);
         return sendJson(response, 200, { meta });
       }

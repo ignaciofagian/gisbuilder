@@ -65,10 +65,29 @@ async function readJson<T>(path: string): Promise<T | undefined> {
 export class AppStore {
   private readonly root: string;
   private readonly now: () => Date;
+  /** Tail of the queue of changes of each app (see {@link exclusive}). */
+  private readonly queues = new Map<string, Promise<unknown>>();
 
   constructor(dataDir: string, now: () => Date = () => new Date()) {
     this.root = join(dataDir, 'apps');
     this.now = now;
+  }
+
+  /**
+   * Runs the changes to one app one after another. Each change reads meta.json
+   * and writes it back, so two at once (an autosave during a publish) would
+   * otherwise lose one of them, and on Windows two renames onto the same file
+   * fail.
+   */
+  private exclusive<T>(id: string, task: () => Promise<T>): Promise<T> {
+    const previous = this.queues.get(id) ?? Promise.resolve();
+    const run = previous.then(task, task);
+    const tail = run.catch(() => undefined);
+    this.queues.set(id, tail);
+    void tail.then(() => {
+      if (this.queues.get(id) === tail) this.queues.delete(id);
+    });
+    return run;
   }
 
   private folder(id: string): string {
@@ -123,12 +142,14 @@ export class AppStore {
     return document;
   }
 
-  async save(id: string, document: unknown): Promise<AppMeta> {
-    const meta = await this.meta(id);
-    const next: AppMeta = { ...meta, title: titleOf(document), updatedAt: this.now().toISOString() };
-    await writeJsonAtomic(join(this.folder(id), 'draft.json'), document);
-    await writeJsonAtomic(join(this.folder(id), 'meta.json'), next);
-    return next;
+  save(id: string, document: unknown): Promise<AppMeta> {
+    return this.exclusive(id, async () => {
+      const meta = await this.meta(id);
+      const next: AppMeta = { ...meta, title: titleOf(document), updatedAt: this.now().toISOString() };
+      await writeJsonAtomic(join(this.folder(id), 'draft.json'), document);
+      await writeJsonAtomic(join(this.folder(id), 'meta.json'), next);
+      return next;
+    });
   }
 
   /** The published version, or `undefined` when the app is not published. */
@@ -137,24 +158,36 @@ export class AppStore {
     return readJson<unknown>(join(this.root, id, 'published.json'));
   }
 
-  /** Publishes `document` (already validated) as the app's public version. */
-  async publish(id: string, document: unknown): Promise<AppMeta> {
-    const meta = await this.meta(id);
-    const next: AppMeta = { ...meta, publishedAt: this.now().toISOString() };
-    await writeJsonAtomic(join(this.folder(id), 'published.json'), document);
-    await writeJsonAtomic(join(this.folder(id), 'meta.json'), next);
-    return next;
+  /**
+   * Publishes the current draft as the app's public version. `check` sees the
+   * draft first and throws to refuse it. The draft is read in the same turn
+   * as the publish, so a save arriving meanwhile is never half published.
+   */
+  publish(id: string, check: (document: unknown) => void): Promise<AppMeta> {
+    return this.exclusive(id, async () => {
+      const meta = await this.meta(id);
+      const document = await this.draft(id);
+      check(document);
+      const next: AppMeta = { ...meta, publishedAt: this.now().toISOString() };
+      await writeJsonAtomic(join(this.folder(id), 'published.json'), document);
+      await writeJsonAtomic(join(this.folder(id), 'meta.json'), next);
+      return next;
+    });
   }
 
-  async unpublish(id: string): Promise<AppMeta> {
-    const { publishedAt: _removed, ...meta } = await this.meta(id);
-    await rm(join(this.folder(id), 'published.json'), { force: true });
-    await writeJsonAtomic(join(this.folder(id), 'meta.json'), meta);
-    return meta;
+  unpublish(id: string): Promise<AppMeta> {
+    return this.exclusive(id, async () => {
+      const { publishedAt: _removed, ...meta } = await this.meta(id);
+      await rm(join(this.folder(id), 'published.json'), { force: true });
+      await writeJsonAtomic(join(this.folder(id), 'meta.json'), meta);
+      return meta;
+    });
   }
 
-  async remove(id: string): Promise<void> {
-    await this.meta(id);
-    await rm(this.folder(id), { recursive: true, force: true });
+  remove(id: string): Promise<void> {
+    return this.exclusive(id, async () => {
+      await this.meta(id);
+      await rm(this.folder(id), { recursive: true, force: true });
+    });
   }
 }
