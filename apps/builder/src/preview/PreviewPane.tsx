@@ -13,6 +13,13 @@ const DEVICE_SIZES: Record<Exclude<Device, 'desktop'>, { width: number; height: 
 const FRAME_MARGIN = 48;
 
 /**
+ * Shortest time between two configs sent to the preview. The preview parses
+ * and re-renders the whole app for each one: while someone types, it follows
+ * a few times a second instead of on every key, and the field stays responsive.
+ */
+const PREVIEW_THROTTLE_MS = 250;
+
+/**
  * Tracks whether the map-related parts of the document changed since the last
  * config sent, so the preview only rebuilds the map when it has to.
  */
@@ -43,6 +50,7 @@ export function PreviewPane({ selectedWidgetId: selectedId }: { selectedWidgetId
   const areaRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const revision = useRef(0);
+  const lastSent = useRef(0);
   const mapRevision = useMapRevision(document);
 
   useEffect(() => {
@@ -51,9 +59,19 @@ export function PreviewPane({ selectedWidgetId: selectedId }: { selectedWidgetId
   }, [bridge]);
 
   useEffect(() => {
-    bridge.send(
-      previewMessage({ type: 'config/set', revision: ++revision.current, mapRevision, config: document }),
-    );
+    const send = (): void => {
+      lastSent.current = performance.now();
+      bridge.send(
+        previewMessage({ type: 'config/set', revision: ++revision.current, mapRevision, config: document }),
+      );
+    };
+    const wait = PREVIEW_THROTTLE_MS - (performance.now() - lastSent.current);
+    if (wait <= 0) {
+      send();
+      return;
+    }
+    const timer = setTimeout(send, wait);
+    return () => clearTimeout(timer);
   }, [bridge, document, mapRevision]);
 
   useEffect(
