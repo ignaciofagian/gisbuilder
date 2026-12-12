@@ -2,6 +2,27 @@
 
 All notable changes to GisBuilder are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Until 1.0, a minor version can change the `app.json` format; such changes come with an automatic migration (see [Versioning](docs/versioning.md)).
 
+## [Unreleased]
+
+### Added
+
+- Indicator widget: a statistic of a layer shown as a big number, a gauge or a bar, like the number cards of a dashboard.
+- Identify feedback, and popups sized to their content.
+- Keyboard support in the search box.
+
+### Changed
+
+- Faster first render of the viewer, and responsive typing in the builder.
+- Charts format dates, space out axis labels on long series and show up to 2000 entries.
+- Dashboard, Dart and Tab layouts adapt to phones; dashboard cards can be narrower.
+- The lite viewer is published on npm as `@ifagian/gisbuilder-viewer`.
+
+### Fixed
+
+- Polygon labels show once per feature instead of once per part and per tile.
+- Widgets that count, list or chart features follow the layer filters.
+- Closing the Time Slider shows all the data again.
+
 ## [0.1.0] - 2026-12-12
 
 First public release. GisBuilder is in beta.
@@ -38,4 +59,5 @@ First public release. GisBuilder is in beta.
 
 - Self-hosted server in one Docker image: the builder, an app library, publishing under `/apps/` and export as a static site.
 
+[Unreleased]: https://github.com/ignaciofagian/gisbuilder/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/ignaciofagian/gisbuilder/releases/tag/v0.1.0
