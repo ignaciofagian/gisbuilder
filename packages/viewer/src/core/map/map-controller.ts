@@ -93,8 +93,10 @@ export class MapController {
       transformRequest: (url) => transformMapRequest(url),
     });
 
+    // Subscribed right away: MapLibre loads the style on the next animation frame.
+    const styleLoaded = map.once('style.load');
     const controller = new MapController(map, options);
-    await controller.initialize();
+    await controller.initialize(styleLoaded);
     return controller;
   }
 
@@ -120,9 +122,14 @@ export class MapController {
     this.map.remove();
   }
 
-  private async initialize(): Promise<void> {
+  /**
+   * Wires the map once its style is parsed. It does not wait for MapLibre's
+   * `load` event, which only fires when every basemap tile has arrived:
+   * operational layers and widgets start while the basemap is still loading.
+   */
+  private async initialize(styleLoaded: Promise<unknown>): Promise<void> {
     const { map } = this;
-    await Promise.all([map.once('load'), this.images.preload()]);
+    await Promise.all([styleLoaded, this.images.preload()]);
     if (this.destroyed) return;
 
     this.images.addAllTo(map);
@@ -159,7 +166,8 @@ export class MapController {
       }),
     );
 
-    await this.layers.addAll();
+    // Layers report their own progress in the store; the map is usable before they finish.
+    void this.layers.addAll();
   }
 
   private async switchBasemap(basemapId: string): Promise<void> {
