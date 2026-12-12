@@ -1,0 +1,88 @@
+{
+  "title": "Edit",
+  "description": "Creates, edits and deletes features of GeoJSON layers and editable ArcGIS feature services.",
+  "noLayers": "There are no vector layers to edit.",
+  "layer": "Layer",
+  "chooseLayer": "Choose a layer",
+  "clickToEdit": "Click a feature of “{{title}}” on the map to edit it.",
+  "clickToEditOrDelete": "Click a feature of “{{title}}” on the map to edit or delete it.",
+  "exportData": "Export edited data (GeoJSON)",
+  "openError": "Could not open the feature",
+  "create": "Create",
+  "modes": {
+    "point": "Point",
+    "linestring": "Line",
+    "polygon": "Area"
+  },
+  "status": {
+    "checking": "Checking what can be edited...",
+    "notEditable": "Not editable",
+    "inMemory": "Edits stay in this browser session."
+  },
+  "permissions": {
+    "create": "Create",
+    "update": "Update",
+    "delete": "Delete"
+  },
+  "readOnly": {
+    "disabled": "Editing is disabled for this layer.",
+    "mapService": "Map service layers are read-only. Point the layer to a FeatureServer to edit it.",
+    "serviceDenied": "The service does not allow editing this layer."
+  },
+  "editor": {
+    "newFeature": "New feature",
+    "editFeature": "Edit feature",
+    "editing": "Editing",
+    "undo": "Undo",
+    "undoLabel": "Undo the last geometry change",
+    "drawHints": {
+      "point": "Click the map to place the point.",
+      "linestring": "Click to add vertices. Click the last vertex again or press Enter to finish.",
+      "polygon": "Click to add vertices. Click the first vertex or press Enter to close the shape."
+    },
+    "editHints": {
+      "point": "Drag the point to move it.",
+      "shape": "Drag the shape or its vertices. Drag a midpoint to add a vertex; right-click a vertex to remove it."
+    },
+    "resetAttributes": "Reset attributes",
+    "create": "Create",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "finishDrawing": "Finish drawing the geometry first",
+    "created": "Feature created",
+    "saved": "Changes saved",
+    "savedInMemory": "Saved in this browser session. Export the layer to keep it.",
+    "saveError": "Could not save the feature",
+    "deleted": "Feature deleted",
+    "deleteError": "Could not delete the feature",
+    "confirmDelete": {
+      "title": "Delete this feature?",
+      "inMemory": "The feature is removed from the layer in this browser session.",
+      "server": "The feature is deleted from “{{title}}” on the server. This cannot be undone.",
+      "keep": "Keep it"
+    }
+  },
+  "form": {
+    "noAttributes": "This layer has no editable attributes.",
+    "noValue": "No value",
+    "required": "{{label}} is required",
+    "maxLength_one": "At most {{count, number}} character",
+    "maxLength_other": "At most {{count, number}} characters",
+    "integer": "Enter a whole number",
+    "number": "Enter a number",
+    "range": "Must be between {{min, number}} and {{max, number}}",
+    "date": "Enter a valid date",
+    "codedValue": "Choose one of the listed values"
+  },
+  "errors": {
+    "layerDataHttp": "Could not load the layer data (HTTP {{status}})",
+    "featureGone": "The feature no longer exists",
+    "noNewFeatureId": "The server did not return the new feature id",
+    "unsupportedSource": "Layers with a \"{{type}}\" source cannot be edited",
+    "editRejected": "The server rejected the edit (code {{code}})",
+    "noGeometry": "The feature has no geometry",
+    "geometryNotEditable": "{{type}} geometries cannot be edited",
+    "geometryInvalid": "The geometry cannot be edited"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Mapa de referencia",
+  "description": "Un pequeño mapa insertado que muestra la extensión actual; arrastra el recuadro para desplazarte.",
+  "show": "Mostrar el mapa de referencia",
+  "hide": "Ocultar el mapa de referencia",
+  "hideShort": "Ocultar",
+  "roleDescription": "mapa de referencia",
+  "help": "Arrastra el recuadro o usa las teclas de flecha para desplazar el mapa. Haz clic en un lugar para centrar el mapa en él."
+}

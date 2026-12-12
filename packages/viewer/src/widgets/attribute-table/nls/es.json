@@ -1,0 +1,31 @@
+{
+  "title": "Tabla de atributos",
+  "description": "Lista, ordena, busca y exporta los atributos de las capas vectoriales.",
+  "empty": "No hay capas vectoriales para mostrar. Agrega capas GeoJSON o de entidades de ArcGIS para ver sus atributos.",
+  "loading": "Cargando entidades...",
+  "featureCount_one": "{{formatted}} entidad",
+  "featureCount_many": "{{formatted}} de entidades",
+  "featureCount_other": "{{formatted}} entidades",
+  "rowCount": {
+    "filtered": "{{visible}} de {{total}}",
+    "limitReached": "{{text}} (se alcanzó el límite)"
+  },
+  "toolbar": {
+    "layer": "Capa",
+    "chooseLayer": "Elige una capa",
+    "search": "Buscar en los atributos",
+    "clearSearch": "Borrar búsqueda",
+    "extentOnly": "Solo la extensión del mapa",
+    "reload": "Recargar",
+    "reloadFeatures": "Recargar entidades"
+  },
+  "grid": {
+    "label": "Atributos de {{title}}",
+    "labelNoLayer": "Atributos",
+    "rowNumber": "Número de fila"
+  },
+  "errors": {
+    "httpStatus": "No se pudieron cargar los datos (HTTP {{status}})",
+    "unsupportedSource": "Las capas con origen \"{{type}}\" no tienen tabla de atributos"
+  }
+}

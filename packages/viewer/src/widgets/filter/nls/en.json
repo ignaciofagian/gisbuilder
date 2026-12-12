@@ -1,0 +1,19 @@
+{
+  "title": "Filter",
+  "description": "Toggleable attribute filters that narrow what layers show on the map.",
+  "noFiltersActive": "No filters active",
+  "filtersActive_one": "{{formatted}} filter active",
+  "filtersActive_other": "{{formatted}} filters active",
+  "resetAll": "Reset all",
+  "applyError": "Could not apply \"{{title}}\"",
+  "problems": {
+    "missingValues": "Fill in the required values.",
+    "invalidValues": "Some values are not valid."
+  },
+  "card": {
+    "on": "On",
+    "layerMissing": "The layer \"{{layerId}}\" is not on the map.",
+    "apply": "Apply filter",
+    "update": "Update filter"
+  }
+}

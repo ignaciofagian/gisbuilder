@@ -1,0 +1,45 @@
+{
+  "title": "Measure",
+  "description": "Measures distances and areas, and reads point coordinates.",
+  "tools": {
+    "label": "Measure tool",
+    "distance": "Distance",
+    "area": "Area",
+    "location": "Location"
+  },
+  "hints": {
+    "distance": "Click to add vertices. Click the last vertex again or press Enter to finish.",
+    "area": "Click to add vertices. Click the first vertex or press Enter to close the shape.",
+    "location": "Click the map to read the coordinates of a point.",
+    "pickTool": "Pick a tool, then draw on the map."
+  },
+  "units": {
+    "label": "Units",
+    "metric": "Metric",
+    "imperial": "Imperial",
+    "switchTo": {
+      "metric": "Switch to metric units",
+      "imperial": "Switch to imperial units"
+    }
+  },
+  "compact": {
+    "start": {
+      "distance": "Measure distance",
+      "area": "Measure area",
+      "location": "Measure location"
+    },
+    "stop": {
+      "distance": "Stop measuring distance",
+      "area": "Stop measuring area",
+      "location": "Stop measuring location"
+    }
+  },
+  "clear": "Clear",
+  "clearMeasurement": "Clear measurement",
+  "result": {
+    "segments_one": "{{formatted}} segment",
+    "segments_other": "{{formatted}} segments",
+    "perimeter": "Perimeter {{value}}",
+    "coordinates": "Latitude, longitude (WGS84)"
+  }
+}

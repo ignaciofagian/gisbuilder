@@ -1,0 +1,22 @@
+{
+  "title": "Swipe",
+  "description": "Reveals chosen layers on one side of a draggable divider to compare them with the rest of the map.",
+  "switchOn": "Swipe on",
+  "switchOff": "Swipe off",
+  "orientation": {
+    "label": "Divider orientation",
+    "vertical": "Vertical divider",
+    "horizontal": "Horizontal divider"
+  },
+  "layersLegend": "Layers to swipe",
+  "noLayers": "No layers to swipe.",
+  "hint": {
+    "activeLeft": "Drag the divider or focus it and use the arrow keys. The chosen layers show left of it.",
+    "activeRight": "Drag the divider or focus it and use the arrow keys. The chosen layers show right of it.",
+    "activeAbove": "Drag the divider or focus it and use the arrow keys. The chosen layers show above it.",
+    "activeBelow": "Drag the divider or focus it and use the arrow keys. The chosen layers show below it.",
+    "chooseLayer": "Choose at least one layer to swipe.",
+    "turnOn": "Turn swipe on to compare layers."
+  },
+  "divider": "Swipe divider"
+}

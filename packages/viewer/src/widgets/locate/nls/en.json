@@ -1,0 +1,7 @@
+{
+  "title": "My location",
+  "show": "Show my location",
+  "hide": "Hide my location",
+  "unavailable": "Geolocation is not available in this browser.",
+  "error": "Could not get your location: {{message}}"
+}

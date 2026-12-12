@@ -1,0 +1,16 @@
+{
+  "title": "Capas",
+  "empty": "Este mapa no tiene capas.",
+  "group": {
+    "collapse": "Contraer grupo",
+    "expand": "Expandir grupo"
+  },
+  "layer": {
+    "hideDetails": "Ocultar detalles",
+    "showDetails": "Mostrar detalles",
+    "opacity": "Opacidad: {{percent}} %",
+    "opacityLabel": "Opacidad de {{title}}",
+    "remove": "Quitar {{title}}",
+    "removeTooltip": "Quitar capa"
+  }
+}

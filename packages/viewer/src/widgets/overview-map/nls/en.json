@@ -1,0 +1,9 @@
+{
+  "title": "Overview map",
+  "description": "A small inset map showing the current extent; drag the box to pan.",
+  "show": "Show the overview map",
+  "hide": "Hide the overview map",
+  "hideShort": "Hide",
+  "roleDescription": "overview map",
+  "help": "Drag the box or use the arrow keys to pan the map. Click a place to center the map on it."
+}

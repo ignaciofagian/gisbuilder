@@ -1,0 +1,54 @@
+{
+  "title": "Consulta",
+  "description": "Ejecuta consultas de atributos y espaciales predefinidas y muestra las entidades que coinciden.",
+  "queries": "Consultas",
+  "allQueries": "Todas las consultas",
+  "backToQuery": "Volver a la consulta",
+  "clearResults": "Borrar resultados",
+  "missingLayer": "La capa \"{{layerId}}\" de esta consulta no está en el mapa.",
+  "untitledFeature": "Entidad {{position}}",
+  "errors": {
+    "missingValues": "Complete los valores obligatorios.",
+    "invalidValues": "Algunos valores no son válidos.",
+    "queryFailed": "La consulta falló: {{message}}"
+  },
+  "form": {
+    "spatial": {
+      "label": "Área de búsqueda",
+      "anywhere": "En cualquier lugar",
+      "extent": "Extensión actual del mapa",
+      "shape": "Área dibujada"
+    },
+    "tools": {
+      "rectangle": "Rectángulo",
+      "polygon": "Polígono",
+      "freehand": "A mano alzada",
+      "drawRectangle": "Dibujar un rectángulo",
+      "drawPolygon": "Dibujar un polígono",
+      "drawFreehand": "Dibujar un área a mano alzada"
+    },
+    "area": {
+      "drawing": "Dibuja en el mapa...",
+      "ready": "Área lista",
+      "draw": "Dibuja un área",
+      "clear": "Borrar el área",
+      "clearShort": "Borrar",
+      "required": "Primero dibuja un área en el mapa."
+    },
+    "running": "Buscando...",
+    "run": "Ejecutar consulta"
+  },
+  "results": {
+    "empty": "Ninguna entidad coincide con esta consulta.",
+    "count_one": "{{formatted}} resultado",
+    "count_many": "{{formatted}} de resultados",
+    "count_other": "{{formatted}} resultados",
+    "zoomToAll": "Acercar a todos",
+    "exportCsv": "CSV",
+    "truncated": "Se alcanzó el límite de resultados; refine la consulta para ver todas las coincidencias.",
+    "label": "Resultados de la consulta",
+    "showMore_one": "Mostrar más (queda {{formatted}})",
+    "showMore_many": "Mostrar más (quedan {{formatted}})",
+    "showMore_other": "Mostrar más (quedan {{formatted}})"
+  }
+}

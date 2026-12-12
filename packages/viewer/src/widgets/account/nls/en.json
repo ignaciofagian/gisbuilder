@@ -1,0 +1,9 @@
+{
+  "title": "Account",
+  "description": "Shows who is signed in to secured services and lets users sign in or out.",
+  "guestMessage": "You are browsing as a guest. Sign in to see content shared with you.",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signedInLabel": "{{title}}: {{username}}",
+  "dialogDescription": "Accounts used to access secured content in this map."
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Mi ubicación",
+  "show": "Mostrar mi ubicación",
+  "hide": "Ocultar mi ubicación",
+  "unavailable": "La geolocalización no está disponible en este navegador.",
+  "error": "No se pudo obtener tu ubicación: {{message}}"
+}

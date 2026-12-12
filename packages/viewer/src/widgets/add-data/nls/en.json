@@ -1,0 +1,70 @@
+{
+  "title": "Add data",
+  "description": "Adds GeoJSON, Shapefile, KML, GPX and CSV files or GeoJSON/ArcGIS URLs to the map.",
+  "featureCount_one": "{{formatted}} feature",
+  "featureCount_other": "{{formatted}} features",
+  "tabs": {
+    "file": "File",
+    "url": "URL"
+  },
+  "disabled": "Adding data is disabled in this app.",
+  "reading": "Reading data...",
+  "toast": {
+    "added": "Added \"{{title}}\"",
+    "addFileFailed": "Could not add \"{{name}}\"",
+    "addUrlFailed": "Could not add the URL",
+    "extentUnknown": "The extent of \"{{title}}\" is unknown",
+    "zoomFailed": "Could not zoom to the layer"
+  },
+  "errors": {
+    "unsupportedFileType": "Unsupported file type. Accepted formats: {{formats}}.",
+    "fileTooLarge": "The file is larger than {{size}} MB.",
+    "urlTypeNotAllowed": "This kind of URL is not allowed in this app.",
+    "invalidXml": "The file is not valid XML",
+    "noCoordinateColumns": "No latitude/longitude columns found. Name them e.g. \"latitude\" and \"longitude\" (or \"lat\"/\"lon\", \"y\"/\"x\").",
+    "noGeometry": "\"{{title}}\" has no features with geometry",
+    "httpStatus": "The server answered with HTTP {{status}}",
+    "notJson": "The URL did not return JSON",
+    "tableWithoutGeometry": "The service layer is a table without geometry",
+    "notFeatureLayer": "The URL does not point to a feature layer with geometry"
+  },
+  "warnings": {
+    "skippedRows_one": "{{formatted}} row without valid coordinates was skipped.",
+    "skippedRows_other": "{{formatted}} rows without valid coordinates were skipped."
+  },
+  "legend": {
+    "points": "Points",
+    "lines": "Lines",
+    "areas": "Areas"
+  },
+  "addedList": {
+    "heading": "Added data",
+    "loadFailed": "Failed to load",
+    "arcgisLayer": "ArcGIS feature layer",
+    "remoteData": "Remote data",
+    "loading": "Loading",
+    "layerError": "Layer error",
+    "zoomTo": "Zoom to {{title}}",
+    "zoomToLayer": "Zoom to layer",
+    "remove": "Remove {{title}}",
+    "removeLayer": "Remove layer"
+  },
+  "dropZone": {
+    "drop": "Drop files here",
+    "or": "or",
+    "browse": "browse",
+    "hint": "{{formats}}. Up to {{size}} MB. You can also drop files on the map."
+  },
+  "urlForm": {
+    "url": "Data URL",
+    "detected": "Detected: {{type}}.",
+    "hint": "A GeoJSON file or an ArcGIS FeatureServer/MapServer layer.",
+    "type": "Type",
+    "auto": "Detect automatically",
+    "submit": "Add to map",
+    "types": {
+      "geojson": "GeoJSON",
+      "arcgisFeature": "ArcGIS feature layer"
+    }
+  }
+}

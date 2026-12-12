@@ -1,0 +1,61 @@
+{
+  "title": "Imprimir",
+  "description": "Exporta la vista actual del mapa como una página PDF o una imagen PNG.",
+  "untitledMap": "Mapa",
+  "form": {
+    "title": "Título",
+    "paper": "Papel",
+    "resolution": "Resolución",
+    "format": "Formato de archivo",
+    "pageElements": "Elementos de la página",
+    "pageElementsPdfOnly": "Elementos de la página (solo PDF)",
+    "legend": "Leyenda",
+    "noLegend": "Ninguna capa visible tiene leyenda",
+    "scaleBar": "Barra de escala",
+    "attribution": "Atribución"
+  },
+  "paper": {
+    "a4": "A4",
+    "letter": "Carta",
+    "a3": "A3"
+  },
+  "orientation": {
+    "label": "Orientación",
+    "landscape": "Horizontal",
+    "portrait": "Vertical"
+  },
+  "dpi": {
+    "draft": "{{dpi}} ppp · borrador",
+    "highQuality": "{{dpi}} ppp · alta calidad",
+    "plain": "{{dpi}} ppp"
+  },
+  "progress": {
+    "rendering": "Generando el mapa...",
+    "composing": "Componiendo el archivo...",
+    "label": "Progreso de impresión"
+  },
+  "cancel": "Cancelar",
+  "print": "Imprimir {{format}}",
+  "output": {
+    "details": "{{paper}} {{orientation}} · {{dpi}} ppp"
+  },
+  "toasts": {
+    "resolutionLowered": "Se redujo la resolución",
+    "resolutionLoweredDescription": "Este dispositivo solo puede generar esta página a {{dpi}} ppp.",
+    "printFailed": "La impresión falló"
+  },
+  "errors": {
+    "renderTimeout": "El mapa tardó demasiado en generarse. Pruebe con una resolución menor.",
+    "encodeImage": "No se pudo codificar la imagen"
+  },
+  "results": {
+    "heading": "Archivos impresos",
+    "download": "Descargar {{fileName}}",
+    "discard": "Descartar {{fileName}}"
+  },
+  "pdf": {
+    "legend": "Leyenda",
+    "legendOverflow": "Algunas entradas de la leyenda no cupieron.",
+    "scale": "Escala 1:{{denominator}} (en el centro del mapa)"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Layers",
+  "empty": "This map has no layers.",
+  "group": {
+    "collapse": "Collapse group",
+    "expand": "Expand group"
+  },
+  "layer": {
+    "hideDetails": "Hide details",
+    "showDetails": "Show details",
+    "opacity": "Opacity: {{percent}}%",
+    "opacityLabel": "{{title}} opacity",
+    "remove": "Remove {{title}}",
+    "removeTooltip": "Remove layer"
+  }
+}

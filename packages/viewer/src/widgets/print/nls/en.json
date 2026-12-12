@@ -1,0 +1,61 @@
+{
+  "title": "Print",
+  "description": "Exports the current map view as a PDF page or a PNG image.",
+  "untitledMap": "Map",
+  "form": {
+    "title": "Title",
+    "paper": "Paper",
+    "resolution": "Resolution",
+    "format": "File format",
+    "pageElements": "Page elements",
+    "pageElementsPdfOnly": "Page elements (PDF only)",
+    "legend": "Legend",
+    "noLegend": "No visible layer has a legend",
+    "scaleBar": "Scale bar",
+    "attribution": "Attribution"
+  },
+  "paper": {
+    "a4": "A4",
+    "letter": "Letter",
+    "a3": "A3"
+  },
+  "orientation": {
+    "label": "Orientation",
+    "landscape": "Landscape",
+    "portrait": "Portrait"
+  },
+  "dpi": {
+    "draft": "{{dpi}} dpi · draft",
+    "highQuality": "{{dpi}} dpi · high quality",
+    "plain": "{{dpi}} dpi"
+  },
+  "progress": {
+    "rendering": "Rendering the map...",
+    "composing": "Composing the file...",
+    "label": "Print progress"
+  },
+  "cancel": "Cancel",
+  "print": "Print {{format}}",
+  "output": {
+    "details": "{{paper}} {{orientation}} · {{dpi}} dpi"
+  },
+  "toasts": {
+    "resolutionLowered": "Resolution was lowered",
+    "resolutionLoweredDescription": "This device can only render this page at {{dpi}} dpi.",
+    "printFailed": "Printing failed"
+  },
+  "errors": {
+    "renderTimeout": "The map took too long to render. Try a lower resolution.",
+    "encodeImage": "Could not encode the image"
+  },
+  "results": {
+    "heading": "Printed files",
+    "download": "Download {{fileName}}",
+    "discard": "Discard {{fileName}}"
+  },
+  "pdf": {
+    "legend": "Legend",
+    "legendOverflow": "Some legend entries did not fit.",
+    "scale": "Scale 1:{{denominator}} (at map center)"
+  }
+}

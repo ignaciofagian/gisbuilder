@@ -1,0 +1,9 @@
+{
+  "title": "Cuenta",
+  "description": "Muestra quién inició sesión en los servicios protegidos y permite a los usuarios iniciar o cerrar sesión.",
+  "guestMessage": "Estás navegando como invitado. Inicia sesión para ver el contenido compartido contigo.",
+  "signIn": "Iniciar sesión",
+  "signOut": "Cerrar sesión",
+  "signedInLabel": "{{title}}: {{username}}",
+  "dialogDescription": "Cuentas usadas para acceder al contenido protegido de este mapa."
+}

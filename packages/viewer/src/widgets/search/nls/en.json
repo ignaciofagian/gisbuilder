@@ -1,0 +1,8 @@
+{
+  "title": "Search",
+  "clear": "Clear search",
+  "noResults": "No results found.",
+  "errors": {
+    "nominatimFailed": "Nominatim search failed (HTTP {{status}})"
+  }
+}

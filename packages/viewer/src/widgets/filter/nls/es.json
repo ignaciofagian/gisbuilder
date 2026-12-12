@@ -1,0 +1,20 @@
+{
+  "title": "Filtro",
+  "description": "Filtros de atributos activables que limitan lo que muestran las capas en el mapa.",
+  "noFiltersActive": "Ningún filtro activo",
+  "filtersActive_one": "{{formatted}} filtro activo",
+  "filtersActive_many": "{{formatted}} filtros activos",
+  "filtersActive_other": "{{formatted}} filtros activos",
+  "resetAll": "Restablecer todo",
+  "applyError": "No se pudo aplicar \"{{title}}\"",
+  "problems": {
+    "missingValues": "Completa los valores obligatorios.",
+    "invalidValues": "Algunos valores no son válidos."
+  },
+  "card": {
+    "on": "Activo",
+    "layerMissing": "La capa \"{{layerId}}\" no está en el mapa.",
+    "apply": "Aplicar filtro",
+    "update": "Actualizar filtro"
+  }
+}

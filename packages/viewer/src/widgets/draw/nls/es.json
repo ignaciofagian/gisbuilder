@@ -1,0 +1,78 @@
+{
+  "title": "Dibujo",
+  "description": "Dibuja y edita marcadores, líneas, formas y etiquetas de texto, con exportación a GeoJSON.",
+  "toolbar": "Herramientas de dibujo",
+  "pickTool": "Elige una herramienta para empezar a dibujar.",
+  "tools": {
+    "select": {
+      "label": "Editar",
+      "hint": "Haz clic en una forma para seleccionarla y luego arrástrala a ella o a sus vértices. Supr la elimina."
+    },
+    "point": {
+      "label": "Punto",
+      "hint": "Haz clic en el mapa para colocar un marcador."
+    },
+    "line": {
+      "label": "Línea",
+      "hint": "Haz clic para agregar vértices; vuelve a hacer clic en el último o presiona Enter para terminar."
+    },
+    "polygon": {
+      "label": "Polígono",
+      "hint": "Haz clic para agregar vértices; haz clic en el primero o presiona Enter para cerrar."
+    },
+    "rectangle": {
+      "label": "Rectángulo",
+      "hint": "Haz clic en dos esquinas opuestas."
+    },
+    "circle": {
+      "label": "Círculo",
+      "hint": "Haz clic en el centro y luego vuelve a hacer clic para definir el radio."
+    },
+    "freehand": {
+      "label": "A mano alzada",
+      "hint": "Haz clic, mueve el puntero para dibujar y vuelve a hacer clic para terminar."
+    },
+    "text": {
+      "label": "Texto",
+      "hint": "Escribe la etiqueta abajo y luego haz clic en el mapa para colocarla."
+    }
+  },
+  "defaultText": "Texto",
+  "labelText": "Texto de la etiqueta",
+  "style": {
+    "title": "Estilo",
+    "color": "Color",
+    "customColor": "Color personalizado",
+    "lineWidth": "Grosor de línea",
+    "fillOpacity": "Opacidad del relleno",
+    "markerSize": "Tamaño del marcador",
+    "textSize": "Tamaño del texto"
+  },
+  "showMeasurements": "Mostrar medidas",
+  "units": {
+    "label": "Unidades",
+    "metric": "Métrico",
+    "imperial": "Imperial"
+  },
+  "actions": {
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "deleteSelected": "Eliminar la forma seleccionada",
+    "clear": "Borrar todas las formas"
+  },
+  "shapeCount_one": "{{formatted}} forma",
+  "shapeCount_many": "{{formatted}} de formas",
+  "shapeCount_other": "{{formatted}} formas",
+  "export": "Exportar GeoJSON",
+  "exportFileName": "dibujo.geojson",
+  "import": {
+    "button": "Importar",
+    "success_one": "Se importó {{formatted}} forma",
+    "success_many": "Se importaron {{formatted}} de formas",
+    "success_other": "Se importaron {{formatted}} formas",
+    "rejected_one": "{{formatted}} no se pudo importar.",
+    "rejected_many": "{{formatted}} no se pudieron importar.",
+    "rejected_other": "{{formatted}} no se pudieron importar.",
+    "error": "No se pudo importar \"{{name}}\""
+  }
+}

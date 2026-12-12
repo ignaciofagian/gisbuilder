@@ -1,0 +1,22 @@
+{
+  "title": "Comparar capas",
+  "description": "Muestra las capas elegidas a un lado de un divisor que se puede arrastrar para compararlas con el resto del mapa.",
+  "switchOn": "Comparación activada",
+  "switchOff": "Comparación desactivada",
+  "orientation": {
+    "label": "Orientación del divisor",
+    "vertical": "Divisor vertical",
+    "horizontal": "Divisor horizontal"
+  },
+  "layersLegend": "Capas para comparar",
+  "noLayers": "No hay capas para comparar.",
+  "hint": {
+    "activeLeft": "Arrastra el divisor o enfócalo y usa las teclas de flecha. Las capas elegidas se muestran a su izquierda.",
+    "activeRight": "Arrastra el divisor o enfócalo y usa las teclas de flecha. Las capas elegidas se muestran a su derecha.",
+    "activeAbove": "Arrastra el divisor o enfócalo y usa las teclas de flecha. Las capas elegidas se muestran encima de él.",
+    "activeBelow": "Arrastra el divisor o enfócalo y usa las teclas de flecha. Las capas elegidas se muestran debajo de él.",
+    "chooseLayer": "Elige al menos una capa para comparar.",
+    "turnOn": "Active la comparación para comparar capas."
+  },
+  "divider": "Divisor de comparación"
+}

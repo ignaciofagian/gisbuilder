@@ -1,0 +1,72 @@
+{
+  "title": "Agregar datos",
+  "description": "Agrega al mapa archivos GeoJSON, Shapefile, KML, GPX y CSV o URL de GeoJSON/ArcGIS.",
+  "featureCount_one": "{{formatted}} entidad",
+  "featureCount_many": "{{formatted}} de entidades",
+  "featureCount_other": "{{formatted}} entidades",
+  "tabs": {
+    "file": "Archivo",
+    "url": "URL"
+  },
+  "disabled": "La carga de datos está deshabilitada en esta aplicación.",
+  "reading": "Leyendo datos...",
+  "toast": {
+    "added": "Se agregó \"{{title}}\"",
+    "addFileFailed": "No se pudo agregar \"{{name}}\"",
+    "addUrlFailed": "No se pudo agregar la URL",
+    "extentUnknown": "Se desconoce la extensión de \"{{title}}\"",
+    "zoomFailed": "No se pudo hacer zoom a la capa"
+  },
+  "errors": {
+    "unsupportedFileType": "Tipo de archivo no admitido. Formatos aceptados: {{formats}}.",
+    "fileTooLarge": "El archivo supera los {{size}} MB.",
+    "urlTypeNotAllowed": "Este tipo de URL no está permitido en esta aplicación.",
+    "invalidXml": "El archivo no es un XML válido",
+    "noCoordinateColumns": "No se encontraron columnas de latitud/longitud. Nómbralas, por ejemplo, \"latitude\" y \"longitude\" (o \"lat\"/\"lon\", \"y\"/\"x\").",
+    "noGeometry": "\"{{title}}\" no tiene entidades con geometría",
+    "httpStatus": "El servidor respondió con HTTP {{status}}",
+    "notJson": "La URL no devolvió JSON",
+    "tableWithoutGeometry": "La capa del servicio es una tabla sin geometría",
+    "notFeatureLayer": "La URL no apunta a una capa de entidades con geometría"
+  },
+  "warnings": {
+    "skippedRows_one": "Se omitió {{formatted}} fila sin coordenadas válidas.",
+    "skippedRows_many": "Se omitieron {{formatted}} de filas sin coordenadas válidas.",
+    "skippedRows_other": "Se omitieron {{formatted}} filas sin coordenadas válidas."
+  },
+  "legend": {
+    "points": "Puntos",
+    "lines": "Líneas",
+    "areas": "Áreas"
+  },
+  "addedList": {
+    "heading": "Datos agregados",
+    "loadFailed": "No se pudo cargar",
+    "arcgisLayer": "Capa de entidades de ArcGIS",
+    "remoteData": "Datos remotos",
+    "loading": "Cargando",
+    "layerError": "Error en la capa",
+    "zoomTo": "Hacer zoom a {{title}}",
+    "zoomToLayer": "Hacer zoom a la capa",
+    "remove": "Quitar {{title}}",
+    "removeLayer": "Quitar capa"
+  },
+  "dropZone": {
+    "drop": "Suelta archivos aquí",
+    "or": "o",
+    "browse": "explora",
+    "hint": "{{formats}}. Hasta {{size}} MB. También puedes soltar archivos sobre el mapa."
+  },
+  "urlForm": {
+    "url": "URL de los datos",
+    "detected": "Detectado: {{type}}.",
+    "hint": "Un archivo GeoJSON o una capa de ArcGIS FeatureServer/MapServer.",
+    "type": "Tipo",
+    "auto": "Detectar automáticamente",
+    "submit": "Agregar al mapa",
+    "types": {
+      "geojson": "GeoJSON",
+      "arcgisFeature": "Capa de entidades de ArcGIS"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Query",
+  "description": "Runs predefined attribute and spatial queries and lists the matching features.",
+  "queries": "Queries",
+  "allQueries": "All queries",
+  "backToQuery": "Back to the query",
+  "clearResults": "Clear results",
+  "missingLayer": "The layer \"{{layerId}}\" of this query is not on the map.",
+  "untitledFeature": "Feature {{position}}",
+  "errors": {
+    "missingValues": "Fill in the required values.",
+    "invalidValues": "Some values are not valid.",
+    "queryFailed": "The query failed: {{message}}"
+  },
+  "form": {
+    "spatial": {
+      "label": "Search area",
+      "anywhere": "Anywhere",
+      "extent": "Current map extent",
+      "shape": "Drawn area"
+    },
+    "tools": {
+      "rectangle": "Rectangle",
+      "polygon": "Polygon",
+      "freehand": "Freehand",
+      "drawRectangle": "Draw a rectangle",
+      "drawPolygon": "Draw a polygon",
+      "drawFreehand": "Draw a freehand area"
+    },
+    "area": {
+      "drawing": "Draw on the map...",
+      "ready": "Area ready",
+      "draw": "Draw an area",
+      "clear": "Clear the area",
+      "clearShort": "Clear",
+      "required": "Draw an area on the map first."
+    },
+    "running": "Searching...",
+    "run": "Run query"
+  },
+  "results": {
+    "empty": "No features match this query.",
+    "count_one": "{{formatted}} result",
+    "count_other": "{{formatted}} results",
+    "zoomToAll": "Zoom to all",
+    "exportCsv": "CSV",
+    "truncated": "The result limit was reached; refine the query to see every match.",
+    "label": "Query results",
+    "showMore_one": "Show more ({{formatted}} left)",
+    "showMore_other": "Show more ({{formatted}} left)"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Edición",
+  "description": "Crea, edita y elimina entidades de capas GeoJSON y de servicios de entidades de ArcGIS editables.",
+  "noLayers": "No hay capas vectoriales para editar.",
+  "layer": "Capa",
+  "chooseLayer": "Elige una capa",
+  "clickToEdit": "Haz clic en una entidad de “{{title}}” en el mapa para editarla.",
+  "clickToEditOrDelete": "Haz clic en una entidad de “{{title}}” en el mapa para editarla o eliminarla.",
+  "exportData": "Exportar datos editados (GeoJSON)",
+  "openError": "No se pudo abrir la entidad",
+  "create": "Crear",
+  "modes": {
+    "point": "Punto",
+    "linestring": "Línea",
+    "polygon": "Área"
+  },
+  "status": {
+    "checking": "Comprobando qué se puede editar...",
+    "notEditable": "No editable",
+    "inMemory": "Las ediciones se conservan solo en esta sesión del navegador."
+  },
+  "permissions": {
+    "create": "Crear",
+    "update": "Actualizar",
+    "delete": "Eliminar"
+  },
+  "readOnly": {
+    "disabled": "La edición está deshabilitada para esta capa.",
+    "mapService": "Las capas de servicios de mapas son de solo lectura. Apunta la capa a un FeatureServer para editarla.",
+    "serviceDenied": "El servicio no permite editar esta capa."
+  },
+  "editor": {
+    "newFeature": "Nueva entidad",
+    "editFeature": "Editar entidad",
+    "editing": "Editando",
+    "undo": "Deshacer",
+    "undoLabel": "Deshacer el último cambio de geometría",
+    "drawHints": {
+      "point": "Haz clic en el mapa para colocar el punto.",
+      "linestring": "Haz clic para agregar vértices. Vuelve a hacer clic en el último vértice o presiona Enter para terminar.",
+      "polygon": "Haz clic para agregar vértices. Haz clic en el primer vértice o presiona Enter para cerrar la forma."
+    },
+    "editHints": {
+      "point": "Arrastra el punto para moverlo.",
+      "shape": "Arrastra la forma o sus vértices. Arrastra un punto medio para agregar un vértice; haz clic derecho en un vértice para quitarlo."
+    },
+    "resetAttributes": "Restablecer atributos",
+    "create": "Crear",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "finishDrawing": "Primero termina de dibujar la geometría",
+    "created": "Entidad creada",
+    "saved": "Cambios guardados",
+    "savedInMemory": "Guardado en esta sesión del navegador. Exporta la capa para conservarlo.",
+    "saveError": "No se pudo guardar la entidad",
+    "deleted": "Entidad eliminada",
+    "deleteError": "No se pudo eliminar la entidad",
+    "confirmDelete": {
+      "title": "¿Eliminar esta entidad?",
+      "inMemory": "La entidad se quita de la capa en esta sesión del navegador.",
+      "server": "La entidad se elimina de “{{title}}” en el servidor. Esta acción no se puede deshacer.",
+      "keep": "Conservarla"
+    }
+  },
+  "form": {
+    "noAttributes": "Esta capa no tiene atributos editables.",
+    "noValue": "Sin valor",
+    "required": "El campo {{label}} es obligatorio",
+    "maxLength_one": "Como máximo {{count, number}} carácter",
+    "maxLength_many": "Como máximo {{count, number}} de caracteres",
+    "maxLength_other": "Como máximo {{count, number}} caracteres",
+    "integer": "Ingresa un número entero",
+    "number": "Ingresa un número",
+    "range": "Debe estar entre {{min, number}} y {{max, number}}",
+    "date": "Ingresa una fecha válida",
+    "codedValue": "Elige uno de los valores de la lista"
+  },
+  "errors": {
+    "layerDataHttp": "No se pudieron cargar los datos de la capa (HTTP {{status}})",
+    "featureGone": "La entidad ya no existe",
+    "noNewFeatureId": "El servidor no devolvió el identificador de la nueva entidad",
+    "unsupportedSource": "Las capas con origen \"{{type}}\" no se pueden editar",
+    "editRejected": "El servidor rechazó la edición (código {{code}})",
+    "noGeometry": "La entidad no tiene geometría",
+    "geometryNotEditable": "Las geometrías {{type}} no se pueden editar",
+    "geometryInvalid": "La geometría no se puede editar"
+  }
+}

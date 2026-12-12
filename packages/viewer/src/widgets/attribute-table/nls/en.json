@@ -1,0 +1,30 @@
+{
+  "title": "Attribute table",
+  "description": "Lists, sorts, searches and exports the attributes of vector layers.",
+  "empty": "No vector layers to show. Add GeoJSON or ArcGIS feature layers to see their attributes.",
+  "loading": "Loading features...",
+  "featureCount_one": "{{formatted}} feature",
+  "featureCount_other": "{{formatted}} features",
+  "rowCount": {
+    "filtered": "{{visible}} of {{total}}",
+    "limitReached": "{{text}} (limit reached)"
+  },
+  "toolbar": {
+    "layer": "Layer",
+    "chooseLayer": "Choose a layer",
+    "search": "Search attributes",
+    "clearSearch": "Clear search",
+    "extentOnly": "Map extent only",
+    "reload": "Reload",
+    "reloadFeatures": "Reload features"
+  },
+  "grid": {
+    "label": "Attributes of {{title}}",
+    "labelNoLayer": "Attributes",
+    "rowNumber": "Row number"
+  },
+  "errors": {
+    "httpStatus": "Could not load the data (HTTP {{status}})",
+    "unsupportedSource": "Layers with a \"{{type}}\" source have no attribute table"
+  }
+}

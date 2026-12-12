@@ -1,0 +1,40 @@
+{
+  "title": "Select",
+  "description": "Selects features of vector layers by rectangle, polygon, lasso or point.",
+  "toolLabel": "Selection tool",
+  "tools": {
+    "rectangle": "Rectangle",
+    "polygon": "Polygon",
+    "lasso": "Lasso",
+    "point": "Point"
+  },
+  "modeLabel": "Mode",
+  "modes": {
+    "label": "Selection mode",
+    "new": "New selection",
+    "add": "Add to selection",
+    "remove": "Remove from selection"
+  },
+  "hint": {
+    "draw": "Draw on the map to select",
+    "pickTool": "Pick a tool to start"
+  },
+  "layers": "Layers",
+  "selectedCount_one": "{{formatted}} selected",
+  "selectedCount_other": "{{formatted}} selected",
+  "noLayers": "No selectable layers.",
+  "hidden": "(hidden)",
+  "layerActions": {
+    "zoom": "Zoom to the selection of {{layer}}",
+    "exportCsv": "Export the selection of {{layer}} to CSV",
+    "exportGeoJson": "Export the selection of {{layer}} to GeoJSON",
+    "clear": "Clear the selection of {{layer}}"
+  },
+  "zoomToSelection": "Zoom to selection",
+  "clearAll": "Clear all",
+  "toasts": {
+    "noLayer": "No layer to select from",
+    "noLayerDescription": "Turn on a selectable layer first.",
+    "selectFailed": "Could not select in \"{{layer}}\""
+  }
+}

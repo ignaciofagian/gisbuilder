@@ -1,0 +1,8 @@
+{
+  "title": "Buscar",
+  "clear": "Borrar búsqueda",
+  "noResults": "No se encontraron resultados.",
+  "errors": {
+    "nominatimFailed": "La búsqueda en Nominatim falló (HTTP {{status}})"
+  }
+}

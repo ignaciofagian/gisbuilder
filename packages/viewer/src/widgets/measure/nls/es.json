@@ -1,0 +1,46 @@
+{
+  "title": "Medir",
+  "description": "Mide distancias y áreas, y obtiene las coordenadas de un punto.",
+  "tools": {
+    "label": "Herramienta de medición",
+    "distance": "Distancia",
+    "area": "Área",
+    "location": "Ubicación"
+  },
+  "hints": {
+    "distance": "Haz clic para agregar vértices. Vuelve a hacer clic en el último vértice o presiona Enter para terminar.",
+    "area": "Haz clic para agregar vértices. Haz clic en el primer vértice o presiona Enter para cerrar la forma.",
+    "location": "Haz clic en el mapa para obtener las coordenadas de un punto.",
+    "pickTool": "Elige una herramienta y dibuja en el mapa."
+  },
+  "units": {
+    "label": "Unidades",
+    "metric": "Métrico",
+    "imperial": "Imperial",
+    "switchTo": {
+      "metric": "Cambiar a unidades métricas",
+      "imperial": "Cambiar a unidades imperiales"
+    }
+  },
+  "compact": {
+    "start": {
+      "distance": "Medir distancia",
+      "area": "Medir área",
+      "location": "Medir ubicación"
+    },
+    "stop": {
+      "distance": "Dejar de medir distancia",
+      "area": "Dejar de medir área",
+      "location": "Dejar de medir ubicación"
+    }
+  },
+  "clear": "Borrar",
+  "clearMeasurement": "Borrar medición",
+  "result": {
+    "segments_one": "{{formatted}} segmento",
+    "segments_many": "{{formatted}} de segmentos",
+    "segments_other": "{{formatted}} segmentos",
+    "perimeter": "Perímetro: {{value}}",
+    "coordinates": "Latitud, longitud (WGS84)"
+  }
+}

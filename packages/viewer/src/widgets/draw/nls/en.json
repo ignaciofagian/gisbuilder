@@ -1,0 +1,75 @@
+{
+  "title": "Draw",
+  "description": "Draws and edits markers, lines, shapes and text labels, with export to GeoJSON.",
+  "toolbar": "Drawing tools",
+  "pickTool": "Pick a tool to start drawing.",
+  "tools": {
+    "select": {
+      "label": "Edit",
+      "hint": "Click a shape to select it, then drag it or its vertices. Delete removes it."
+    },
+    "point": {
+      "label": "Point",
+      "hint": "Click the map to place a marker."
+    },
+    "line": {
+      "label": "Line",
+      "hint": "Click to add vertices; click the last one again or press Enter to finish."
+    },
+    "polygon": {
+      "label": "Polygon",
+      "hint": "Click to add vertices; click the first one or press Enter to close."
+    },
+    "rectangle": {
+      "label": "Rectangle",
+      "hint": "Click two opposite corners."
+    },
+    "circle": {
+      "label": "Circle",
+      "hint": "Click the center, then click again to set the radius."
+    },
+    "freehand": {
+      "label": "Freehand",
+      "hint": "Click, move the pointer to draw, and click again to finish."
+    },
+    "text": {
+      "label": "Text",
+      "hint": "Type the label below, then click the map to place it."
+    }
+  },
+  "defaultText": "Text",
+  "labelText": "Label text",
+  "style": {
+    "title": "Style",
+    "color": "Color",
+    "customColor": "Custom color",
+    "lineWidth": "Line width",
+    "fillOpacity": "Fill opacity",
+    "markerSize": "Marker size",
+    "textSize": "Text size"
+  },
+  "showMeasurements": "Show measurements",
+  "units": {
+    "label": "Units",
+    "metric": "Metric",
+    "imperial": "Imperial"
+  },
+  "actions": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "deleteSelected": "Delete the selected shape",
+    "clear": "Clear all shapes"
+  },
+  "shapeCount_one": "{{formatted}} shape",
+  "shapeCount_other": "{{formatted}} shapes",
+  "export": "Export GeoJSON",
+  "exportFileName": "drawing.geojson",
+  "import": {
+    "button": "Import",
+    "success_one": "Imported {{formatted}} shape",
+    "success_other": "Imported {{formatted}} shapes",
+    "rejected_one": "{{formatted}} could not be imported.",
+    "rejected_other": "{{formatted}} could not be imported.",
+    "error": "Could not import \"{{name}}\""
+  }
+}

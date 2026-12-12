@@ -1,0 +1,41 @@
+{
+  "title": "Seleccionar",
+  "description": "Selecciona entidades de capas vectoriales con un rectángulo, un polígono, un lazo o un punto.",
+  "toolLabel": "Herramienta de selección",
+  "tools": {
+    "rectangle": "Rectángulo",
+    "polygon": "Polígono",
+    "lasso": "Lazo",
+    "point": "Punto"
+  },
+  "modeLabel": "Modo",
+  "modes": {
+    "label": "Modo de selección",
+    "new": "Nueva selección",
+    "add": "Agregar a la selección",
+    "remove": "Quitar de la selección"
+  },
+  "hint": {
+    "draw": "Dibuja en el mapa para seleccionar",
+    "pickTool": "Elige una herramienta para comenzar"
+  },
+  "layers": "Capas",
+  "selectedCount_one": "{{formatted}} seleccionada",
+  "selectedCount_many": "{{formatted}} seleccionadas",
+  "selectedCount_other": "{{formatted}} seleccionadas",
+  "noLayers": "No hay capas seleccionables.",
+  "hidden": "(oculta)",
+  "layerActions": {
+    "zoom": "Acercar a la selección de {{layer}}",
+    "exportCsv": "Exportar la selección de {{layer}} a CSV",
+    "exportGeoJson": "Exportar la selección de {{layer}} a GeoJSON",
+    "clear": "Borrar la selección de {{layer}}"
+  },
+  "zoomToSelection": "Acercar a la selección",
+  "clearAll": "Borrar todo",
+  "toasts": {
+    "noLayer": "No hay ninguna capa en la que seleccionar",
+    "noLayerDescription": "Primero active una capa seleccionable.",
+    "selectFailed": "No se pudo seleccionar en \"{{layer}}\""
+  }
+}
