@@ -1,0 +1,8 @@
+{
+  "title": "Indicator",
+  "description": "A statistic of a layer as a big number, a gauge or a bar, for dashboards.",
+  "loading": "Loading the value",
+  "failed": "The value could not be loaded: {{message}}",
+  "missingLayer": "The layer \"{{layerId}}\" is not on the map.",
+  "noValue": "—"
+}

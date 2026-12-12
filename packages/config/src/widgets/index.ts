@@ -6,6 +6,7 @@ import { ChartWidgetConfigSchema } from './chart.ts';
 import { DrawWidgetConfigSchema } from './draw.ts';
 import { EditWidgetConfigSchema } from './edit.ts';
 import { FilterWidgetConfigSchema } from './filter.ts';
+import { IndicatorWidgetConfigSchema } from './indicator.ts';
 import { InfoSummaryWidgetConfigSchema } from './info-summary.ts';
 import { MeasureWidgetConfigSchema } from './measure.ts';
 import { NearMeWidgetConfigSchema } from './near-me.ts';
@@ -40,6 +41,7 @@ export * from './chart.ts';
 export * from './draw.ts';
 export * from './edit.ts';
 export * from './filter.ts';
+export * from './indicator.ts';
 export * from './info-summary.ts';
 export * from './measure.ts';
 export * from './near-me.ts';
@@ -73,6 +75,7 @@ export const builtinWidgetConfigSchemas = {
   filter: FilterWidgetConfigSchema,
   fullscreen: FullscreenWidgetConfigSchema,
   home: HomeWidgetConfigSchema,
+  indicator: IndicatorWidgetConfigSchema,
   'info-summary': InfoSummaryWidgetConfigSchema,
   'layer-list': LayerListWidgetConfigSchema,
   legend: LegendWidgetConfigSchema,
