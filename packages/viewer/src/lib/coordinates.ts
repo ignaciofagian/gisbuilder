@@ -2,11 +2,13 @@ export type CoordinateFormat = 'decimal' | 'dms';
 
 function toDms(value: number, positive: string, negative: string, precision: number): string {
   const hemisphere = value >= 0 ? positive : negative;
-  const absolute = Math.abs(value);
-  const degrees = Math.floor(absolute);
-  const minutesFull = (absolute - degrees) * 60;
-  const minutes = Math.floor(minutesFull);
-  const seconds = ((minutesFull - minutes) * 60).toFixed(Math.max(0, precision - 4));
+  const decimals = Math.max(0, precision - 4);
+  // Round the total seconds first, so 59.99…″ carries into the minutes instead of showing 60″.
+  const scale = 10 ** decimals;
+  const totalSeconds = Math.round(Math.abs(value) * 3600 * scale) / scale;
+  const degrees = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds - degrees * 3600) / 60);
+  const seconds = (totalSeconds - degrees * 3600 - minutes * 60).toFixed(decimals);
   return `${degrees}° ${minutes}′ ${seconds}″ ${hemisphere}`;
 }
 
