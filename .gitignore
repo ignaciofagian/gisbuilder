@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+# Migrated apps written locally for preview
+packages/viewer/public/apps/*
+!packages/viewer/public/apps/.gitkeep
+out/
