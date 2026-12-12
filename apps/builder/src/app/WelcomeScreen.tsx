@@ -67,11 +67,12 @@ export function WelcomeScreen() {
   };
 
   return (
-    <main className="relative flex h-full items-center justify-center overflow-auto bg-[var(--builder-canvas)] p-6">
+    <main className="relative flex h-full overflow-auto bg-[var(--builder-canvas)] px-6 pt-14 pb-6">
       <div className="absolute top-3 right-3">
         <BuilderColorModeMenu />
       </div>
-      <div className="w-full max-w-2xl space-y-8">
+      {/* Auto margins center the content but, unlike align-items, never cut it off when it overflows. */}
+      <div className="m-auto w-full max-w-2xl space-y-8">
         <div className="text-center">
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">
             M
