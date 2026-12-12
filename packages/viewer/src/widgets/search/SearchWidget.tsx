@@ -51,6 +51,8 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
   const [groups, setGroups] = useState<ResultGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  // Label of the result just picked: shown in the box, but not searched again.
+  const pickedLabel = useRef<string | null>(null);
   const isControl = instance.placement.type === 'map-control';
   const query = text.trim();
   const pickedProvider = picked !== null ? providers[picked] : undefined;
@@ -61,7 +63,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     : config.placeholder;
 
   useEffect(() => {
-    if (query.length < config.minChars) return;
+    if (query.length < config.minChars || query === pickedLabel.current) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -103,6 +105,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
       const feature = result.feature;
       map.once('moveend', () => showPopup(map, { lngLat: result.center, features: [feature] }));
     }
+    pickedLabel.current = result.label.trim();
     setText(result.label);
     setGroups([]);
   };
