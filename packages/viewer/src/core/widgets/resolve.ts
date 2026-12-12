@@ -1,4 +1,4 @@
-import { formatIssues, type WidgetInstance } from '@ignaciofagian/gisbuilder-config';
+import { formatIssues, migrateWidgetConfig, type WidgetInstance } from '@ignaciofagian/gisbuilder-config';
 import { CORE_NAMESPACE, widgetText, type I18n } from '../i18n/i18n';
 import type { WidgetRegistry } from './registry';
 import type { WidgetDefinition } from './types';
@@ -13,13 +13,16 @@ export type ResolvedWidget =
       error: string;
     };
 
-type ErrorKey = 'unknownType' | 'unsupportedPlacement' | 'invalidConfig';
+type ErrorKey = 'unknownType' | 'unsupportedPlacement' | 'invalidConfig' | 'newerConfig' | 'unmigratedConfig';
 
 const ENGLISH_ERRORS: Record<ErrorKey, (values: Record<string, string>) => string> = {
   unknownType: ({ type }) => `Unknown widget type "${type}"`,
   unsupportedPlacement: ({ type, placement }) =>
     `Widget "${type}" does not support the "${placement}" placement`,
   invalidConfig: ({ issues }) => `Invalid config: ${issues}`,
+  newerConfig: ({ version }) =>
+    `Made with a newer version of this widget (settings version ${version}). Update GisBuilder to use it.`,
+  unmigratedConfig: ({ version }) => `Cannot upgrade the settings from version ${version}`,
 };
 
 /**
@@ -68,7 +71,19 @@ export function resolveWidgets(
           error: message('unsupportedPlacement', { type: instance.type, placement: instance.placement.type }),
         };
       }
-      const parsed = definition.configSchema.safeParse(instance.config);
+      const migrated = migrateWidgetConfig(instance.config, instance.version, definition.versioning);
+      if (!migrated.success) {
+        return {
+          status: 'error',
+          instance,
+          definition,
+          title,
+          error: message(migrated.reason === 'newer' ? 'newerConfig' : 'unmigratedConfig', {
+            version: String(migrated.version),
+          }),
+        };
+      }
+      const parsed = definition.configSchema.safeParse(migrated.config);
       if (!parsed.success) {
         return {
           status: 'error',

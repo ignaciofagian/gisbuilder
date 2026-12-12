@@ -16,7 +16,9 @@
     "error": "{{title}}: {{message}}",
     "unknownType": "Unknown widget type \"{{type}}\"",
     "unsupportedPlacement": "Widget \"{{type}}\" does not support the \"{{placement}}\" placement",
-    "invalidConfig": "Invalid config: {{issues}}"
+    "invalidConfig": "Invalid config: {{issues}}",
+    "newerConfig": "Made with a newer version of this widget (settings version {{version}}). Update GisBuilder to use it.",
+    "unmigratedConfig": "Cannot upgrade the settings from version {{version}}"
   },
   "layerStatus": {
     "loading": "Loading layer",

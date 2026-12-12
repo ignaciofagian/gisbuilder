@@ -16,7 +16,9 @@
     "error": "{{title}}: {{message}}",
     "unknownType": "Tipo de widget desconocido \"{{type}}\"",
     "unsupportedPlacement": "El widget \"{{type}}\" no admite la ubicación \"{{placement}}\"",
-    "invalidConfig": "Configuración no válida: {{issues}}"
+    "invalidConfig": "Configuración no válida: {{issues}}",
+    "newerConfig": "Creado con una versión más nueva de este widget (configuración versión {{version}}). Actualice GisBuilder para usarlo.",
+    "unmigratedConfig": "No se puede actualizar la configuración desde la versión {{version}}"
   },
   "layerStatus": {
     "loading": "Cargando la capa",

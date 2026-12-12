@@ -1,4 +1,9 @@
-import type { WidgetInstance, WidgetPlacement, WidgetPlacementType } from '@ignaciofagian/gisbuilder-config';
+import type {
+  WidgetConfigVersioning,
+  WidgetInstance,
+  WidgetPlacement,
+  WidgetPlacementType,
+} from '@ignaciofagian/gisbuilder-config';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
@@ -31,6 +36,12 @@ export interface WidgetDefinition<TConfig = unknown, TConfigInput = unknown> {
   /** One sentence shown in the builder's widget catalog. */
   readonly description?: string;
   readonly configSchema: z.ZodType<TConfig, TConfigInput>;
+  /**
+   * Version of the config format and the steps that upgrade older configs,
+   * like WAB's widget `VersionManager`. Omit it while the format is at
+   * version 1. `configSchema` always describes the current version.
+   */
+  readonly versioning?: WidgetConfigVersioning;
   /** Placements the widget can render in. */
   readonly placements: readonly WidgetPlacementType[];
   /**
