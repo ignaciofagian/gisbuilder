@@ -60,8 +60,12 @@ describe('viewer store runtime layers', () => {
     store.getState().replaceLayerConfig(replaced);
     expect(store.getState().layerConfigs[1]).toBe(replaced);
 
+    store.getState().setLayerFilter('added', 'filter', { where: 'A = 1' });
+    store.getState().setSelection('added', ['1']);
     store.getState().removeRuntimeLayer('added');
     expect(store.getState().layerConfigs.map((layer) => layer.id)).toEqual(['base']);
+    expect(store.getState().layerFilters.added).toBeUndefined();
+    expect(store.getState().selection.added).toBeUndefined();
     expect(store.getState().layers.added).toBeUndefined();
     expect(store.getState().runtimeLayerIds).toEqual([]);
   });

@@ -231,7 +231,17 @@ export function createViewerStore(config: AppConfig): ViewerStore {
           if (next.layers === state.layerConfigs) return state;
           const layers = Object.fromEntries(Object.entries(state.layers).filter(([id]) => id !== layerId));
           const { [layerId]: _sublayers, ...sublayers } = state.sublayers;
-          return { layerConfigs: next.layers, runtimeLayerIds: next.runtimeLayerIds, layers, sublayers };
+          // Filters and selection of the layer go with it: a layer added again later starts clean.
+          const { [layerId]: _filters, ...layerFilters } = state.layerFilters;
+          const { [layerId]: _selection, ...selection } = state.selection;
+          return {
+            layerConfigs: next.layers,
+            runtimeLayerIds: next.runtimeLayerIds,
+            layers,
+            sublayers,
+            layerFilters,
+            selection,
+          };
         }),
       replaceLayerConfig: (layer) =>
         set((state) => {
