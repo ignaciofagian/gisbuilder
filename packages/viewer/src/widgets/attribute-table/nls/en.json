@@ -1,13 +1,15 @@
 {
   "title": "Attribute table",
-  "description": "Lists, sorts, searches and exports the attributes of vector layers.",
-  "empty": "No vector layers to show. Add GeoJSON or ArcGIS feature layers to see their attributes.",
+  "description": "Lists, sorts, searches and exports the attributes of layers.",
+  "empty": "No layers with attributes to show. Feature, map service, GeoJSON, WMS (through WFS) and vector tile layers can be listed.",
   "loading": "Loading features...",
   "featureCount_one": "{{formatted}} feature",
   "featureCount_other": "{{formatted}} features",
   "rowCount": {
     "filtered": "{{visible}} of {{total}}",
-    "limitReached": "{{text}} (limit reached)"
+    "limitReached": "{{text}} (limit reached)",
+    "page": "{{first}}–{{last}} of {{total}}",
+    "partial": "{{text}} (loaded tiles only)"
   },
   "toolbar": {
     "layer": "Layer",
@@ -16,7 +18,10 @@
     "clearSearch": "Clear search",
     "extentOnly": "Map extent only",
     "reload": "Reload",
-    "reloadFeatures": "Reload features"
+    "reloadFeatures": "Reload features",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{count}}"
   },
   "grid": {
     "label": "Attributes of {{title}}",
@@ -25,6 +30,7 @@
   },
   "errors": {
     "httpStatus": "Could not load the data (HTTP {{status}})",
-    "unsupportedSource": "Layers with a \"{{type}}\" source have no attribute table"
+    "unsupportedSource": "Layers with a \"{{type}}\" source have no attribute table",
+    "noWfs": "The server did not answer the WFS request with GeoJSON; it may not publish this layer through WFS."
   }
 }
