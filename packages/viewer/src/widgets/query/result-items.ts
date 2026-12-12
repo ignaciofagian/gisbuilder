@@ -42,7 +42,7 @@ export function toResultItems(
         : options.untitled(index + 1);
     const details = options.detailFields.flatMap((name) => {
       const entry = lookup(properties, name);
-      if (!entry) return [];
+      if (!entry || entry[1] === null || entry[1] === undefined || entry[1] === '') return [];
       const field = fieldsByName.get(entry[0].toLowerCase());
       return [{ label: field?.label ?? entry[0], value: formatValue(entry[1], field, options.locale) }];
     });

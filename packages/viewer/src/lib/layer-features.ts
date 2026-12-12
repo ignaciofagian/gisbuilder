@@ -56,6 +56,8 @@ export interface FeatureQueryRequest {
   outFields: readonly string[];
   maxFeatures: number;
   spatial?: SpatialConstraint;
+  /** Field to sort by, ascending, so a capped result keeps the first features in that order. */
+  orderBy?: string;
 }
 
 export interface FeatureQueryResult {
@@ -64,6 +66,22 @@ export interface FeatureQueryResult {
   fields?: FieldInfo[];
   /** The feature limit was reached and some features are missing. */
   truncated: boolean;
+}
+
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+/** Sorts features by one attribute, ascending; features without it go last. */
+export function sortByField(features: Feature[], field: string): void {
+  const value = (feature: Feature): unknown => feature.properties?.[field];
+  features.sort((a, b) => {
+    const left = value(a);
+    const right = value(b);
+    if (left === null || left === undefined || left === '')
+      return right === null || right === undefined || right === '' ? 0 : 1;
+    if (right === null || right === undefined || right === '') return -1;
+    if (typeof left === 'number' && typeof right === 'number') return left - right;
+    return collator.compare(String(left), String(right));
+  });
 }
 
 const geoJsonCache = new Map<string, Promise<FeatureCollection>>();
@@ -152,6 +170,7 @@ export async function queryLayerFeatures(
           outFields: request.outFields,
           maxFeatures: request.maxFeatures,
           ...(bbox ? { bbox } : {}),
+          ...(request.orderBy ? { orderBy: request.orderBy } : {}),
         },
         signal,
       ),
@@ -169,10 +188,51 @@ export async function queryLayerFeatures(
     if (!test(feature.properties)) continue;
     if (polygon && !intersects(feature, polygon)) continue;
     matches.push(pickFields(feature, request.outFields));
-    if (matches.length > request.maxFeatures) break;
+    // Sorting needs every match; otherwise stop once the cap is exceeded.
+    if (!request.orderBy && matches.length > request.maxFeatures) break;
   }
+  if (request.orderBy) sortByField(matches, request.orderBy);
   const truncated = matches.length > request.maxFeatures;
   return { features: matches.slice(0, request.maxFeatures), truncated };
+}
+
+/**
+ * Number of features matching `where` (and intersecting `bbox`, WGS84, when
+ * given), without fetching them: ArcGIS layers answer with `returnCountOnly`.
+ */
+export async function countLayerFeatures(
+  target: LayerTarget,
+  request: { where: string; bbox?: BoundingBox },
+  signal?: AbortSignal,
+): Promise<number> {
+  const source = resolveQueryableSource(target);
+  if (source.kind === 'arcgis') {
+    const response = await arcgisRequest<{ count?: number }>(
+      `${trimTrailingSlash(source.url)}/query`,
+      {
+        where: combineWhere(source.where, request.where) ?? '1=1',
+        returnCountOnly: true,
+        ...(request.bbox
+          ? {
+              geometry: request.bbox.join(','),
+              geometryType: 'esriGeometryEnvelope',
+              inSR: 4326,
+              spatialRel: 'esriSpatialRelIntersects',
+            }
+          : {}),
+      },
+      signal,
+    );
+    return response.count ?? 0;
+  }
+
+  const test = compileWhere(request.where);
+  const polygon = request.bbox ? bboxPolygon(request.bbox) : null;
+  let count = 0;
+  for (const feature of await geoJsonFeatures(source.data, signal)) {
+    if (test(feature.properties) && (!polygon || intersects(feature, polygon))) count += 1;
+  }
+  return count;
 }
 
 /** Field definitions of a target (ArcGIS layers), or `undefined` when the source has no schema. */

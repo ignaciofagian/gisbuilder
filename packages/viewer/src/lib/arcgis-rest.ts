@@ -94,7 +94,7 @@ export interface FeatureLayerInfo {
   minScale?: number;
   maxScale?: number;
   maxRecordCount?: number;
-  advancedQueryCapabilities?: { supportsPagination?: boolean };
+  advancedQueryCapabilities?: { supportsPagination?: boolean; supportsOrderBy?: boolean };
 }
 
 /**
@@ -119,15 +119,31 @@ export async function queryExtent(
 
 const layerInfoCache = new Map<string, Promise<FeatureLayerInfo>>();
 
+/** Settles with `promise`, or rejects with an AbortError as soon as `signal` aborts. */
+function untilAborted<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
+/**
+ * Service info of a feature layer, fetched once per URL and shared. The
+ * shared request is not tied to any caller's signal: one caller giving up
+ * must not fail the others (or the next load) waiting on it.
+ */
 export function getFeatureLayerInfo(url: string, signal?: AbortSignal): Promise<FeatureLayerInfo> {
   const key = trimTrailingSlash(url);
   let pending = layerInfoCache.get(key);
   if (!pending) {
-    pending = arcgisRequest<FeatureLayerInfo>(key, {}, signal);
+    pending = arcgisRequest<FeatureLayerInfo>(key, {});
     pending.catch(() => layerInfoCache.delete(key));
     layerInfoCache.set(key, pending);
   }
-  return pending;
+  return untilAborted(pending, signal);
 }
 
 export interface FeatureQuery {
@@ -142,6 +158,8 @@ export interface FeatureQuery {
    * full-resolution boundaries can weigh hundreds of megabytes.
    */
   maxAllowableOffset?: number;
+  /** Field to sort by, ascending; ignored by services that cannot sort. */
+  orderBy?: string;
 }
 
 const GENERALIZABLE_GEOMETRIES = new Set(['esriGeometryPolyline', 'esriGeometryPolygon']);
@@ -154,11 +172,21 @@ export async function queryFeaturesAsGeoJson(
   url: string,
   query: FeatureQuery,
   signal?: AbortSignal,
-): Promise<{ collection: FeatureCollection; truncated: boolean }> {
+): Promise<{
+  collection: FeatureCollection;
+  truncated: boolean;
+  /** Tolerance the geometry was generalized with; absent when it is at full resolution. */
+  generalizedBy?: number;
+}> {
   const layerUrl = trimTrailingSlash(url);
   const info = await getFeatureLayerInfo(layerUrl, signal);
+  const generalizedBy =
+    query.maxAllowableOffset !== undefined && GENERALIZABLE_GEOMETRIES.has(info.geometryType ?? '')
+      ? query.maxAllowableOffset
+      : undefined;
   const pageSize = Math.min(info.maxRecordCount ?? 1000, query.maxFeatures);
   const paginate = info.advancedQueryCapabilities?.supportsPagination === true;
+  const orderBy = info.advancedQueryCapabilities?.supportsOrderBy === true ? query.orderBy : undefined;
 
   const features: FeatureCollection['features'] = [];
   let truncated: boolean;
@@ -186,9 +214,8 @@ export async function queryFeaturesAsGeoJson(
               spatialRel: 'esriSpatialRelIntersects',
             }
           : {}),
-        ...(query.maxAllowableOffset !== undefined && GENERALIZABLE_GEOMETRIES.has(info.geometryType ?? '')
-          ? { maxAllowableOffset: query.maxAllowableOffset }
-          : {}),
+        ...(generalizedBy !== undefined ? { maxAllowableOffset: generalizedBy } : {}),
+        ...(orderBy ? { orderByFields: orderBy } : {}),
         ...(paginate ? { resultOffset: offset, resultRecordCount: pageSize } : {}),
       },
       signal,
@@ -210,5 +237,9 @@ export async function queryFeaturesAsGeoJson(
     offset += page.features.length;
   }
 
-  return { collection: { type: 'FeatureCollection', features }, truncated };
+  return {
+    collection: { type: 'FeatureCollection', features },
+    truncated,
+    ...(generalizedBy !== undefined ? { generalizedBy } : {}),
+  };
 }

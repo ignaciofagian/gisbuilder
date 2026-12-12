@@ -1,0 +1,39 @@
+{
+  "title": "Near me",
+  "description": "Lists the features of some layers within a distance of an address, your position or a point.",
+  "searchPlaceholder": "Search an address or place",
+  "clear": "Clear the location",
+  "noPlaces": "No places found.",
+  "addresses": "Addresses",
+  "places": "Places",
+  "useMyLocation": "My location",
+  "myLocation": "My location",
+  "pickOnMap": "Pick on the map",
+  "clickOnMap": "Click on the map...",
+  "pickLocation": "Search an address, use your location or pick a point on the map.",
+  "pickLocationOrLocate": "Search an address or use your location.",
+  "pickLocationOrClick": "Search an address or pick a point on the map.",
+  "pickLocationSearch": "Search an address to see what is nearby.",
+  "distance": "Distance ({{unit}})",
+  "units": {
+    "meters": "m",
+    "kilometers": "km",
+    "feet": "ft",
+    "miles": "mi"
+  },
+  "searching": "Searching...",
+  "noResults": "No features found within this distance.",
+  "untitledFeature": "Feature {{position}}",
+  "missingLayer": "The layer \"{{layerId}}\" is not on the map.",
+  "layerFailed": "This layer could not be searched: {{message}}",
+  "truncated": "There are too many features in the area; some may be missing.",
+  "limited_one": "The nearest {{count}} of {{total}}.",
+  "limited_other": "The nearest {{count}} of {{total}}.",
+  "directions": "Directions",
+  "directionsTo": "Directions to {{title}}",
+  "locateUnavailable": "Your browser cannot share your location.",
+  "locateFailed": "Your location could not be found: {{message}}",
+  "errors": {
+    "nominatimFailed": "Nominatim search failed (HTTP {{status}})"
+  }
+}

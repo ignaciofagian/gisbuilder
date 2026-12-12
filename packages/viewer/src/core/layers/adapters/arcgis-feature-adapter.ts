@@ -19,6 +19,18 @@ export function pixelSizeInDegrees(zoom: number): number {
 }
 
 /**
+ * Zoom past which geometry is not refined any further (about a meter per
+ * pixel). Layers loaded whole are queried again each time the map zooms in
+ * past their tolerance; this bounds how many times that happens.
+ */
+const FINEST_GENERALIZATION_ZOOM = 16;
+
+/** Tolerance to ask for at a zoom level. */
+export function generalizationFor(zoom: number): number {
+  return pixelSizeInDegrees(Math.min(zoom, FINEST_GENERALIZATION_ZOOM));
+}
+
+/**
  * The layer's own style, or the service renderer translated to MapLibre
  * (with the service's scale range) when the config has no style.
  */
@@ -73,8 +85,12 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
 
     let visible = layer.visible;
     let loaded = false;
-    /** Tolerance of the geometry on the map; zooming far past it calls for finer geometry. */
-    let loadedOffset = Number.POSITIVE_INFINITY;
+    /**
+     * Tolerance of the last load (0 at full resolution, as for points). Zooming
+     * in well past it calls for finer geometry. Set when a load starts, so a
+     * failing load is not retried on every move.
+     */
+    let requestedOffset = 0;
     let request: AbortController | null = null;
 
     const load = async (): Promise<void> => {
@@ -84,8 +100,9 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
       context.reportStatus('loading');
       try {
         const bounds = map.getBounds();
-        const maxAllowableOffset = pixelSizeInDegrees(map.getZoom());
-        const { collection, truncated } = await queryFeaturesAsGeoJson(
+        const maxAllowableOffset = generalizationFor(map.getZoom());
+        requestedOffset = maxAllowableOffset;
+        const { collection, truncated, generalizedBy } = await queryFeaturesAsGeoJson(
           source.url,
           {
             where: combineWhere(source.where, context.getFilter()?.where) ?? '1=1',
@@ -100,7 +117,8 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
         );
         map.getSource<GeoJSONSource>(sourceId)?.setData(collection);
         loaded = true;
-        loadedOffset = maxAllowableOffset;
+        // Points and full-resolution data never need reloading for detail.
+        if (current === request) requestedOffset = generalizedBy ?? 0;
         if (truncated) console.warn(`[${layer.id}] Feature limit reached; not every feature was loaded.`);
         context.reportStatus('ready');
       } catch (error) {
@@ -112,7 +130,7 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
     const reloadForExtent = debounce(() => {
       if (!visible) return;
       // Layers loaded whole only need finer geometry once zoomed well past it.
-      const tooCoarse = pixelSizeInDegrees(map.getZoom()) < loadedOffset / 2;
+      const tooCoarse = generalizationFor(map.getZoom()) < requestedOffset / 2;
       if (source.loadStrategy === 'bbox' || (loaded && tooCoarse)) void load();
     }, 300);
     map.on('moveend', reloadForExtent);

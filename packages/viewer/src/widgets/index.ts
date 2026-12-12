@@ -13,10 +13,12 @@ import { filterWidget } from './filter';
 import { extentNavigateWidget } from './extent-navigate';
 import { fullscreenWidget } from './fullscreen';
 import { homeWidget } from './home';
+import { infoSummaryWidget } from './info-summary';
 import { layerListWidget } from './layer-list';
 import { legendWidget } from './legend';
 import { locateWidget } from './locate';
 import { measureWidget } from './measure';
+import { nearMeWidget } from './near-me';
 import { overviewMapWidget } from './overview-map';
 import { printWidget } from './print';
 import { queryWidget } from './query';
@@ -50,10 +52,12 @@ export function createDefaultWidgetRegistry(): WidgetRegistry {
     .register(extentNavigateWidget)
     .register(fullscreenWidget)
     .register(homeWidget)
+    .register(infoSummaryWidget)
     .register(layerListWidget)
     .register(legendWidget)
     .register(locateWidget)
     .register(measureWidget)
+    .register(nearMeWidget)
     .register(overviewMapWidget)
     .register(printWidget)
     .register(queryWidget)

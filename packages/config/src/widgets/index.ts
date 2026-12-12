@@ -6,7 +6,9 @@ import { ChartWidgetConfigSchema } from './chart.ts';
 import { DrawWidgetConfigSchema } from './draw.ts';
 import { EditWidgetConfigSchema } from './edit.ts';
 import { FilterWidgetConfigSchema } from './filter.ts';
+import { InfoSummaryWidgetConfigSchema } from './info-summary.ts';
 import { MeasureWidgetConfigSchema } from './measure.ts';
+import { NearMeWidgetConfigSchema } from './near-me.ts';
 import { OverviewMapWidgetConfigSchema } from './overview-map.ts';
 import { PrintWidgetConfigSchema } from './print.ts';
 import { QueryWidgetConfigSchema } from './query.ts';
@@ -38,7 +40,9 @@ export * from './chart.ts';
 export * from './draw.ts';
 export * from './edit.ts';
 export * from './filter.ts';
+export * from './info-summary.ts';
 export * from './measure.ts';
+export * from './near-me.ts';
 export * from './overview-map.ts';
 export * from './print.ts';
 export * from './query.ts';
@@ -69,10 +73,12 @@ export const builtinWidgetConfigSchemas = {
   filter: FilterWidgetConfigSchema,
   fullscreen: FullscreenWidgetConfigSchema,
   home: HomeWidgetConfigSchema,
+  'info-summary': InfoSummaryWidgetConfigSchema,
   'layer-list': LayerListWidgetConfigSchema,
   legend: LegendWidgetConfigSchema,
   locate: LocateWidgetConfigSchema,
   measure: MeasureWidgetConfigSchema,
+  'near-me': NearMeWidgetConfigSchema,
   'overview-map': OverviewMapWidgetConfigSchema,
   print: PrintWidgetConfigSchema,
   query: QueryWidgetConfigSchema,

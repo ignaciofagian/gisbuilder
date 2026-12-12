@@ -1,0 +1,40 @@
+{
+  "title": "Cerca de mí",
+  "description": "Lista las entidades de algunas capas a cierta distancia de una dirección, tu ubicación o un punto.",
+  "searchPlaceholder": "Buscar una dirección o lugar",
+  "clear": "Borrar la ubicación",
+  "noPlaces": "No se encontraron lugares.",
+  "addresses": "Direcciones",
+  "places": "Lugares",
+  "useMyLocation": "Mi ubicación",
+  "myLocation": "Mi ubicación",
+  "pickOnMap": "Elegir en el mapa",
+  "clickOnMap": "Haz clic en el mapa...",
+  "pickLocation": "Busca una dirección, usa tu ubicación o elige un punto en el mapa.",
+  "pickLocationOrLocate": "Busca una dirección o usa tu ubicación.",
+  "pickLocationOrClick": "Busca una dirección o elige un punto en el mapa.",
+  "pickLocationSearch": "Busca una dirección para ver qué hay cerca.",
+  "distance": "Distancia ({{unit}})",
+  "units": {
+    "meters": "m",
+    "kilometers": "km",
+    "feet": "pies",
+    "miles": "mi"
+  },
+  "searching": "Buscando...",
+  "noResults": "No se encontraron entidades a esta distancia.",
+  "untitledFeature": "Entidad {{position}}",
+  "missingLayer": "La capa \"{{layerId}}\" no está en el mapa.",
+  "layerFailed": "No se pudo buscar en esta capa: {{message}}",
+  "truncated": "Hay demasiadas entidades en la zona; puede faltar alguna.",
+  "limited_one": "La más cercana de {{total}}.",
+  "limited_many": "Las {{count}} más cercanas de {{total}}.",
+  "limited_other": "Las {{count}} más cercanas de {{total}}.",
+  "directions": "Cómo llegar",
+  "directionsTo": "Cómo llegar a {{title}}",
+  "locateUnavailable": "Tu navegador no puede compartir tu ubicación.",
+  "locateFailed": "No se pudo obtener tu ubicación: {{message}}",
+  "errors": {
+    "nominatimFailed": "La búsqueda en Nominatim falló (HTTP {{status}})"
+  }
+}

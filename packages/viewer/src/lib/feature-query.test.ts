@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { pixelSizeInDegrees } from '@/core/layers/adapters/arcgis-feature-adapter';
-import { queryFeaturesAsGeoJson } from './arcgis-rest';
+import { generalizationFor, pixelSizeInDegrees } from '@/core/layers/adapters/arcgis-feature-adapter';
+import { getFeatureLayerInfo, queryFeaturesAsGeoJson } from './arcgis-rest';
 
 /** Answers layer info and query requests, recording every query sent. */
 function stubService(geometryType: string): string[] {
@@ -29,20 +29,41 @@ afterEach(() => vi.unstubAllGlobals());
 describe('queryFeaturesAsGeoJson generalization', () => {
   const query = { where: '1=1', outFields: ['*'], maxFeatures: 100, maxAllowableOffset: 0.01 };
 
-  it('asks for generalized polygons', async () => {
+  it('asks for generalized polygons and says so', async () => {
     const queries = stubService('esriGeometryPolygon');
-    await queryFeaturesAsGeoJson('https://h/arcgis/rest/services/Gen/FeatureServer/0', query);
+    const result = await queryFeaturesAsGeoJson('https://h/arcgis/rest/services/Gen/FeatureServer/0', query);
     expect(queries[0]).toContain('maxAllowableOffset=0.01');
+    expect(result.generalizedBy).toBe(0.01);
   });
 
-  it('never generalizes points', async () => {
+  it('never generalizes points, so they are never reloaded for detail', async () => {
     const queries = stubService('esriGeometryPoint');
-    await queryFeaturesAsGeoJson('https://h/arcgis/rest/services/Pts/FeatureServer/0', query);
+    const result = await queryFeaturesAsGeoJson('https://h/arcgis/rest/services/Pts/FeatureServer/0', query);
     expect(queries[0]).not.toContain('maxAllowableOffset');
+    expect(result.generalizedBy).toBeUndefined();
+  });
+
+  it('stops refining past street level', () => {
+    expect(generalizationFor(18)).toBe(generalizationFor(16));
+    expect(generalizationFor(10)).toBe(pixelSizeInDegrees(10));
   });
 
   it('uses one screen pixel as the tolerance', () => {
     expect(pixelSizeInDegrees(0)).toBeCloseTo(360 / 512);
     expect(pixelSizeInDegrees(10)).toBeCloseTo(360 / 512 / 1024);
+  });
+});
+
+describe('getFeatureLayerInfo', () => {
+  it('serves the next caller when the first one gives up while the info is loading', async () => {
+    stubService('esriGeometryPolygon');
+    const url = 'https://h/arcgis/rest/services/Shared/FeatureServer/0';
+    const first = new AbortController();
+    const abandoned = getFeatureLayerInfo(url, first.signal);
+    first.abort();
+    // Asked right away, as a reload does just after aborting the previous load.
+    const next = getFeatureLayerInfo(url);
+    await expect(abandoned).rejects.toThrow();
+    await expect(next).resolves.toMatchObject({ geometryType: 'esriGeometryPolygon' });
   });
 });

@@ -1,0 +1,16 @@
+{
+  "title": "Info Summary",
+  "description": "Counts and lists the features of selected layers in the current map extent.",
+  "layers": "Summarized layers",
+  "features": "Features",
+  "count_one": "{{formatted}} feature",
+  "count_other": "{{formatted}} features",
+  "hidden": "Hidden",
+  "hiddenNote": "Turn the layer on to see its features.",
+  "empty": "No features.",
+  "more_one": "{{formatted}} more feature not listed.",
+  "more_other": "{{formatted}} more features not listed.",
+  "failed": "The layer could not be queried: {{message}}",
+  "missingLayer": "The layer \"{{layerId}}\" is not on the map.",
+  "untitledFeature": "Feature {{position}}"
+}

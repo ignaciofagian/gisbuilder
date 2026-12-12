@@ -1,0 +1,18 @@
+{
+  "title": "Resumen de información",
+  "description": "Cuenta y lista las entidades de las capas seleccionadas en la extensión actual del mapa.",
+  "layers": "Capas resumidas",
+  "features": "Entidades",
+  "count_one": "{{formatted}} entidad",
+  "count_other": "{{formatted}} entidades",
+  "count_many": "{{formatted}} de entidades",
+  "hidden": "Oculta",
+  "hiddenNote": "Active la capa para ver sus entidades.",
+  "empty": "No hay entidades.",
+  "more_one": "{{formatted}} entidad más no listada.",
+  "more_other": "{{formatted}} entidades más no listadas.",
+  "more_many": "{{formatted}} de entidades más no listadas.",
+  "failed": "No se pudo consultar la capa: {{message}}",
+  "missingLayer": "La capa \"{{layerId}}\" no está en el mapa.",
+  "untitledFeature": "Entidad {{position}}"
+}
