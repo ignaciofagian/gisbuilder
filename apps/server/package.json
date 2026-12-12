@@ -1,6 +1,6 @@
 {
   "name": "@ignaciofagian/gisbuilder-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Self-hosted GisBuilder server: the builder, an app library and published apps.",
   "type": "module",
   "license": "AGPL-3.0-only",
