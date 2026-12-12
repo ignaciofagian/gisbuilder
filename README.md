@@ -1,5 +1,12 @@
 # GisBuilder
 
+[![Latest release](https://img.shields.io/github/v/release/ignaciofagian/gisbuilder?sort=semver)](https://github.com/ignaciofagian/gisbuilder/releases)
+[![License: AGPL-3.0](https://img.shields.io/github/license/ignaciofagian/gisbuilder)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/ignaciofagian/gisbuilder?style=flat)](https://github.com/ignaciofagian/gisbuilder/stargazers)
+[![Live demo](https://img.shields.io/badge/demo-live-2257d6)](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/)
+[![Try the builder](https://img.shields.io/badge/builder-try%20online-2257d6)](https://gisbuilder-landing.gisbuilder-landing.workers.dev/builder/)
+[![Built on MapLibre GL JS](https://img.shields.io/badge/built%20on-MapLibre%20GL%20JS-396cb2)](https://maplibre.org/)
+
 > [!WARNING]
 > **Beta.** GisBuilder is under active development. The `app.json` format may change before 1.0, and some Web AppBuilder widgets and ArcGIS features are only partly supported. Try it, report what breaks, and pin a version for production use.
 
@@ -32,13 +39,13 @@ GisBuilder is designed as a modern successor to configuration-driven map applica
 
 No install needed:
 
-| | Link | What you can do |
-| --- | --- | --- |
-| Website | [gisbuilder-landing.gisbuilder-landing.workers.dev](https://gisbuilder-landing.gisbuilder-landing.workers.dev/) | Product overview, services and contact ([Spanish](https://gisbuilder-landing.gisbuilder-landing.workers.dev/es/)) |
-| Demo app | [Restless Earth](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/) | Live USGS earthquakes, volcanoes and plate boundaries. Add `?layoutTheme=launchpad` or `?locale=es` to the link to change the layout or the language |
-| Second demo | [Census explorer](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/census/) | US states, counties and cities from ArcGIS services |
-| Builder | [Open the builder](https://gisbuilder-landing.gisbuilder-landing.workers.dev/builder/) | Create an app or open an `app.json`, edit layers, widgets, layout and colors with a live preview, then download the `app.json` |
-| Migration | [Convert a Web AppBuilder app](https://gisbuilder-landing.gisbuilder-landing.workers.dev/migrate/) | Paste the link of a public Web AppBuilder app or web map: get the migration report, a live preview, the `app.json`, and open it in the builder |
+|             | Link                                                                                                            | What you can do                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Website     | [gisbuilder-landing.gisbuilder-landing.workers.dev](https://gisbuilder-landing.gisbuilder-landing.workers.dev/) | Product overview, services and contact ([Spanish](https://gisbuilder-landing.gisbuilder-landing.workers.dev/es/))                                    |
+| Demo app    | [Restless Earth](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/)               | Live USGS earthquakes, volcanoes and plate boundaries. Add `?layoutTheme=launchpad` or `?locale=es` to the link to change the layout or the language |
+| Second demo | [Census explorer](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/census/)                      | US states, counties and cities from ArcGIS services                                                                                                  |
+| Builder     | [Open the builder](https://gisbuilder-landing.gisbuilder-landing.workers.dev/builder/)                          | Create an app or open an `app.json`, edit layers, widgets, layout and colors with a live preview, then download the `app.json`                       |
+| Migration   | [Convert a Web AppBuilder app](https://gisbuilder-landing.gisbuilder-landing.workers.dev/migrate/)              | Paste the link of a public Web AppBuilder app or web map: get the migration report, a live preview, the `app.json`, and open it in the builder       |
 
 Everything runs in the browser. Nothing you edit or convert is sent to a server; the builder keeps your draft in your browser until you download it.
 
@@ -58,7 +65,9 @@ Everything runs in the browser. Nothing you edit or convert is sent to a server;
 - [Self-hosting](#self-hosting)
 - [Development](#development)
 - [Documentation](#documentation)
+- [Releases](#releases)
 - [Contributing](#contributing)
+- [Support the project](#support-the-project)
 - [Project status](#project-status)
 - [License](#license)
 
@@ -70,7 +79,7 @@ Everything runs in the browser. Nothing you edit or convert is sent to a server;
   - ArcGIS feature and map image services, drawn with their own renderers and legends;
   - WMS, GeoJSON and Mapbox/MapLibre styles.
 - **Isolated widgets.** Every widget owns its folder, settings schema, translations and lifecycle, so widgets can be added without touching the core.
-- **Layout themes.** Five themes cover the common web GIS layouts: a side panel, floating windows, a corner box, side tabs and a bottom dock.
+- **Layout themes.** Six themes cover the common web GIS layouts: a side panel, floating windows, a corner box, side tabs, a bottom dock and a dashboard grid.
 - **Visual builder.**
   - Configure the application, layers, basemaps, widgets and theme with a live preview of the real viewer.
   - Import ArcGIS web maps and Web AppBuilder apps.
@@ -206,6 +215,7 @@ Versioning:
 | `jewelry-box` | Header with a compact icon box and a docked panel                  |
 | `tab`         | Header and a collapsible sidebar of tabs                           |
 | `dart`        | Dock bar centered at the bottom and floating panels                |
+| `dashboard`   | The map and widget panels arranged in a grid                       |
 
 ## GisBuilder Lite
 
@@ -370,6 +380,12 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 | [JSON Schema](packages/config/schema/app-config.schema.json) | The `app.json` contract, for editors and validation            |
 | [Dependencies](docs/dependencies.md)                         | What the viewer depends on, why, and the rules for adding more |
 
+## Releases
+
+Every version is published on the [releases page](https://github.com/ignaciofagian/gisbuilder/releases) with its notes, and listed in the [changelog](CHANGELOG.md). Each release also carries GisBuilder Lite as a `.zip`, ready to unzip next to an `app.json`.
+
+To hear about new versions, choose **Watch → Custom → Releases** at the top of the repository.
+
 ## Contributing
 
 Issues and pull requests are welcome.
@@ -377,6 +393,17 @@ Issues and pull requests are welcome.
 - **Bug reports.** Describe what you expected and what happened. For map content, include the `app.json` or the URL of the service or Web AppBuilder app when it is public.
 - **Pull requests.** Keep each change focused, add tests for new behavior, and run `pnpm verify` before opening it. See [Contributing](CONTRIBUTING.md) for the whole flow. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 - **New widgets.** Each widget lives in its own folder under `packages/viewer/src/widgets`, with its settings schema and translations. Existing widgets are the best reference.
+
+## Support the project
+
+GisBuilder is built and maintained by one developer. These help the most:
+
+- **Star the repository.** Stars help other people looking for a Web AppBuilder alternative or an open web GIS builder find it.
+- **Try your own Web AppBuilder app** in the [online migration tool](https://gisbuilder-landing.gisbuilder-landing.workers.dev/migrate/) and [report what does not convert well](https://github.com/ignaciofagian/gisbuilder/issues/new?template=wab_conversion.yml).
+- **Share it** with people who maintain Web AppBuilder apps or build web maps.
+- **Contribute a widget, a layer source or a translation.** See [Contributing](CONTRIBUTING.md).
+
+For hosting, support, migrations or custom development, [get in touch](https://gisbuilder-landing.gisbuilder-landing.workers.dev/#contact).
 
 ## Project status
 
@@ -390,6 +417,6 @@ Copyright (C) 2026 Ignacio Fagian.
 
 GisBuilder is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License, version 3, as published by the Free Software Foundation. See [LICENSE](LICENSE).
 
-Commercial licenses, hosting, support and custom development are available for organizations that need them. Contact the copyright holder for details.
+Commercial licenses, hosting, support and custom development are available for organizations that need them. [Get in touch](https://gisbuilder-landing.gisbuilder-landing.workers.dev/#contact).
 
 ArcGIS and Web AppBuilder are trademarks of Esri. GisBuilder is independent and is not affiliated with, sponsored by or endorsed by Esri.
