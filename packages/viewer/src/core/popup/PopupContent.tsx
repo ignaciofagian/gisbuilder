@@ -26,7 +26,7 @@ export function PopupContent({ features, layerTitles, locale }: PopupContentProp
     : undefined;
 
   return (
-    <div className="flex max-h-80 w-64 max-w-[70vw] flex-col">
+    <div className="flex max-h-[min(20rem,var(--popup-max-height,20rem))] w-64 max-w-[70vw] flex-col">
       <header className="border-b px-3 py-2 pr-8">
         <p className="text-xs text-muted-foreground">{layerTitle}</p>
         {title && <h3 className="text-sm font-semibold">{title}</h3>}

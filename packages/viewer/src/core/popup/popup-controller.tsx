@@ -1,12 +1,19 @@
 import * as maplibregl from 'maplibre-gl';
 import type { MapMouseEvent } from 'maplibre-gl';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { type I18n, ViewerI18nProvider } from '../i18n';
 import { isAbortError } from '@/lib/async';
 import type { MapController } from '../map/map-controller';
 import type { IdentifiedFeature } from '../layers/types';
 import { PopupContent } from './PopupContent';
+import { findFreeShift, POPUP_MARGIN, sampleCoverage, tallestFreeHeight } from './popup-placement';
 import { SHOW_POPUP_EVENT, type ShowPopupData } from './show-popup';
+
+/** Height of the popup tip, in pixels. */
+const TIP_SIZE = 12;
+/** Smallest height the popup is capped to, however crowded the map is. */
+const MIN_POPUP_HEIGHT = 160;
 
 /**
  * Click-to-identify: collects features from client-side vector layers and
@@ -89,21 +96,66 @@ export class PopupController {
     this.close();
     const container = document.createElement('div');
     const root = createRoot(container);
-    root.render(
-      <ViewerI18nProvider i18n={this.i18n}>
-        <PopupContent features={features} layerTitles={this.layerTitles} locale={this.i18n.language} />
-      </ViewerI18nProvider>,
+    // Rendered before the popup is added, so MapLibre places it with its real size.
+    flushSync(() =>
+      root.render(
+        <ViewerI18nProvider i18n={this.i18n}>
+          <PopupContent features={features} layerTitles={this.layerTitles} locale={this.i18n.language} />
+        </ViewerI18nProvider>,
+      ),
     );
-    const popup = new maplibregl.Popup({ maxWidth: 'none', focusAfterOpen: false })
+    // Always above the point: the map pans to make room instead of the popup flipping around it.
+    const popup = new maplibregl.Popup({ maxWidth: 'none', focusAfterOpen: false, anchor: 'bottom' })
       .setLngLat(lngLat)
       .setDOMContent(container)
       .addTo(this.controller.map);
+
+    // Back into the free area when its content changes size (e.g. paging between features).
+    let frame = requestAnimationFrame(() => this.keepInView(popup, container));
+    const resizes = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => this.keepInView(popup, container));
+    });
+    resizes.observe(container);
+
     popup.on('close', () => {
       if (this.popup === popup) this.popup = null;
+      cancelAnimationFrame(frame);
+      resizes.disconnect();
       // Unmount outside of React's current render cycle.
       queueMicrotask(() => root.unmount());
     });
     this.popup = popup;
+  }
+
+  /**
+   * Pans the map so the popup sits where no panel, bar or control covers it,
+   * and caps its height to the tallest free stretch of the map.
+   */
+  private keepInView(popup: maplibregl.Popup, content: HTMLElement): void {
+    const { map } = this.controller;
+    // A pan this method started (or the user's) is still running: the popup is not where it ends up.
+    if (this.popup !== popup || map.isMoving()) return;
+    const element = popup.getElement();
+    const mapElement = map.getContainer();
+    const grid = sampleCoverage(mapElement, element);
+
+    // Tip and margins included, so a capped popup still fits above its point.
+    const maxHeight = tallestFreeHeight(grid) - 2 * POPUP_MARGIN - TIP_SIZE;
+    content.style.setProperty('--popup-max-height', `${Math.max(MIN_POPUP_HEIGHT, maxHeight)}px`);
+
+    const mapRect = mapElement.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    const { dx, dy } = findFreeShift(grid, {
+      left: rect.left - mapRect.left,
+      top: rect.top - mapRect.top,
+      width: rect.width,
+      height: rect.height,
+    });
+    if (dx === 0 && dy === 0) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // Moving the popup by (dx, dy) means moving the map center the other way.
+    map.panBy([-dx, -dy], { duration: reduceMotion ? 0 : 300 });
   }
 
   private close(): void {
