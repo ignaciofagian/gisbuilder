@@ -4,7 +4,7 @@ GisBuilder keeps its third-party code small, permissively licensed and loaded on
 
 ## Rules
 
-1. **Prefer the platform and what is already here.** A few lines of our own code beat a package for a single helper (for example, the bounding box in `lib/geometry.ts`).
+1. **Prefer the platform and what is already here.** A few lines of our own code beat a package for a single helper (for example, the bounding box in `lib/geometry.ts` and the geodesic measurements in `widgets/measure/geodesic.ts`).
 2. **Use a library for hard, well-specified problems.** File formats, geometry predicates, PDF generation, accessible UI primitives and authentication protocols are easy to get subtly wrong. A maintained library with tests is safer than our own version.
 3. **Load heavy code on demand.** A widget's dependencies go in that widget's chunk; code used only after a user action (signing in, printing, reading a file) is imported dynamically.
 4. **Permissive licenses only.** MIT, BSD, ISC, Apache-2.0 and similar, compatible with the AGPL. No copyleft or unlicensed runtime code.
@@ -27,7 +27,6 @@ Check with `pnpm audit --prod` (known vulnerabilities), `pnpm -r outdated` and `
 | `@esri/arcgis-rest-request`                                                      | ArcGIS portal sign-in (see below)                               | On sign-in or session restore |
 | `@tanstack/react-table`, `@tanstack/react-virtual`                               | Attribute table                                                 | With the widget               |
 | `terra-draw`, `terra-draw-maplibre-gl-adapter`                                   | Drawing, measuring, editing and selecting shapes                | With the widgets              |
-| `@turf/area`, `@turf/length`                                                     | Geodesic measurements                                           | With the Measure widget       |
 | `@turf/boolean-intersects`                                                       | Spatial selection and filtering of client-side features         | With the widgets              |
 | `@terraformer/arcgis`                                                            | Converting between GeoJSON and ArcGIS geometry when editing     | With the Edit widget          |
 | `react-hook-form`, `@hookform/resolvers`                                         | Attribute forms when editing                                    | With the Edit widget          |

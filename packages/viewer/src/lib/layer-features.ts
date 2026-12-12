@@ -3,7 +3,13 @@ import type { Layer, ListOption, PopupField, WhereParameter } from '@ignaciofagi
 import { booleanIntersects } from '@turf/boolean-intersects';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 import { combineWhere } from '@/core/layers/filters';
-import { arcgisRequest, getFeatureLayerInfo, queryFeaturesAsGeoJson, type FieldInfo } from './arcgis-rest';
+import {
+  arcgisRequest,
+  envelopeParams,
+  getFeatureLayerInfo,
+  queryFeaturesAsGeoJson,
+  type FieldInfo,
+} from './arcgis-rest';
 import { boundsOf, type BoundingBox } from './geometry';
 import { toFeatureCollection } from './geojson';
 import { compileWhere } from './sql-where';
@@ -212,14 +218,7 @@ export async function countLayerFeatures(
       {
         where: combineWhere(source.where, request.where) ?? '1=1',
         returnCountOnly: true,
-        ...(request.bbox
-          ? {
-              geometry: request.bbox.join(','),
-              geometryType: 'esriGeometryEnvelope',
-              inSR: 4326,
-              spatialRel: 'esriSpatialRelIntersects',
-            }
-          : {}),
+        ...envelopeParams(request.bbox),
       },
       signal,
     );

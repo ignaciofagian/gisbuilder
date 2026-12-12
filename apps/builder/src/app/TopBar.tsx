@@ -28,6 +28,7 @@ import { useIssues } from './issues';
 import { TABS } from './NavRail';
 import { openLaunchWindow } from './launch';
 import { goToSection, goToStart } from '~/router';
+import { BrandMark } from './BrandMark';
 
 function IconTip({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -52,9 +53,7 @@ export function TopBar() {
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-background px-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className="flex size-7 items-center justify-center rounded-md bg-primary text-[13px] font-bold text-primary-foreground">
-          G
-        </div>
+        <BrandMark />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold leading-tight">
             {document.app.title || 'Untitled app'}

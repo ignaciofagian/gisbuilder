@@ -1,6 +1,6 @@
 import type { FeatureCollection } from 'geojson';
 import { combineWhere } from '@/core/layers/filters';
-import { arcgisRequest } from '@/lib/arcgis-rest';
+import { arcgisRequest, envelopeParams } from '@/lib/arcgis-rest';
 import type { BoundingBox } from '@/lib/geometry';
 import type { AttributeColumn } from '@/lib/table/columns';
 import { toTable, type LoadedTable, type PagedSource } from './load-features';
@@ -46,14 +46,7 @@ export function searchWhere(columns: readonly AttributeColumn[], term: string): 
 function filterParams(source: PagedSource, request: PageRequest): Record<string, string | number | boolean> {
   return {
     where: combineWhere(source.where, searchWhere(source.columns, request.search)) ?? '1=1',
-    ...(request.extent
-      ? {
-          geometry: request.extent.join(','),
-          geometryType: 'esriGeometryEnvelope',
-          inSR: 4326,
-          spatialRel: 'esriSpatialRelIntersects',
-        }
-      : {}),
+    ...envelopeParams(request.extent),
   };
 }
 

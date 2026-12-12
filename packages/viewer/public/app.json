@@ -2,146 +2,149 @@
   "$schema": "../../config/schema/app-config.schema.json",
   "schemaVersion": 1,
   "app": {
-    "title": "GisBuilder demo",
-    "subtitle": "Sample configuration using public ArcGIS services",
+    "title": "Restless Earth",
+    "subtitle": "Earthquakes, volcanoes and plate boundaries",
     "locale": "en-US"
   },
   "theme": {
-    "mode": "light",
+    "mode": "dark",
     "colors": {
-      "header": "#1e3a5f",
-      "headerForeground": "#ffffff",
-      "primary": "#1e3a5f",
-      "primaryForeground": "#ffffff"
+      "primary": "#ff7a1a",
+      "primaryForeground": "#1a1a1a",
+      "header": "#14161a",
+      "headerForeground": "#f5f5f5"
     }
   },
-  "layout": { "theme": "foldable", "header": true, "panelWidth": 340, "dockHeight": 280 },
+  "layout": {
+    "theme": "dart",
+    "header": true,
+    "panelWidth": 360,
+    "dockHeight": 300
+  },
   "map": {
-    "initialView": { "bounds": [-125, 24, -66, 50] },
+    "initialView": {
+      "center": [160, 15],
+      "zoom": 1.6
+    },
+    "minZoom": 1,
     "basemaps": [
       {
-        "id": "esri-topo",
-        "title": "Topographic",
-        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/4/6/3",
+        "id": "dark-gray",
+        "title": "Dark gray",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/2/1/1",
         "source": {
           "type": "raster",
           "tiles": [
-            "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+            "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
           ],
-          "attribution": "Esri, HERE, Garmin, USGS, NGA"
+          "attribution": "Esri, HERE, Garmin, FAO, NOAA, USGS",
+          "maxZoom": 16
         }
       },
       {
-        "id": "esri-imagery",
+        "id": "ocean",
+        "title": "Oceans",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/2/1/1",
+        "source": {
+          "type": "raster",
+          "tiles": [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}"
+          ],
+          "attribution": "Esri, GEBCO, NOAA, National Geographic, DeLorme, HERE, Geonames.org",
+          "maxZoom": 16
+        }
+      },
+      {
+        "id": "imagery",
         "title": "Imagery",
-        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/6/3",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/2/1/1",
         "source": {
           "type": "raster",
           "tiles": [
             "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
           ],
-          "attribution": "Esri, Maxar, Earthstar Geographics"
+          "attribution": "Esri, Maxar, Earthstar Geographics",
+          "maxZoom": 19
+        }
+      },
+      {
+        "id": "topo",
+        "title": "Topographic",
+        "thumbnail": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/2/1/1",
+        "source": {
+          "type": "raster",
+          "tiles": [
+            "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+          ],
+          "attribution": "Esri, HERE, Garmin, USGS, NGA",
+          "maxZoom": 19
         }
       },
       {
         "id": "osm",
         "title": "OpenStreetMap",
-        "thumbnail": "https://tile.openstreetmap.org/4/3/6.png",
+        "thumbnail": "https://tile.openstreetmap.org/2/1/1.png",
         "source": {
           "type": "raster",
           "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
           "attribution": "© OpenStreetMap contributors",
           "maxZoom": 19
         }
-      },
-      {
-        "id": "openfreemap-liberty",
-        "title": "Liberty (vector)",
-        "source": { "type": "style", "url": "https://tiles.openfreemap.org/styles/liberty" }
       }
     ],
-    "activeBasemapId": "esri-topo"
+    "activeBasemapId": "dark-gray",
+    "images": [
+      {
+        "id": "volcano",
+        "url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203%2022%2020H2Z%22%20fill%3D%22%23ff5a36%22%20stroke%3D%22%231a1a1a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M9.4%207.6%2012%203l2.6%204.6c-.9.6-1.7.6-2.6%200-.9.6-1.7.6-2.6%200Z%22%20fill%3D%22%23ffd2c2%22/%3E%3C/svg%3E"
+      }
+    ]
   },
-  "layerGroups": [{ "id": "census", "title": "Census", "expanded": true }],
+  "layerGroups": [
+    {
+      "id": "history",
+      "title": "Historical record (NOAA)",
+      "expanded": true
+    },
+    {
+      "id": "live",
+      "title": "Live (USGS)",
+      "expanded": true
+    }
+  ],
   "layers": [
     {
-      "id": "census-map-service",
-      "title": "Counties (map service)",
-      "groupId": "census",
-      "visible": false,
-      "opacity": 0.8,
+      "id": "place-names",
+      "title": "Place names",
+      "listed": true,
+      "source": {
+        "type": "raster-tiles",
+        "tiles": [
+          "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+        ]
+      },
+      "attribution": "Esri, HERE, Garmin",
+      "opacity": 0.85
+    },
+    {
+      "id": "hazards",
+      "title": "Plate boundaries and tsunamis",
+      "groupId": "history",
+      "opacity": 0.9,
       "source": {
         "type": "arcgis-map-image",
-        "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer",
-        "sublayers": [2],
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/web_mercator/hazards/MapServer",
+        "sublayers": [12],
         "sublayerDrawingInfo": {
-          "2": {
+          "12": {
             "renderer": {
-              "type": "classBreaks",
-              "field": "POP07_SQMI",
-              "minValue": 0,
-              "classBreakInfos": [
-                {
-                  "classMaxValue": 25,
-                  "label": "Up to 25 per sq mi",
-                  "symbol": {
-                    "type": "esriSFS",
-                    "style": "esriSFSSolid",
-                    "color": [255, 255, 204, 255],
-                    "outline": {
-                      "type": "esriSLS",
-                      "style": "esriSLSSolid",
-                      "color": [110, 110, 110, 255],
-                      "width": 0.4
-                    }
-                  }
-                },
-                {
-                  "classMaxValue": 100,
-                  "label": "25 to 100",
-                  "symbol": {
-                    "type": "esriSFS",
-                    "style": "esriSFSSolid",
-                    "color": [161, 218, 180, 255],
-                    "outline": {
-                      "type": "esriSLS",
-                      "style": "esriSLSSolid",
-                      "color": [110, 110, 110, 255],
-                      "width": 0.4
-                    }
-                  }
-                },
-                {
-                  "classMaxValue": 500,
-                  "label": "100 to 500",
-                  "symbol": {
-                    "type": "esriSFS",
-                    "style": "esriSFSSolid",
-                    "color": [65, 182, 196, 255],
-                    "outline": {
-                      "type": "esriSLS",
-                      "style": "esriSLSSolid",
-                      "color": [110, 110, 110, 255],
-                      "width": 0.4
-                    }
-                  }
-                },
-                {
-                  "classMaxValue": 1000000,
-                  "label": "More than 500",
-                  "symbol": {
-                    "type": "esriSFS",
-                    "style": "esriSFSSolid",
-                    "color": [34, 94, 168, 255],
-                    "outline": {
-                      "type": "esriSLS",
-                      "style": "esriSLSSolid",
-                      "color": [110, 110, 110, 255],
-                      "width": 0.4
-                    }
-                  }
-                }
-              ]
+              "type": "simple",
+              "symbol": {
+                "type": "esriSLS",
+                "style": "esriSLSSolid",
+                "color": [0, 214, 201, 230],
+                "width": 1.6
+              }
             }
           }
         }
@@ -149,142 +152,372 @@
       "legend": {
         "items": [
           {
-            "label": "Counties",
-            "symbol": { "type": "fill", "color": "transparent", "outlineColor": "#c9a227", "outlineWidth": 1 }
+            "label": "Plate boundary",
+            "symbol": {
+              "type": "line",
+              "color": "#00d6c9",
+              "width": 2
+            }
           }
         ]
       }
     },
     {
-      "id": "states",
-      "title": "US States by population",
-      "groupId": "census",
-      "opacity": 0.75,
+      "id": "significant-quakes",
+      "title": "Significant earthquakes since 2150 BC",
+      "groupId": "history",
+      "visible": false,
       "source": {
         "type": "arcgis-feature",
-        "url": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Census/MapServer/3",
-        "outFields": ["STATE_NAME", "STATE_ABBR", "POP2007", "SQMI", "MED_AGE"]
-      },
-      "style": [
-        {
-          "id": "fill",
-          "type": "fill",
-          "paint": {
-            "fill-color": [
-              "step",
-              ["to-number", ["get", "POP2007"]],
-              "#eff3ff",
-              2000000,
-              "#bdd7e7",
-              5000000,
-              "#6baed6",
-              10000000,
-              "#3182bd",
-              20000000,
-              "#08519c"
-            ],
-            "fill-opacity": 0.7
-          }
-        },
-        { "id": "outline", "type": "line", "paint": { "line-color": "#ffffff", "line-width": 1 } },
-        {
-          "id": "labels",
-          "type": "symbol",
-          "layout": { "text-field": ["get", "STATE_ABBR"], "text-size": 11 },
-          "paint": { "text-color": "#1f2937", "text-halo-color": "#ffffff", "text-halo-width": 1.5 }
-        }
-      ],
-      "legend": {
-        "title": "Population",
-        "items": [
-          { "label": "< 2M", "symbol": { "type": "fill", "color": "#eff3ff", "outlineColor": "#ffffff" } },
-          { "label": "2M – 5M", "symbol": { "type": "fill", "color": "#bdd7e7", "outlineColor": "#ffffff" } },
-          {
-            "label": "5M – 10M",
-            "symbol": { "type": "fill", "color": "#6baed6", "outlineColor": "#ffffff" }
-          },
-          {
-            "label": "10M – 20M",
-            "symbol": { "type": "fill", "color": "#3182bd", "outlineColor": "#ffffff" }
-          },
-          { "label": "> 20M", "symbol": { "type": "fill", "color": "#08519c", "outlineColor": "#ffffff" } }
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/web_mercator/hazards/MapServer/5",
+        "outFields": [
+          "LOCATION_NAME",
+          "COUNTRY",
+          "YEAR",
+          "EQ_MAGNITUDE",
+          "EQ_DEPTH",
+          "DEATHS",
+          "EQ_MAGNITUDE_RANK"
         ]
       },
       "popup": {
-        "title": "{STATE_NAME}",
+        "title": "{LOCATION_NAME}, {YEAR}",
         "fields": [
-          { "field": "STATE_ABBR", "label": "Abbreviation" },
-          { "field": "POP2007", "label": "Population (2007)", "type": "number", "format": { "digits": 0 } },
-          { "field": "MED_AGE", "label": "Median age", "type": "number", "format": { "digits": 1 } },
-          { "field": "SQMI", "label": "Area (sq mi)", "type": "number", "format": { "digits": 0 } }
+          {
+            "field": "COUNTRY",
+            "label": "Country"
+          },
+          {
+            "field": "EQ_MAGNITUDE",
+            "label": "Magnitude",
+            "type": "number",
+            "format": {
+              "digits": 1
+            }
+          },
+          {
+            "field": "EQ_DEPTH",
+            "label": "Depth (km)",
+            "type": "number"
+          },
+          {
+            "field": "DEATHS",
+            "label": "Deaths",
+            "type": "number",
+            "format": {
+              "digits": 0
+            }
+          }
         ]
       }
     },
     {
-      "id": "cities",
-      "title": "Sample cities",
+      "id": "volcanoes",
+      "title": "Volcanoes",
+      "groupId": "history",
       "source": {
-        "type": "geojson",
-        "data": {
-          "type": "FeatureCollection",
-          "features": [
-            {
-              "type": "Feature",
-              "properties": { "name": "New York", "pop": 8336817 },
-              "geometry": { "type": "Point", "coordinates": [-74.006, 40.7128] }
-            },
-            {
-              "type": "Feature",
-              "properties": { "name": "Los Angeles", "pop": 3979576 },
-              "geometry": { "type": "Point", "coordinates": [-118.2437, 34.0522] }
-            },
-            {
-              "type": "Feature",
-              "properties": { "name": "Chicago", "pop": 2693976 },
-              "geometry": { "type": "Point", "coordinates": [-87.6298, 41.8781] }
-            },
-            {
-              "type": "Feature",
-              "properties": { "name": "Houston", "pop": 2320268 },
-              "geometry": { "type": "Point", "coordinates": [-95.3698, 29.7604] }
-            },
-            {
-              "type": "Feature",
-              "properties": { "name": "Denver", "pop": 715522 },
-              "geometry": { "type": "Point", "coordinates": [-104.9903, 39.7392] }
-            },
-            {
-              "type": "Feature",
-              "properties": { "name": "Seattle", "pop": 737015 },
-              "geometry": { "type": "Point", "coordinates": [-122.3321, 47.6062] }
-            }
-          ]
-        }
+        "type": "arcgis-feature",
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/web_mercator/hazards/MapServer/7",
+        "outFields": ["NAME", "COUNTRY", "LOCATION", "ELEVATION", "MORPHOLOGY", "STATUS"]
       },
       "style": [
         {
-          "id": "points",
-          "type": "circle",
+          "id": "icons",
+          "type": "symbol",
+          "layout": {
+            "icon-image": "volcano",
+            "icon-size": ["interpolate", ["linear"], ["zoom"], 1, 0.45, 6, 0.8, 10, 1],
+            "icon-allow-overlap": true
+          }
+        },
+        {
+          "id": "names",
+          "type": "symbol",
+          "minzoom": 5,
+          "layout": {
+            "text-field": ["get", "NAME"],
+            "text-size": 11,
+            "text-offset": [0, 1.1],
+            "text-anchor": "top"
+          },
           "paint": {
-            "circle-radius": ["interpolate", ["linear"], ["get", "pop"], 500000, 5, 8000000, 12],
-            "circle-color": "#e4572e",
-            "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 1.5
+            "text-color": "#ffd2c2",
+            "text-halo-color": "#14161a",
+            "text-halo-width": 1.4
           }
         }
       ],
       "legend": {
         "items": [
           {
-            "label": "City (size by population)",
-            "symbol": { "type": "circle", "color": "#e4572e", "outlineColor": "#ffffff", "outlineWidth": 1.5 }
+            "label": "Volcano",
+            "symbol": {
+              "type": "image",
+              "url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%203%2022%2020H2Z%22%20fill%3D%22%23ff5a36%22%20stroke%3D%22%231a1a1a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M9.4%207.6%2012%203l2.6%204.6c-.9.6-1.7.6-2.6%200-.9.6-1.7.6-2.6%200Z%22%20fill%3D%22%23ffd2c2%22/%3E%3C/svg%3E",
+              "width": 16,
+              "height": 16
+            }
           }
         ]
       },
       "popup": {
-        "title": "{name}",
-        "description": "<p><strong>{name}</strong> has a population of <strong>{pop}</strong>.</p>",
-        "fields": [{ "field": "pop", "label": "Population", "type": "number", "format": { "digits": 0 } }]
+        "title": "{NAME}",
+        "fields": [
+          {
+            "field": "COUNTRY",
+            "label": "Country"
+          },
+          {
+            "field": "LOCATION",
+            "label": "Region"
+          },
+          {
+            "field": "ELEVATION",
+            "label": "Elevation (m)",
+            "type": "number",
+            "format": {
+              "digits": 0
+            }
+          },
+          {
+            "field": "MORPHOLOGY",
+            "label": "Type"
+          },
+          {
+            "field": "STATUS",
+            "label": "Dating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quakes",
+      "title": "Recent earthquakes",
+      "groupId": "live",
+      "source": {
+        "type": "arcgis-feature",
+        "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/USGS_Seismic_Data_v1/FeatureServer/0",
+        "outFields": [
+          "mag",
+          "place",
+          "eventTime",
+          "depth",
+          "magType",
+          "felt",
+          "alert",
+          "tsunami",
+          "url",
+          "sig"
+        ]
+      },
+      "style": [
+        {
+          "id": "glow",
+          "type": "circle",
+          "paint": {
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              1,
+              [
+                "*",
+                [
+                  "interpolate",
+                  ["exponential", 1.6],
+                  ["to-number", ["get", "mag"]],
+                  0,
+                  1,
+                  3,
+                  2,
+                  5,
+                  5,
+                  7,
+                  12,
+                  8,
+                  18
+                ],
+                2.2
+              ],
+              6,
+              [
+                "*",
+                [
+                  "interpolate",
+                  ["exponential", 1.6],
+                  ["to-number", ["get", "mag"]],
+                  0,
+                  1,
+                  3,
+                  2,
+                  5,
+                  5,
+                  7,
+                  12,
+                  8,
+                  18
+                ],
+                4.4
+              ]
+            ],
+            "circle-color": [
+              "step",
+              ["to-number", ["get", "depth"]],
+              "#ffd23f",
+              70,
+              "#ff7a1a",
+              300,
+              "#e0115f"
+            ],
+            "circle-opacity": 0.18,
+            "circle-blur": 1
+          }
+        },
+        {
+          "id": "dots",
+          "type": "circle",
+          "paint": {
+            "circle-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              1,
+              [
+                "interpolate",
+                ["exponential", 1.6],
+                ["to-number", ["get", "mag"]],
+                0,
+                1,
+                3,
+                2,
+                5,
+                5,
+                7,
+                12,
+                8,
+                18
+              ],
+              6,
+              [
+                "*",
+                [
+                  "interpolate",
+                  ["exponential", 1.6],
+                  ["to-number", ["get", "mag"]],
+                  0,
+                  1,
+                  3,
+                  2,
+                  5,
+                  5,
+                  7,
+                  12,
+                  8,
+                  18
+                ],
+                2
+              ]
+            ],
+            "circle-color": [
+              "step",
+              ["to-number", ["get", "depth"]],
+              "#ffd23f",
+              70,
+              "#ff7a1a",
+              300,
+              "#e0115f"
+            ],
+            "circle-opacity": 0.85,
+            "circle-stroke-color": "#14161a",
+            "circle-stroke-width": 0.6
+          }
+        }
+      ],
+      "legend": {
+        "title": "Depth (size shows magnitude)",
+        "items": [
+          {
+            "label": "Shallow, under 70 km",
+            "symbol": {
+              "type": "circle",
+              "color": "#ffd23f",
+              "radius": 6,
+              "outlineColor": "#14161a",
+              "outlineWidth": 1
+            }
+          },
+          {
+            "label": "Intermediate, 70–300 km",
+            "symbol": {
+              "type": "circle",
+              "color": "#ff7a1a",
+              "radius": 6,
+              "outlineColor": "#14161a",
+              "outlineWidth": 1
+            }
+          },
+          {
+            "label": "Deep, over 300 km",
+            "symbol": {
+              "type": "circle",
+              "color": "#e0115f",
+              "radius": 6,
+              "outlineColor": "#14161a",
+              "outlineWidth": 1
+            }
+          }
+        ]
+      },
+      "popup": {
+        "title": "M{mag}, {place}",
+        "fields": [
+          {
+            "field": "eventTime",
+            "label": "Time",
+            "type": "date",
+            "format": {
+              "dateStyle": "medium",
+              "timeStyle": "short"
+            }
+          },
+          {
+            "field": "mag",
+            "label": "Magnitude",
+            "type": "number",
+            "format": {
+              "digits": 1
+            }
+          },
+          {
+            "field": "magType",
+            "label": "Magnitude type"
+          },
+          {
+            "field": "depth",
+            "label": "Depth (km)",
+            "type": "number",
+            "format": {
+              "digits": 1
+            }
+          },
+          {
+            "field": "felt",
+            "label": "Felt reports",
+            "type": "number",
+            "format": {
+              "digits": 0
+            }
+          },
+          {
+            "field": "alert",
+            "label": "PAGER alert"
+          },
+          {
+            "field": "url",
+            "label": "USGS event page",
+            "type": "url"
+          }
+        ]
       }
     }
   ],
@@ -292,16 +525,23 @@
     {
       "id": "search",
       "type": "search",
-      "placement": { "type": "map-control", "position": "top-left", "order": 0 },
+      "placement": {
+        "type": "map-control",
+        "position": "top-left",
+        "order": 0
+      },
       "config": {
         "sources": [
-          { "type": "arcgis-geocoder", "title": "Addresses" },
           {
             "type": "layer",
-            "title": "States",
-            "layerId": "states",
-            "searchFields": ["STATE_NAME"],
-            "displayField": "STATE_NAME"
+            "title": "Volcanoes",
+            "layerId": "volcanoes",
+            "searchFields": ["NAME"],
+            "displayField": "NAME"
+          },
+          {
+            "type": "arcgis-geocoder",
+            "title": "Places"
           }
         ]
       }
@@ -309,235 +549,431 @@
     {
       "id": "zoom",
       "type": "zoom",
-      "placement": { "type": "map-control", "position": "top-right", "order": 0 },
-      "config": { "showCompass": true }
+      "placement": {
+        "type": "map-control",
+        "position": "top-right",
+        "order": 0
+      },
+      "config": {
+        "showCompass": true
+      }
     },
     {
       "id": "home",
       "type": "home",
-      "placement": { "type": "map-control", "position": "top-right", "order": 1 }
+      "placement": {
+        "type": "map-control",
+        "position": "top-right",
+        "order": 1
+      }
     },
     {
       "id": "locate",
       "type": "locate",
-      "placement": { "type": "map-control", "position": "top-right", "order": 2 }
+      "placement": {
+        "type": "map-control",
+        "position": "top-right",
+        "order": 2
+      }
+    },
+    {
+      "id": "measure-control",
+      "type": "measure",
+      "placement": {
+        "type": "map-control",
+        "position": "top-right",
+        "order": 3
+      },
+      "config": {
+        "tools": ["distance", "area"]
+      }
     },
     {
       "id": "scale",
       "type": "scale-bar",
-      "placement": { "type": "map-control", "position": "bottom-left", "order": 0 }
+      "placement": {
+        "type": "map-control",
+        "position": "bottom-left",
+        "order": 0
+      }
     },
     {
       "id": "coords",
       "type": "coordinates",
-      "placement": { "type": "map-control", "position": "bottom-left", "order": 1 }
+      "placement": {
+        "type": "map-control",
+        "position": "bottom-left",
+        "order": 1
+      }
+    },
+    {
+      "id": "overview",
+      "type": "overview-map",
+      "placement": {
+        "type": "map-control",
+        "position": "bottom-right",
+        "order": 0
+      }
     },
     {
       "id": "layers",
       "type": "layer-list",
-      "placement": { "type": "panel", "order": 0, "openOnStart": true }
+      "placement": {
+        "type": "panel",
+        "order": 0,
+        "openOnStart": false
+      }
     },
-    { "id": "legend", "type": "legend", "placement": { "type": "panel", "order": 1 } },
-    { "id": "basemaps", "type": "basemap-gallery", "placement": { "type": "panel", "order": 2 } },
     {
-      "id": "bookmarks",
-      "type": "bookmarks",
-      "placement": { "type": "panel", "order": 3 },
+      "id": "legend",
+      "type": "legend",
+      "placement": {
+        "type": "panel",
+        "order": 1
+      }
+    },
+    {
+      "id": "time",
+      "type": "time-slider",
+      "placement": {
+        "type": "panel",
+        "order": 2
+      },
       "config": {
-        "bookmarks": [
-          { "id": "west", "title": "West coast", "bounds": [-125, 32, -114, 49] },
-          { "id": "northeast", "title": "Northeast", "bounds": [-80, 38, -67, 47.5] },
-          { "id": "texas", "title": "Texas", "bounds": [-106.7, 25.8, -93.5, 36.5] }
+        "layers": [
+          {
+            "layerId": "quakes"
+          }
+        ],
+        "interval": {
+          "value": 1,
+          "unit": "weeks"
+        },
+        "mode": "cumulative",
+        "playSpeed": 900
+      }
+    },
+    {
+      "id": "summary",
+      "type": "info-summary",
+      "title": "In view",
+      "placement": {
+        "type": "panel",
+        "order": 3
+      },
+      "config": {
+        "layers": [
+          {
+            "layerId": "quakes",
+            "featureTitle": "M{mag}, {place}"
+          },
+          {
+            "layerId": "volcanoes",
+            "featureTitle": "{NAME}",
+            "fields": ["COUNTRY"]
+          }
+        ],
+        "maxFeatures": 25
+      }
+    },
+    {
+      "id": "charts",
+      "type": "chart",
+      "placement": {
+        "type": "panel",
+        "order": 4
+      },
+      "config": {
+        "charts": [
+          {
+            "title": "Volcanoes by country",
+            "layerId": "volcanoes",
+            "categoryField": "COUNTRY",
+            "type": "bar",
+            "maxEntries": 12,
+            "showValues": true
+          },
+          {
+            "title": "Volcano types",
+            "layerId": "volcanoes",
+            "categoryField": "MORPHOLOGY",
+            "type": "pie",
+            "maxEntries": 8
+          },
+          {
+            "title": "Strongest earthquakes in view",
+            "layerId": "quakes",
+            "mode": "feature",
+            "labelField": "place",
+            "valueFields": ["mag"],
+            "type": "bar",
+            "maxEntries": 10
+          }
         ]
       }
     },
     {
-      "id": "about",
-      "type": "about",
-      "placement": { "type": "panel", "order": 4 },
-      "config": {
-        "content": "<p>This demo shows the <strong>GisBuilder</strong> viewer: a configuration-driven MapLibre application with pluggable widgets.</p><p>Migrated ArcGIS Web AppBuilder apps produce this same kind of <code>app.json</code>.</p>"
-      }
-    },
-    { "id": "add-data", "type": "add-data", "placement": { "type": "panel", "order": 5 } },
-    { "id": "measure", "type": "measure", "placement": { "type": "panel", "order": 6 } },
-    {
-      "id": "measure-control",
-      "type": "measure",
-      "placement": { "type": "map-control", "position": "top-right", "order": 3 },
-      "config": { "tools": ["distance", "area"] }
-    },
-    { "id": "print", "type": "print", "placement": { "type": "panel", "order": 7 } },
-    { "id": "attribute-table", "type": "attribute-table", "placement": { "type": "dock" } },
-    { "id": "edit", "type": "edit", "placement": { "type": "panel", "order": 8 } },
-    {
       "id": "query",
       "type": "query",
-      "placement": { "type": "panel", "order": 9 },
+      "placement": {
+        "type": "panel",
+        "order": 5
+      },
       "config": {
         "queries": [
           {
-            "id": "states-by-name",
-            "title": "States by name",
-            "layerId": "states",
-            "where": "{name}",
-            "parameters": [
-              {
-                "type": "string",
-                "name": "name",
-                "label": "State name",
-                "field": "STATE_NAME",
-                "operators": ["contains", "starts-with", "is"],
-                "placeholder": "e.g. new"
-              }
-            ],
-            "resultTitle": "{STATE_NAME} ({STATE_ABBR})",
-            "resultFields": ["POP2007", "MED_AGE"]
-          },
-          {
-            "id": "states-by-population",
-            "title": "States by population",
-            "description": "Population (2007) and an optional search area.",
-            "layerId": "states",
-            "where": "{population} AND {age}",
+            "id": "quakes-by-magnitude",
+            "title": "Earthquakes by magnitude",
+            "layerId": "quakes",
+            "where": "{mag} AND {depth}",
             "parameters": [
               {
                 "type": "number",
-                "name": "population",
-                "label": "Population",
-                "field": "POP2007",
-                "operators": ["gt", "lt", "between"],
-                "defaultValue": 5000000,
-                "defaultValueTo": 20000000,
-                "step": 100000
+                "name": "mag",
+                "label": "Magnitude",
+                "field": "mag",
+                "operators": ["gt", "between"],
+                "defaultValue": 5,
+                "step": 0.1
               },
               {
                 "type": "number",
-                "name": "age",
-                "label": "Median age below",
-                "field": "MED_AGE",
+                "name": "depth",
+                "label": "Depth below (km)",
+                "field": "depth",
                 "operators": ["lt"],
                 "required": false
               }
             ],
             "spatialFilters": ["extent", "shape"],
-            "resultTitle": "{STATE_NAME}",
-            "resultFields": ["POP2007", "SQMI"]
+            "resultTitle": "M{mag}, {place}",
+            "resultFields": ["eventTime", "depth"]
           },
           {
-            "id": "states-by-abbreviation",
-            "title": "States by abbreviation",
-            "layerId": "states",
-            "where": "{abbr}",
+            "id": "volcanoes-by-country",
+            "title": "Volcanoes of a country",
+            "layerId": "volcanoes",
+            "where": "{country}",
             "parameters": [
               {
                 "type": "list",
-                "name": "abbr",
-                "label": "States",
-                "field": "STATE_ABBR",
-                "source": "unique",
-                "multiple": true
+                "name": "country",
+                "label": "Country",
+                "field": "COUNTRY",
+                "source": "unique"
               }
             ],
-            "resultTitle": "{STATE_NAME}"
+            "resultTitle": "{NAME}",
+            "resultFields": ["ELEVATION", "MORPHOLOGY"]
           },
           {
-            "id": "counties-of-state",
-            "title": "Counties of a state",
-            "layerId": "census-map-service",
-            "sublayer": 2,
-            "where": "{state}",
-            "parameters": [
-              { "type": "list", "name": "state", "label": "State", "field": "STATE_NAME", "source": "unique" }
-            ],
-            "outFields": ["NAME", "STATE_NAME", "POP2007"],
-            "resultTitle": "{NAME} County",
-            "resultFields": ["POP2007"],
-            "maxResults": 300
-          },
-          {
-            "id": "large-cities",
-            "title": "Large cities",
-            "description": "Client-side query on a GeoJSON layer.",
-            "layerId": "cities",
-            "where": "{pop}",
+            "id": "high-volcanoes",
+            "title": "Volcanoes by elevation",
+            "layerId": "volcanoes",
+            "where": "{elevation}",
             "parameters": [
               {
                 "type": "number",
-                "name": "pop",
-                "label": "Population over",
-                "field": "pop",
-                "operators": ["gt"],
-                "defaultValue": 1000000
+                "name": "elevation",
+                "label": "Elevation (m)",
+                "field": "ELEVATION",
+                "operators": ["gt", "between"],
+                "defaultValue": 5000,
+                "step": 100
               }
             ],
-            "resultTitle": "{name}",
-            "resultFields": ["pop"]
+            "resultTitle": "{NAME}",
+            "resultFields": ["COUNTRY", "ELEVATION"]
           }
-        ],
-        "highlightColor": "#f97316"
+        ]
       }
     },
     {
       "id": "filter",
       "type": "filter",
-      "placement": { "type": "panel", "order": 10 },
+      "placement": {
+        "type": "panel",
+        "order": 6
+      },
       "config": {
         "filters": [
           {
-            "id": "populous-states",
-            "title": "Populous states",
-            "description": "More than 5 million people",
-            "layerId": "states",
-            "where": "POP2007 > 5000000"
+            "id": "strong",
+            "title": "Magnitude 5 and above",
+            "layerId": "quakes",
+            "where": "mag >= 5"
           },
           {
-            "id": "young-states",
-            "title": "Young states",
-            "layerId": "states",
-            "where": "{age}",
-            "parameters": [
-              {
-                "type": "number",
-                "name": "age",
-                "label": "Median age below",
-                "field": "MED_AGE",
-                "operators": ["lt"],
-                "defaultValue": 36
-              }
-            ]
+            "id": "felt",
+            "title": "Felt by people",
+            "description": "At least one felt report",
+            "layerId": "quakes",
+            "where": "felt > 0"
           },
           {
-            "id": "counties-of-state",
-            "title": "Counties of one state",
-            "layerId": "census-map-service",
-            "sublayer": 2,
-            "where": "{state}",
-            "parameters": [
-              { "type": "list", "name": "state", "label": "State", "field": "STATE_NAME", "source": "unique" }
-            ]
+            "id": "tsunami",
+            "title": "Tsunami flag",
+            "description": "Large ocean events flagged by USGS",
+            "layerId": "quakes",
+            "where": "tsunami = 1"
           },
           {
-            "id": "big-cities",
-            "title": "Cities over 2 million",
-            "layerId": "cities",
-            "where": "pop > 2000000"
+            "id": "strato",
+            "title": "Stratovolcanoes",
+            "layerId": "volcanoes",
+            "where": "MORPHOLOGY = 'Stratovolcano'"
           }
         ]
       }
     },
-    { "id": "select", "type": "select", "placement": { "type": "panel", "order": 11 } },
-    { "id": "draw", "type": "draw", "placement": { "type": "panel", "order": 12 } },
+    {
+      "id": "near-me",
+      "type": "near-me",
+      "placement": {
+        "type": "panel",
+        "order": 7
+      },
+      "config": {
+        "layers": [
+          {
+            "layerId": "volcanoes"
+          },
+          {
+            "layerId": "quakes",
+            "resultTitle": "M{mag}, {place}"
+          }
+        ],
+        "unit": "kilometers",
+        "defaultDistance": 200,
+        "maxDistance": 1000
+      }
+    },
+    {
+      "id": "select",
+      "type": "select",
+      "placement": {
+        "type": "panel",
+        "order": 8
+      }
+    },
+    {
+      "id": "bookmarks",
+      "type": "bookmarks",
+      "placement": {
+        "type": "panel",
+        "order": 9
+      },
+      "config": {
+        "bookmarks": [
+          {
+            "id": "japan",
+            "title": "Japan Trench",
+            "bounds": [128, 30, 147, 46]
+          },
+          {
+            "id": "indonesia",
+            "title": "Sunda Arc, Indonesia",
+            "bounds": [94, -12, 128, 8]
+          },
+          {
+            "id": "andes",
+            "title": "Andes",
+            "bounds": [-82, -45, -60, 5]
+          },
+          {
+            "id": "alaska",
+            "title": "Alaska and the Aleutians",
+            "bounds": [-190, 48, -140, 64]
+          },
+          {
+            "id": "iceland",
+            "title": "Iceland",
+            "bounds": [-25, 62.8, -12.5, 67]
+          },
+          {
+            "id": "mediterranean",
+            "title": "Mediterranean",
+            "bounds": [-6, 30, 38, 46]
+          }
+        ]
+      }
+    },
+    {
+      "id": "basemaps",
+      "type": "basemap-gallery",
+      "placement": {
+        "type": "panel",
+        "order": 10
+      }
+    },
+    {
+      "id": "measure",
+      "type": "measure",
+      "placement": {
+        "type": "panel",
+        "order": 11
+      }
+    },
+    {
+      "id": "draw",
+      "type": "draw",
+      "placement": {
+        "type": "panel",
+        "order": 12
+      }
+    },
     {
       "id": "swipe",
       "type": "swipe",
-      "placement": { "type": "panel", "order": 13 },
-      "config": { "defaultLayerIds": ["states"] }
+      "placement": {
+        "type": "panel",
+        "order": 13
+      },
+      "config": {
+        "defaultLayerIds": ["quakes"]
+      }
     },
     {
-      "id": "overview",
-      "type": "overview-map",
-      "placement": { "type": "map-control", "position": "bottom-right", "order": 0 }
+      "id": "add-data",
+      "type": "add-data",
+      "placement": {
+        "type": "panel",
+        "order": 14
+      }
+    },
+    {
+      "id": "print",
+      "type": "print",
+      "placement": {
+        "type": "panel",
+        "order": 15
+      }
+    },
+    {
+      "id": "share",
+      "type": "share",
+      "placement": {
+        "type": "panel",
+        "order": 16
+      }
+    },
+    {
+      "id": "about",
+      "type": "about",
+      "placement": {
+        "type": "panel",
+        "order": 17
+      },
+      "config": {
+        "content": "<p><strong>Restless Earth</strong> is the GisBuilder demo: one <code>app.json</code> that the viewer turns into a complete map app.</p><p>Earthquakes come live from the <a href=\"https://earthquake.usgs.gov/\">USGS</a> through ArcGIS Living Atlas: every event of the past week and the larger ones of the weeks before. Volcanoes, significant historical earthquakes and plate boundaries come from <a href=\"https://www.ngdc.noaa.gov/hazard/\">NOAA NCEI</a> and the Smithsonian Global Volcanism Program.</p><p>Try the time slider, the charts, or switch the layout with <code>?layoutTheme=launchpad</code>.</p>"
+      }
+    },
+    {
+      "id": "attribute-table",
+      "type": "attribute-table",
+      "placement": {
+        "type": "dock"
+      }
     }
   ]
 }

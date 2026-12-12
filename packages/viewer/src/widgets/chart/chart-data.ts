@@ -1,6 +1,6 @@
 import type { Chart, ChartStatistic } from '@ignaciofagian/gisbuilder-config';
 import { combineWhere } from '@/core/layers/filters';
-import { arcgisRequest, getFeatureLayerInfo, type FieldInfo } from '@/lib/arcgis-rest';
+import { arcgisRequest, envelopeParams, getFeatureLayerInfo, type FieldInfo } from '@/lib/arcgis-rest';
 import type { BoundingBox } from '@/lib/geometry';
 import { queryLayerFeatures, resolveQueryableSource, type LayerTarget } from '@/lib/layer-features';
 import { trimTrailingSlash } from '@/lib/url';
@@ -167,21 +167,6 @@ function applyDomain(
   return labels.map((label) => names.get(label) ?? label);
 }
 
-function envelope([west, south, east, north]: BoundingBox): Record<string, string> {
-  return {
-    geometry: JSON.stringify({
-      xmin: west,
-      ymin: south,
-      xmax: east,
-      ymax: north,
-      spatialReference: { wkid: 4326 },
-    }),
-    geometryType: 'esriGeometryEnvelope',
-    inSR: '4326',
-    spatialRel: 'esriSpatialRelIntersects',
-  };
-}
-
 const ESRI_STATISTICS: Record<ChartStatistic, string> = {
   count: 'count',
   sum: 'sum',
@@ -214,7 +199,7 @@ async function serverStatistics(
       outStatistics: JSON.stringify(statistics),
       ...grouped,
       returnGeometry: false,
-      ...(bbox ? envelope(bbox) : {}),
+      ...envelopeParams(bbox),
     },
     signal,
   );
@@ -271,7 +256,7 @@ export async function loadChartData(
         outFields: outFields.join(','),
         returnGeometry: false,
         resultRecordCount: Math.min(info.maxRecordCount ?? MAX_CHART_FEATURES, MAX_CHART_FEATURES),
-        ...(bbox ? envelope(bbox) : {}),
+        ...envelopeParams(bbox),
       },
       signal,
     );

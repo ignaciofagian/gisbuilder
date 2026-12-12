@@ -127,6 +127,17 @@
   .maplibregl-ctrl-scale {
     @apply border-foreground/60 bg-background/80 text-foreground;
   }
+  .maplibregl-ctrl.maplibregl-ctrl-attrib,
+  .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact {
+    @apply bg-background/80 text-foreground;
+  }
+  .maplibregl-ctrl-attrib a {
+    @apply text-foreground;
+  }
+  /* MapLibre draws the compact attribution button as a dark icon. */
+  .dark .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
 }
 
 /*

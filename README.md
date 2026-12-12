@@ -10,7 +10,7 @@ An application is described by a single, validated configuration file, `app.json
 GisBuilder is designed as a modern successor to configuration-driven map application builders such as ArcGIS Web AppBuilder. Existing Web AppBuilder applications can be migrated with [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder).
 
 <p align="center">
-  <img src="docs/images/viewer.webp" alt="The GisBuilder viewer with a nested layer list, per-layer legends and a map service drawn with a custom class-breaks renderer" width="900">
+  <img src="docs/images/viewer.webp" alt="Restless Earth, the GisBuilder demo: live earthquakes sized by magnitude and colored by depth, volcanoes and plate boundaries around the Pacific, in dark mode" width="900">
 </p>
 
 <p align="center">
@@ -59,21 +59,33 @@ GisBuilder is designed as a modern successor to configuration-driven map applica
 
 ## Screenshots
 
+Every screenshot shows Restless Earth, the demo app in [`packages/viewer/public/app.json`](packages/viewer/public/app.json). It is one configuration file built on public services: live earthquakes from the USGS, volcanoes from the Smithsonian Global Volcanism Program, and plate boundaries and historical earthquakes from NOAA. Run `pnpm dev` to open it.
+
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/builder.webp" alt="The builder editing a layer next to a live preview of the viewer">
-      <p><strong>Builder.</strong> Layers, basemaps, widgets and theme are edited in forms next to a live preview of the real viewer.</p>
+      <img src="docs/images/builder.webp" alt="The builder showing the layout and color settings next to a live preview of the demo app">
+      <p><strong>Builder.</strong> Layers, basemaps, widgets, layout and colors are edited in forms next to a live preview of the real viewer.</p>
     </td>
     <td width="50%">
-      <img src="docs/images/attribute-table.webp" alt="The attribute table docked under the map, listing the features of a layer">
-      <p><strong>Attribute table.</strong> Sorting, search, map-extent filtering, CSV export and server-side paging for large ArcGIS layers.</p>
+      <img src="docs/images/attribute-table.webp" alt="Earthquakes around Japan with a popup open and the attribute table limited to the map extent">
+      <p><strong>Popups and attribute table.</strong> Formatted popups, and a table with sorting, search, map-extent filtering, CSV export and server-side paging.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/charts.webp" alt="The Andes in light mode with the side panel layout and a chart of volcanoes by country">
+      <p><strong>Charts.</strong> Counts and statistics by category that follow the map extent, here in light mode with the side panel layout.</p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/time-slider.webp" alt="Indonesia over imagery with the time slider playing the earthquakes of the past weeks">
+      <p><strong>Time slider.</strong> Plays time-aware ArcGIS layers step by step, over imagery with the floating windows layout.</p>
     </td>
   </tr>
   <tr>
     <td colspan="2">
-      <img src="docs/images/viewer-dark.webp" alt="The viewer in dark mode with the dock bar layout and a floating legend over imagery">
-      <p><strong>Layouts and color modes.</strong> The same app in the <code>dart</code> layout, in dark mode, over an imagery basemap. Five layout themes cover the common web GIS arrangements.</p>
+      <img src="docs/images/layouts.webp" alt="The same app in four layouts: side panel, floating windows, header icons and side tabs">
+      <p><strong>Layouts.</strong> The same app in four of the six layout themes, which reproduce the Web AppBuilder themes: side panel (Foldable), floating windows (Launchpad), header icons (Jewelry Box) and side tabs (Tab). Switch them in the builder or with <code>?layoutTheme=</code>.</p>
     </td>
   </tr>
 </table>
