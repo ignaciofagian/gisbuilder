@@ -8,6 +8,7 @@ import { LayerManager } from '../layers/layer-manager';
 import type { LayerAdapterRegistry } from '../layers/registry';
 import type { ViewerStore } from '../store/viewer-store';
 import { carryOverOperationalContent, resolveBasemapStyle } from './basemap';
+import { viewFromUrl } from './url-view';
 import { ImageRegistry } from './image-registry';
 
 export interface MapControllerOptions {
@@ -19,6 +20,8 @@ export interface MapControllerOptions {
   onError?: (message: string) => void;
   /** The viewer's i18n instance, for MapLibre's built-in UI strings and user-facing errors. */
   i18n: I18n;
+  /** Ignore `?center=`/`?zoom=`/`?extent=` in the page URL (e.g. inside the builder preview). */
+  ignoreUrlView?: boolean;
 }
 
 const FIT_PADDING = 24;
@@ -78,7 +81,11 @@ export class MapController {
     const map = new maplibregl.Map({
       container,
       style,
-      ...initialViewOptions(config.map.initialView),
+      ...initialViewOptions(
+        options.ignoreUrlView
+          ? config.map.initialView
+          : (viewFromUrl(location.search) ?? config.map.initialView),
+      ),
       ...(config.map.minZoom !== undefined ? { minZoom: config.map.minZoom } : {}),
       ...(config.map.maxZoom !== undefined ? { maxZoom: config.map.maxZoom } : {}),
       attributionControl: { compact: true },
