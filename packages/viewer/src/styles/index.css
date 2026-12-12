@@ -91,8 +91,13 @@
   }
   html,
   body,
-  #root {
+  #root,
+  .gisbuilder-root {
     @apply h-full;
+  }
+  /* The lite viewer element fills the box the page gives it (the whole page by default). */
+  gisbuilder-app {
+    @apply block h-full;
   }
   body {
     @apply bg-background text-foreground antialiased;

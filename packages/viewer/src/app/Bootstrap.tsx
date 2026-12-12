@@ -24,10 +24,23 @@ export interface BootstrapProps {
   widgets: WidgetRegistry;
   layerAdapters: LayerAdapterRegistry;
   layoutThemes: LayoutThemeRegistry;
+  /**
+   * Where the app config comes from. By default `./app.json`, or the
+   * same-origin `?config=` URL of the page.
+   */
+  loadConfig?: (signal: AbortSignal) => Promise<AppConfig>;
 }
 
+const loadPageConfig = (signal: AbortSignal): Promise<AppConfig> =>
+  loadAppConfig(resolveConfigUrl(window.location), signal);
+
 /** Loads and validates the app config, then renders the viewer. */
-export function Bootstrap({ widgets, layerAdapters, layoutThemes }: BootstrapProps) {
+export function Bootstrap({
+  widgets,
+  layerAdapters,
+  layoutThemes,
+  loadConfig = loadPageConfig,
+}: BootstrapProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   // UI language before the config is known (URL, browser); refined once it is loaded.
   const [i18n] = useState(() => createViewerI18n(initialLocale()));
@@ -37,7 +50,7 @@ export function Bootstrap({ widgets, layerAdapters, layoutThemes }: BootstrapPro
     const controller = new AbortController();
     const load = async (): Promise<void> => {
       try {
-        const config = await loadAppConfig(resolveConfigUrl(window.location), controller.signal);
+        const config = await loadConfig(controller.signal);
         await configureViewerI18n(i18n, config, widgets);
         if (controller.signal.aborted) return;
         applyDocumentLocale(i18n.language);
@@ -54,7 +67,7 @@ export function Bootstrap({ widgets, layerAdapters, layoutThemes }: BootstrapPro
     };
     void load();
     return () => controller.abort();
-  }, [i18n, widgets]);
+  }, [i18n, widgets, loadConfig]);
 
   return (
     <ViewerI18nProvider i18n={i18n}>
