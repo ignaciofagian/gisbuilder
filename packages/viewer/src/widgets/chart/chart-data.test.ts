@@ -1,7 +1,7 @@
 import { ChartSchema, type ChartInput } from '@ignaciofagian/gisbuilder-config';
 import { describe, expect, it } from 'vitest';
-import { aggregateRows, combine, finishChartData, rowValue } from './chart-data';
-import { niceCeiling, valueDomain } from './ChartView';
+import { aggregateRows, combine, dateLabel, displayLabels, finishChartData, rowValue } from './chart-data';
+import { labelStride, niceCeiling, valueDomain } from './ChartView';
 
 const chart = (input: Omit<ChartInput, 'title' | 'layerId'>) =>
   ChartSchema.parse({ title: 'T', layerId: 'l', ...input });
@@ -91,5 +91,34 @@ describe('chart schema', () => {
     expect(messages({ mode: 'category', categoryField: 'A', statistic: 'sum' })).toEqual(['valueFields']);
     expect(messages({ mode: 'feature', valueFields: ['A'] })).toEqual(['labelField']);
     expect(messages({ mode: 'field', valueFields: ['A'] })).toBeUndefined();
+  });
+});
+
+describe('chart labels', () => {
+  it('shows dates instead of timestamps, in an order that sorts as text', () => {
+    expect(dateLabel(String(Date.UTC(2020, 0, 24)))).toBe('2020-01-24');
+    expect(dateLabel(String(Date.UTC(2020, 0, 24, 13, 5)))).toBe('2020-01-24 13:05');
+    expect(dateLabel('')).toBe('');
+    const fields = [{ name: 'DATA_DATE', type: 'esriFieldTypeDate' }];
+    expect(displayLabels([String(Date.UTC(2021, 5, 1))], fields, 'data_date')).toEqual(['2021-06-01']);
+  });
+
+  it('shows the names of coded values', () => {
+    const fields = [
+      {
+        name: 'KIND',
+        type: 'esriFieldTypeInteger',
+        domain: { type: 'codedValue' as const, name: 'Kinds', codedValues: [{ code: 1, name: 'School' }] },
+      },
+    ];
+    expect(displayLabels(['1', '2'], fields, 'KIND')).toEqual(['School', '2']);
+  });
+});
+
+describe('axis labels', () => {
+  it('draws every label of short series and spaces out long ones', () => {
+    expect(labelStride(10, 300)).toBe(1);
+    expect(labelStride(900, 300)).toBe(36);
+    expect(labelStride(0, 300)).toBe(1);
   });
 });

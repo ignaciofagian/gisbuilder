@@ -1,47 +1,18 @@
 import type { Chart, ChartWidgetConfig } from '@ignaciofagian/gisbuilder-config';
 import { LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react';
-import type { LngLatBounds } from 'maplibre-gl';
 import { useEffect, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLayers, useMap } from '@/core/context';
+import { useLayers } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import { combineWhere } from '@/core/layers/filters';
 import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
+import { useMapExtent } from '@/core/map/use-map-extent';
 import type { WidgetProps } from '@/core/widgets/types';
-import { debounce, errorMessage, isAbortError } from '@/lib/async';
+import { errorMessage, isAbortError } from '@/lib/async';
 import type { BoundingBox } from '@/lib/geometry';
 import { targetFields, type LayerTarget } from '@/lib/layer-features';
 import { loadChartData, seriesFields, type ChartData } from './chart-data';
 import { CHART_PALETTE, ChartView } from './ChartView';
-
-const SETTLE_MS = 400;
-
-function toBbox(bounds: LngLatBounds): BoundingBox {
-  const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
-  return [
-    clamp(bounds.getWest(), 180),
-    clamp(bounds.getSouth(), 90),
-    clamp(bounds.getEast(), 180),
-    clamp(bounds.getNorth(), 90),
-  ];
-}
-
-/** The map extent, updated once the map settles after moving. `null` when not `enabled`. */
-function useMapExtent(enabled: boolean): BoundingBox | null {
-  const map = useMap();
-  const [bbox, setBbox] = useState<BoundingBox>(() => toBbox(map.getBounds()));
-  useEffect(() => {
-    if (!enabled) return;
-    const update = debounce(() => setBbox(toBbox(map.getBounds())), SETTLE_MS);
-    update();
-    map.on('moveend', update);
-    return () => {
-      update.cancel();
-      map.off('moveend', update);
-    };
-  }, [map, enabled]);
-  return enabled ? bbox : null;
-}
 
 type Loaded = { key: string; data?: ChartData; error?: string; aliases?: ReadonlyMap<string, string> };
 
@@ -156,7 +127,7 @@ function Note({ children, warning = false }: { children: string; warning?: boole
   );
 }
 
-export default function ChartWidget({ config }: WidgetProps<ChartWidgetConfig>) {
+export default function ChartWidget({ config, instance }: WidgetProps<ChartWidgetConfig>) {
   const { t } = useWidgetTranslation();
   const [selected, setSelected] = useState(0);
   const index = Math.min(selected, config.charts.length - 1);
@@ -178,7 +149,8 @@ export default function ChartWidget({ config }: WidgetProps<ChartWidgetConfig>) 
           </SelectContent>
         </Select>
       ) : (
-        <h3 className="text-sm font-medium">{chart.title}</h3>
+        // The panel or card already shows the widget title: do not repeat it.
+        chart.title !== instance.title && <h3 className="text-sm font-medium">{chart.title}</h3>
       )}
       <ChartPanel key={index} chart={chart} scope={config.scope} />
     </div>
