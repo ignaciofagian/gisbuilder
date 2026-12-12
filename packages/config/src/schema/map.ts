@@ -96,6 +96,10 @@ export const MapConfigSchema = z
   .refine((map) => map.basemaps.some((basemap) => basemap.id === map.activeBasemapId), {
     message: '"activeBasemapId" must reference one of the configured basemaps',
     path: ['activeBasemapId'],
+  })
+  .refine((map) => map.minZoom === undefined || map.maxZoom === undefined || map.minZoom <= map.maxZoom, {
+    message: '"minZoom" must not be greater than "maxZoom"',
+    path: ['minZoom'],
   });
 
 export type Basemap = z.infer<typeof BasemapSchema>;

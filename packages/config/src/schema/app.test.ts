@@ -34,6 +34,15 @@ describe('parseAppConfig', () => {
     expect(result.data.map.glyphs).toContain('{fontstack}');
   });
 
+  it('rejects a minimum zoom above the maximum', () => {
+    const config = minimalConfig();
+    config.map.minZoom = 15;
+    config.map.maxZoom = 10;
+    expect(parseAppConfig(config).success).toBe(false);
+    config.map.maxZoom = 15;
+    expect(parseAppConfig(config).success).toBe(true);
+  });
+
   it('rejects an active basemap that does not exist', () => {
     const config = minimalConfig();
     config.map.activeBasemapId = 'missing';
