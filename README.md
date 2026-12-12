@@ -188,7 +188,10 @@ Lite contains the viewer only. The builder, the server and the Web AppBuilder co
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rivers</title>
-    <script type="module" src="/gisbuilder/0.1.0/gisbuilder.js"></script>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
+    ></script>
   </head>
   <body style="margin: 0; height: 100vh">
     <gisbuilder-app src="./app.json"></gisbuilder-app>
@@ -201,7 +204,7 @@ Without `src`, the element loads `./app.json` next to the page. The configuratio
 **From JavaScript**
 
 ```js
-import { mount } from '/gisbuilder/0.1.0/gisbuilder.js';
+import { mount } from 'https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
 
 const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
 // Later: viewer.unmount();
@@ -215,13 +218,15 @@ const viewer = mount(document.getElementById('map'), { config: './maps/rivers.js
 - Widgets such as print, drawing, editing, data import and the attribute table are downloaded only when they are opened.
 - Configurations written for older versions are upgraded on load, as in the full viewer.
 
-**Building and hosting**
+**Hosting**
+
+Lite is published on npm as `@ignaciofagian/gisbuilder-viewer`, so jsDelivr and unpkg serve it without any setup. To host it yourself, build it:
 
 ```sh
 pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite
 ```
 
-The files are written to `packages/viewer/dist-lite/`. Serve that folder as it is, from your site or a CDN, and pin the version in the URL so that published pages do not change when a new version is released.
+The files are written to `packages/viewer/dist-lite/`. Serve that folder as it is. Either way, pin the version in the URL so that published pages do not change when a new version is released.
 
 The viewer owns the page it runs in: it sets the theme, colors and language on the document. To place a map inside a page with other content, load the Lite page in an `<iframe>`.
 

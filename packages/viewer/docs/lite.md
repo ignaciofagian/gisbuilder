@@ -18,7 +18,10 @@ converter are not part of it.
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rivers</title>
-    <script type="module" src="https://cdn.example.com/gisbuilder/0.1.0/gisbuilder.js"></script>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js"
+    ></script>
   </head>
   <body style="margin: 0; height: 100vh">
     <gisbuilder-app src="./app.json"></gisbuilder-app>
@@ -47,7 +50,7 @@ be sent or hosted anywhere:
 ```html
 <div id="map" style="height: 100vh"></div>
 <script type="module">
-  import { mount } from 'https://cdn.example.com/gisbuilder/0.1.0/gisbuilder.js';
+  import { mount } from 'https://cdn.jsdelivr.net/npm/@ignaciofagian/gisbuilder-viewer@0.1.0/gisbuilder.js';
 
   const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
   // Later: viewer.unmount();
@@ -97,6 +100,34 @@ reference each other by relative URLs. When the script comes from another
 origin, the server must send `Access-Control-Allow-Origin` (public CDNs such
 as jsDelivr and unpkg do). MapLibre then starts its worker through a blob URL:
 a Content Security Policy needs `worker-src blob:`.
+
+## Publishing
+
+`build:lite` also writes a `package.json`, the npm README (`lite-package/README.md`)
+and the license into `dist-lite/`, so the folder is the npm package
+`@ignaciofagian/gisbuilder-viewer`, with the version of `packages/viewer/package.json`.
+The workspace package itself stays private.
+
+To release a version:
+
+1. Set `version` in `packages/viewer/package.json` and commit it.
+2. Build and check the contents:
+
+   ```sh
+   pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite
+   npm pack ./packages/viewer/dist-lite --dry-run
+   ```
+
+3. Publish, signed in to npm (`npm login`):
+
+   ```sh
+   npm publish ./packages/viewer/dist-lite --access public
+   ```
+
+4. Tag the commit: `git tag viewer-v<version>`.
+
+A published version cannot be replaced: fix forward with a new version.
+jsDelivr and unpkg serve a version a few minutes after it is published.
 
 ## Size
 
