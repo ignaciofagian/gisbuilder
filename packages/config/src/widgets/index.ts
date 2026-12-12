@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { AccountWidgetConfigSchema } from './account.ts';
 import { AddDataWidgetConfigSchema } from './add-data.ts';
 import { AttributeTableWidgetConfigSchema } from './attribute-table.ts';
+import { ChartWidgetConfigSchema } from './chart.ts';
 import { DrawWidgetConfigSchema } from './draw.ts';
 import { EditWidgetConfigSchema } from './edit.ts';
 import { FilterWidgetConfigSchema } from './filter.ts';
@@ -12,6 +13,7 @@ import { QueryWidgetConfigSchema } from './query.ts';
 import { SearchWidgetConfigSchema } from './search.ts';
 import { SelectWidgetConfigSchema } from './select.ts';
 import { SwipeWidgetConfigSchema } from './swipe.ts';
+import { TimeSliderWidgetConfigSchema } from './time-slider.ts';
 import {
   AboutWidgetConfigSchema,
   BasemapGalleryWidgetConfigSchema,
@@ -32,6 +34,7 @@ import {
 export * from './account.ts';
 export * from './add-data.ts';
 export * from './attribute-table.ts';
+export * from './chart.ts';
 export * from './draw.ts';
 export * from './edit.ts';
 export * from './filter.ts';
@@ -43,6 +46,7 @@ export * from './search.ts';
 export * from './select.ts';
 export * from './simple-widgets.ts';
 export * from './swipe.ts';
+export * from './time-slider.ts';
 export * from './where-template.ts';
 
 /**
@@ -57,6 +61,7 @@ export const builtinWidgetConfigSchemas = {
   'attribute-table': AttributeTableWidgetConfigSchema,
   'basemap-gallery': BasemapGalleryWidgetConfigSchema,
   bookmarks: BookmarksWidgetConfigSchema,
+  chart: ChartWidgetConfigSchema,
   coordinates: CoordinatesWidgetConfigSchema,
   draw: DrawWidgetConfigSchema,
   edit: EditWidgetConfigSchema,
@@ -77,6 +82,7 @@ export const builtinWidgetConfigSchemas = {
   share: ShareWidgetConfigSchema,
   splash: SplashWidgetConfigSchema,
   swipe: SwipeWidgetConfigSchema,
+  'time-slider': TimeSliderWidgetConfigSchema,
   zoom: ZoomWidgetConfigSchema,
 } as const;
 
