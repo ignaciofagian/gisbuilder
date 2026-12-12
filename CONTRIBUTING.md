@@ -68,11 +68,25 @@ Pull requests are reviewed and merged by the maintainer. There is no automated C
 
 Versions follow [Semantic Versioning](https://semver.org/). While GisBuilder is 0.x, a minor version may include breaking changes, listed in the changelog.
 
+Every package shares one version, and a release covers all of them: the builder, the server, the configuration package and [GisBuilder Lite](packages/viewer/docs/lite.md) on npm. Its only tag is `vX.Y.Z`.
+
 1. Open a `chore(release): vX.Y.Z` pull request that moves the [changelog](CHANGELOG.md) entries from _Unreleased_ to the new version and updates the package versions.
-2. After it is merged, tag that commit on `main` and publish the GitHub release with the changelog section as its notes:
+2. After it is merged, build Lite from that commit on `main`, check it and publish it to npm, signed in with `npm login`:
 
    ```sh
    git switch main && git pull --ff-only
+   pnpm install --frozen-lockfile
+   pnpm --filter @ignaciofagian/gisbuilder-config build
+   pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite
+   npm publish ./packages/viewer/dist-lite --access public --dry-run
+   npm publish ./packages/viewer/dist-lite --access public
+   ```
+
+   The dry run lists the name, version and files. A published version cannot be replaced, so publish before tagging: if publishing fails, nothing is left to undo. jsDelivr and unpkg serve the version a few minutes later.
+
+3. Tag the same commit and publish the GitHub release with the changelog section as its notes:
+
+   ```sh
    git tag -a vX.Y.Z -m "GisBuilder X.Y.Z"
    git push origin vX.Y.Z
    gh release create vX.Y.Z --title "GisBuilder X.Y.Z" --notes-file <changelog-section>

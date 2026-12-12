@@ -108,23 +108,9 @@ and the license into `dist-lite/`, so the folder is the npm package
 `@ifagian/gisbuilder-viewer`, with the version of `packages/viewer/package.json`.
 The workspace package itself stays private.
 
-To release a version:
-
-1. Set `version` in `packages/viewer/package.json` and commit it.
-2. Build and check the contents:
-
-   ```sh
-   pnpm --filter @ignaciofagian/gisbuilder-viewer build:lite
-   npm pack ./packages/viewer/dist-lite --dry-run
-   ```
-
-3. Publish, signed in to npm (`npm login`):
-
-   ```sh
-   npm publish ./packages/viewer/dist-lite --access public
-   ```
-
-4. Tag the commit: `git tag viewer-v<version>`.
+Lite is published with every GisBuilder release, under the release version and
+its `vX.Y.Z` tag; there is no separate tag for the viewer. The steps are in
+[Releases](../../../CONTRIBUTING.md#releases).
 
 A published version cannot be replaced: fix forward with a new version.
 jsDelivr and unpkg serve a version a few minutes after it is published.
