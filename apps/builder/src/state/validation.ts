@@ -1,5 +1,6 @@
 import { AppConfigSchema, type AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import type { WidgetRegistry } from '@/core/widgets/registry';
+import { supportsPlacement } from '@/core/widgets/resolve';
 import type { Section } from '~/router';
 
 /** The builder section where a problem can be fixed. */
@@ -54,7 +55,7 @@ export function validateDocument(document: AppConfigInput, widgets: WidgetRegist
       add(['widgets', index, 'type'], `Unknown widget type "${instance.type}"`);
       return;
     }
-    if (!definition.placements.includes(instance.placement.type)) {
+    if (!supportsPlacement(definition, instance.placement.type)) {
       add(
         ['widgets', index, 'placement'],
         `${definition.title} cannot be placed in "${instance.placement.type}"`,
