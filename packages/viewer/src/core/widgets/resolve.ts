@@ -23,6 +23,18 @@ const ENGLISH_ERRORS: Record<ErrorKey, (values: Record<string, string>) => strin
 };
 
 /**
+ * Whether a widget can render in a placement. A `map-button` opens the widget
+ * in a panel of its own, so every widget that renders in a panel supports it.
+ */
+export function supportsPlacement(
+  definition: Pick<WidgetDefinition, 'placements'>,
+  placement: WidgetInstance['placement']['type'],
+): boolean {
+  if (definition.placements.includes(placement)) return true;
+  return placement === 'map-button' && definition.placements.includes('panel');
+}
+
+/**
  * Matches widget instances with their definitions and validates each
  * instance config against the widget's own schema. Problems are isolated to
  * the failing widget instead of breaking the whole app.
@@ -47,7 +59,7 @@ export function resolveWidgets(
       if (!definition) {
         return { status: 'error', instance, title, error: message('unknownType', { type: instance.type }) };
       }
-      if (!definition.placements.includes(instance.placement.type)) {
+      if (!supportsPlacement(definition, instance.placement.type)) {
         return {
           status: 'error',
           instance,
