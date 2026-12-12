@@ -6,12 +6,15 @@ import { type I18n, ViewerI18nProvider } from '../i18n';
 import { isAbortError } from '@/lib/async';
 import type { MapController } from '../map/map-controller';
 import type { IdentifiedFeature } from '../layers/types';
+import { CLICK_MARKER_RADIUS, ClickMarker } from './click-marker';
 import { PopupContent } from './PopupContent';
 import { findFreeShift, POPUP_MARGIN, sampleCoverage, tallestFreeHeight } from './popup-placement';
 import { SHOW_POPUP_EVENT, type ShowPopupData } from './show-popup';
 
 /** Height of the popup tip, in pixels. */
 const TIP_SIZE = 12;
+/** Gap between the clicked point and the tip, so the tip never sits on the marker or the feature clicked. */
+const POINT_OFFSET = CLICK_MARKER_RADIUS + 5;
 /** Smallest height the popup is capped to, however crowded the map is. */
 const MIN_POPUP_HEIGHT = 160;
 
@@ -23,6 +26,7 @@ export class PopupController {
   private popup: maplibregl.Popup | null = null;
   private pending: AbortController | null = null;
   private hoverFrame = 0;
+  private readonly marker: ClickMarker;
   private readonly layerTitles: ReadonlyMap<string, string>;
 
   private readonly controller: MapController;
@@ -32,9 +36,11 @@ export class PopupController {
     this.controller = controller;
     this.i18n = i18n;
     this.layerTitles = new Map(controller.config.layers.map((layer) => [layer.id, layer.title]));
+    this.marker = new ClickMarker(controller.map, i18n.getFixedT(null, 'core')('popup.loading'));
     controller.map.on('click', this.handleClick);
     controller.map.on('mousemove', this.handleMouseMove);
     controller.map.getContainer().addEventListener(SHOW_POPUP_EVENT, this.handleShowPopup);
+    controller.map.getContainer().addEventListener('keydown', this.handleKeyDown);
   }
 
   destroy(): void {
@@ -42,6 +48,7 @@ export class PopupController {
     map.off('click', this.handleClick);
     map.off('mousemove', this.handleMouseMove);
     map.getContainer().removeEventListener(SHOW_POPUP_EVENT, this.handleShowPopup);
+    map.getContainer().removeEventListener('keydown', this.handleKeyDown);
     cancelAnimationFrame(this.hoverFrame);
     this.pending?.abort();
     this.close();
@@ -49,10 +56,21 @@ export class PopupController {
 
   private readonly handleClick = async (event: MapMouseEvent): Promise<void> => {
     this.pending?.abort();
+    this.pending = null;
+    // An active map tool (measure, draw, edit...) owns the clicks.
+    if (this.controller.layers.identifySuspended()) {
+      this.close();
+      return;
+    }
     const request = new AbortController();
     this.pending = request;
+    // The previous popup goes at once: it describes another point, and could cover the new one.
+    this.close();
+    this.marker.loading(event.lngLat);
 
+    // Features drawn on the client show at once; server-side identify adds to them when it answers.
     const local = this.controller.layers.queryRenderedFeatures(event.point);
+    const shown = local.length > 0 ? this.open(event.lngLat, local, { loading: true }) : null;
     let remote: IdentifiedFeature[] = [];
     try {
       remote = await this.controller.layers.identify({
@@ -64,13 +82,20 @@ export class PopupController {
       if (!isAbortError(error)) console.warn('Identify failed', error);
     }
     if (request.signal.aborted) return;
+    this.pending = null;
 
-    const features = [...local, ...remote];
-    if (features.length === 0) {
+    if (shown) {
+      // Closed by the user while the server was answering: it stays closed.
+      if (this.popup !== shown.popup) return;
+      if (remote.length > 0) shown.update([...local, ...remote]);
+      this.marker.select(event.lngLat);
+      return;
+    }
+    if (remote.length === 0) {
       this.close();
       return;
     }
-    this.open(event.lngLat, features);
+    this.open(event.lngLat, remote);
   };
 
   private readonly handleShowPopup = (event: Event): void => {
@@ -78,6 +103,15 @@ export class PopupController {
     this.pending?.abort();
     if (features.length === 0) return this.close();
     this.open(maplibregl.LngLat.convert(lngLat), features);
+  };
+
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (!this.popup && !this.pending) return;
+    this.pending?.abort();
+    this.pending = null;
+    this.close();
+    event.preventDefault();
   };
 
   private readonly handleMouseMove = (event: MapMouseEvent): void => {
@@ -92,20 +126,35 @@ export class PopupController {
     });
   };
 
-  private open(lngLat: maplibregl.LngLat, features: IdentifiedFeature[]): void {
+  /**
+   * Opens the popup at `lngLat`. With `loading`, the marker under it keeps
+   * spinning until more features are added with the returned `update`.
+   */
+  private open(
+    lngLat: maplibregl.LngLat,
+    features: IdentifiedFeature[],
+    { loading = false } = {},
+  ): { popup: maplibregl.Popup; update: (next: IdentifiedFeature[]) => void } {
     this.close();
     const container = document.createElement('div');
     const root = createRoot(container);
-    // Rendered before the popup is added, so MapLibre places it with its real size.
-    flushSync(() =>
+    const render = (next: IdentifiedFeature[]): void =>
       root.render(
         <ViewerI18nProvider i18n={this.i18n}>
-          <PopupContent features={features} layerTitles={this.layerTitles} locale={this.i18n.language} />
+          <PopupContent features={next} layerTitles={this.layerTitles} locale={this.i18n.language} />
         </ViewerI18nProvider>,
-      ),
-    );
+      );
+    // Rendered before the popup is added, so MapLibre places it with its real size.
+    flushSync(() => render(features));
     // Always above the point: the map pans to make room instead of the popup flipping around it.
-    const popup = new maplibregl.Popup({ maxWidth: 'none', focusAfterOpen: false, anchor: 'bottom' })
+    const popup = new maplibregl.Popup({
+      maxWidth: 'none',
+      focusAfterOpen: false,
+      anchor: 'bottom',
+      offset: POINT_OFFSET,
+      // Clicks are handled here: a click elsewhere closes it before identifying the new point.
+      closeOnClick: false,
+    })
       .setLngLat(lngLat)
       .setDOMContent(container)
       .addTo(this.controller.map);
@@ -119,13 +168,19 @@ export class PopupController {
     resizes.observe(container);
 
     popup.on('close', () => {
-      if (this.popup === popup) this.popup = null;
+      if (this.popup === popup) {
+        this.popup = null;
+        this.marker.clear();
+      }
       cancelAnimationFrame(frame);
       resizes.disconnect();
       // Unmount outside of React's current render cycle.
       queueMicrotask(() => root.unmount());
     });
     this.popup = popup;
+    if (loading) this.marker.loading(lngLat);
+    else this.marker.select(lngLat);
+    return { popup, update: render };
   }
 
   /**
@@ -140,8 +195,9 @@ export class PopupController {
     const mapElement = map.getContainer();
     const grid = sampleCoverage(mapElement, element);
 
-    // Tip and margins included, so a capped popup still fits above its point.
-    const maxHeight = tallestFreeHeight(grid) - 2 * POPUP_MARGIN - TIP_SIZE;
+    // Tip, offset, marker and margins included, so a capped popup still fits above its point.
+    const maxHeight =
+      tallestFreeHeight(grid) - 2 * POPUP_MARGIN - TIP_SIZE - POINT_OFFSET - CLICK_MARKER_RADIUS;
     content.style.setProperty('--popup-max-height', `${Math.max(MIN_POPUP_HEIGHT, maxHeight)}px`);
 
     const mapRect = mapElement.getBoundingClientRect();
@@ -150,7 +206,8 @@ export class PopupController {
       left: rect.left - mapRect.left,
       top: rect.top - mapRect.top,
       width: rect.width,
-      height: rect.height,
+      // Down to the bottom of the marker: the clicked point must stay in the free area too.
+      height: rect.height + POINT_OFFSET + CLICK_MARKER_RADIUS,
     });
     if (dx === 0 && dy === 0) return;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -159,7 +216,9 @@ export class PopupController {
   }
 
   private close(): void {
-    this.popup?.remove();
+    const popup = this.popup;
     this.popup = null;
+    popup?.remove();
+    this.marker.clear();
   }
 }

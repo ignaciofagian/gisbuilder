@@ -124,6 +124,19 @@
   .maplibregl-popup-anchor-right .maplibregl-popup-tip {
     border-left-color: var(--popover);
   }
+  /* Ring on the point clicked to identify: spinning while loading, still under the open popup. */
+  .gb-click-marker {
+    @apply pointer-events-none;
+  }
+  .gb-click-marker > span {
+    @apply block size-[18px] rounded-full border-2 border-primary shadow-[0_0_0_2px_var(--background),0_1px_4px_rgb(0_0_0/0.35)];
+  }
+  .gb-click-marker[data-state='loading'] > span {
+    @apply border-primary/25 border-t-primary bg-background/60 motion-safe:animate-spin motion-reduce:animate-pulse;
+  }
+  .gb-click-marker[data-state='selected'] > span {
+    @apply bg-primary/20 animate-in zoom-in-50 duration-150;
+  }
   .maplibregl-ctrl-scale {
     @apply border-foreground/60 bg-background/80 text-foreground;
   }
