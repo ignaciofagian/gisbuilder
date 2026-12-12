@@ -1,5 +1,6 @@
 import type {
   AppConfigInput,
+  DashboardNode,
   MapCorner,
   WidgetInstanceInput,
   WidgetPlacement,
@@ -116,7 +117,22 @@ export function updateWidget(
 }
 
 export function removeWidget(document: AppConfigInput, id: string): AppConfigInput {
-  return { ...document, widgets: (document.widgets ?? []).filter((widget) => widget.id !== id) };
+  const widgets = (document.widgets ?? []).filter((widget) => widget.id !== id);
+  const grid = document.layout?.dashboard;
+  if (!grid) return { ...document, widgets };
+  // The dashboard grid must not name a widget that is gone: drop it, and the cells left empty.
+  const dashboard = withoutDashboardWidget(grid as DashboardNode, id);
+  return { ...document, widgets, layout: { ...document.layout, dashboard: dashboard ?? { type: 'map' } } };
+}
+
+function withoutDashboardWidget(node: DashboardNode, id: string): DashboardNode | undefined {
+  if (node.type === 'map') return node;
+  if (node.type === 'widgets') {
+    const widgetIds = node.widgetIds.filter((widgetId) => widgetId !== id);
+    return widgetIds.length > 0 ? { ...node, widgetIds } : undefined;
+  }
+  const children = node.children.flatMap((child) => withoutDashboardWidget(child, id) ?? []);
+  return children.length > 0 ? { ...node, children } : undefined;
 }
 
 /** Rewrites `order` of a group's widgets following `ids`. */

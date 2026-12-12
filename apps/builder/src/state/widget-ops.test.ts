@@ -45,4 +45,34 @@ describe('widget operations', () => {
     expect(uniqueWidgetId(createBlankApp(), 'search')).toBe('search');
     expect(uniqueWidgetId(createBlankApp(), 'zoom')).toBe('zoom-2');
   });
+
+  it('removes a widget from the dashboard grid, and the cells left empty', () => {
+    const doc = {
+      ...createBlankApp(),
+      layout: {
+        theme: 'dashboard' as const,
+        dashboard: {
+          type: 'row' as const,
+          children: [
+            { type: 'map' as const },
+            {
+              type: 'column' as const,
+              children: [
+                { type: 'widgets' as const, widgetIds: ['legend'] },
+                { type: 'widgets' as const, widgetIds: ['layer-list', 'basemap-gallery'] },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    const next = removeWidget(removeWidget(doc, 'legend'), 'layer-list');
+    expect(next.layout?.dashboard).toEqual({
+      type: 'row',
+      children: [
+        { type: 'map' },
+        { type: 'column', children: [{ type: 'widgets', widgetIds: ['basemap-gallery'] }] },
+      ],
+    });
+  });
 });
