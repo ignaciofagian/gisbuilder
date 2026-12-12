@@ -1,6 +1,7 @@
 import type { AppConfig } from '@ignaciofagian/gisbuilder-config';
 import { getCapabilities } from '~/capabilities';
 import type { MigrationIssue } from './app-import';
+import { loadJsonp } from './jsonp';
 
 /**
  * Runs the Web AppBuilder converter (the separate wab-to-gisbuilder product).
@@ -16,14 +17,25 @@ export interface Conversion {
   issues: MigrationIssue[];
   /** Where it ran: in this browser, or in the import service. */
   via: 'browser' | 'service';
+  /** Hosts read with JSONP because they block cross-origin requests (browser conversions only). */
+  jsonpHosts: string[];
 }
 
 type WorkerResponse =
-  | { type: 'result'; id: string; config: AppConfig; report: { issues: MigrationIssue[] } }
-  | { type: 'error'; id: string; message: string; network: boolean };
+  | {
+      type: 'result';
+      id: string;
+      config: AppConfig;
+      report: { issues: MigrationIssue[] };
+      jsonpHosts?: string[];
+    }
+  | { type: 'error'; id: string; message: string; network: boolean }
+  | { type: 'jsonp'; requestId: string; url: string };
+
+type ConvertResponse = Exclude<WorkerResponse, { type: 'jsonp' }>;
 
 let worker: Worker | null = null;
-const pending = new Map<string, (response: WorkerResponse) => void>();
+const pending = new Map<string, (response: ConvertResponse) => void>();
 
 function converterWorker(): Worker {
   if (worker) return worker;
@@ -32,8 +44,19 @@ function converterWorker(): Worker {
     name: 'converter',
   });
   worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
-    pending.get(event.data.id)?.(event.data);
-    pending.delete(event.data.id);
+    const message = event.data;
+    if (message.type === 'jsonp') {
+      // A public resource blocked by CORS: load it in a sandboxed frame and hand the JSON back.
+      const { requestId } = message;
+      loadJsonp(message.url).then(
+        (json) => worker?.postMessage({ type: 'jsonp-result', requestId, ok: true, json }),
+        (error: unknown) =>
+          worker?.postMessage({ type: 'jsonp-result', requestId, ok: false, message: String(error) }),
+      );
+      return;
+    }
+    pending.get(message.id)?.(message);
+    pending.delete(message.id);
   });
   worker.addEventListener('error', (event) => {
     // The worker script itself failed (missing or broken bundle): fail every waiting conversion.
@@ -46,11 +69,17 @@ function converterWorker(): Worker {
   return worker;
 }
 
-function convertInBrowser(input: string, portalUrl?: string): Promise<WorkerResponse> {
+function convertInBrowser(input: string, portalUrl?: string): Promise<ConvertResponse> {
   const id = crypto.randomUUID();
   return new Promise((settle) => {
     pending.set(id, settle);
-    converterWorker().postMessage({ type: 'convert', id, input, ...(portalUrl ? { portalUrl } : {}) });
+    converterWorker().postMessage({
+      type: 'convert',
+      id,
+      input,
+      jsonp: true,
+      ...(portalUrl ? { portalUrl } : {}),
+    });
   });
 }
 
@@ -74,7 +103,7 @@ async function convertWithService(input: string, portalUrl?: string): Promise<Co
   };
   if (!response.ok || body.error || !body.config)
     throw new Error(body.error ?? `Import failed (${response.status}).`);
-  return { config: body.config, issues: body.issues ?? [], via: 'service' };
+  return { config: body.config, issues: body.issues ?? [], via: 'service', jsonpHosts: [] };
 }
 
 /** Converts an app or web map (item id or link): in the browser first, then through the service. */
@@ -83,7 +112,12 @@ export async function convert(input: string, portalUrl?: string): Promise<Conver
   if (browserImport) {
     const response = await convertInBrowser(input, portalUrl);
     if (response.type === 'result')
-      return { config: response.config, issues: response.report.issues, via: 'browser' };
+      return {
+        config: response.config,
+        issues: response.report.issues,
+        via: 'browser',
+        jsonpHosts: response.jsonpHosts ?? [],
+      };
     if (!response.network || !serviceImport) {
       throw new Error(
         response.network
