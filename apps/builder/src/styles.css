@@ -12,5 +12,5 @@
 }
 
 .dark {
-  --builder-canvas: oklch(0.18 0.01 258);
+  --builder-canvas: oklch(0.205 0.012 258);
 }

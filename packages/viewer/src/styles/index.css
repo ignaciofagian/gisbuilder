@@ -32,25 +32,29 @@
   --header-foreground: var(--primary-foreground);
 }
 
+/*
+ * Dark mode: a soft slate grey rather than near black, easier on the eyes and
+ * with enough contrast between the page, panels and controls.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.24 0.012 258);
+  --foreground: oklch(0.95 0.004 258);
+  --card: oklch(0.275 0.013 258);
+  --card-foreground: oklch(0.95 0.004 258);
+  --popover: oklch(0.29 0.014 258);
+  --popover-foreground: oklch(0.95 0.004 258);
+  --primary: oklch(0.92 0.004 258);
+  --primary-foreground: oklch(0.24 0.012 258);
+  --secondary: oklch(0.325 0.014 258);
+  --secondary-foreground: oklch(0.95 0.004 258);
+  --muted: oklch(0.325 0.014 258);
+  --muted-foreground: oklch(0.75 0.01 258);
+  --accent: oklch(0.34 0.015 258);
+  --accent-foreground: oklch(0.95 0.004 258);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.01 258);
 }
 
 @theme inline {
