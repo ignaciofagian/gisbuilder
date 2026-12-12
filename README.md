@@ -73,7 +73,7 @@ The viewer loads `public/app.json` by default. Pass another configuration with `
 | ------------- | ----------------------------------------------------------------- |
 | `app`         | Title, subtitle and logo                                          |
 | `theme`       | Light, dark or system mode and brand colors                       |
-| `layout`      | Layout theme, panel side and sizes                                |
+| `layout`      | Layout theme, panel side and sizes, and how map buttons line up   |
 | `map`         | Initial view, basemaps and map options                            |
 | `layers`      | Operational layers with their sources, styling, labels and popups |
 | `layerGroups` | Grouping of layers in the layer list                              |
@@ -83,7 +83,8 @@ The viewer loads `public/app.json` by default. Pass another configuration with `
 
 Versioning:
 
-- **`schemaVersion`.** It changes only on breaking changes to the contract. Additive, optional fields keep the current version.
+- **`schemaVersion`.** It changes only on breaking changes to the contract. Additive, optional fields keep the current version. Older files are upgraded step by step when they are loaded.
+- **Widget settings.** Each widget versions its own `config` (`widgets[].version`) and upgrades older settings itself, so widgets evolve without a new schema version. See [Versioning and migrations](docs/versioning.md).
 - **JSON Schema.** It is generated at `packages/config/schema/app-config.schema.json`. Reference it from `$schema` for validation and completion in your editor.
 
 ## Viewer
