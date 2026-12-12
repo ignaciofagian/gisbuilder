@@ -1,3 +1,4 @@
+import { downloadBlob } from '../download';
 import type { AttributeColumn, CellValue } from './columns';
 
 /** Characters that make spreadsheet apps evaluate a cell as a formula. */
@@ -29,10 +30,5 @@ export function toCsv(
 
 /** Saves CSV text as a file. A byte order mark makes spreadsheet apps detect UTF-8. */
 export function downloadCsv(csv: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  downloadBlob(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), fileName);
 }

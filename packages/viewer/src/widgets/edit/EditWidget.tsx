@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { EditSession, type EditSessionState } from './edit-session';
 import { EDITABLE_SOURCE_TYPES, type EditTarget } from './edit-targets';
 import { describeError, EditError } from './errors';
+import { downloadGeoJson } from '@/lib/download';
 import { FeatureEditor, type EditingFeature } from './FeatureEditor';
 import type { FeatureTemplate } from './templates';
 import { useEditTarget } from './use-edit-target';
@@ -156,12 +157,7 @@ export default function EditWidget({ config, instance }: WidgetProps<EditWidgetC
   const exportData = (): void => {
     const data = target?.exportData?.();
     if (!data || !target) return;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/geo+json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${target.layer.id}.geojson`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadGeoJson(data, `${target.layer.id}.geojson`);
   };
 
   if (layers.length === 0) {

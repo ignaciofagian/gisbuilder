@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inferColumns, toCellValue, type AttributeColumn } from './columns';
-import { toCsv } from './csv-export';
+import { inferColumns, toCellValue, type AttributeColumn } from '@/lib/table/columns';
+import { toCsv } from '@/lib/table/csv';
 import { boxesIntersect } from './load-features';
 
 describe('inferColumns', () => {

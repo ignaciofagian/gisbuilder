@@ -1,4 +1,5 @@
 import type { AuthProxy } from '@ignaciofagian/gisbuilder-config';
+import { trimTrailingSlash } from '@/lib/url';
 
 /**
  * Root of the ArcGIS site serving `url`: `https://host/arcgis` for
@@ -18,7 +19,7 @@ export function serverRootOf(url: string): string | null {
 
 /** Case-insensitive prefix test on normalized URLs (scheme and host are case-insensitive). */
 export function hasUrlPrefix(url: string, prefix: string): boolean {
-  return url.toLowerCase().startsWith(prefix.toLowerCase().replace(/\/+$/, ''));
+  return url.toLowerCase().startsWith(trimTrailingSlash(prefix.toLowerCase()));
 }
 
 /** ArcGIS Online hosts share the www.arcgis.com sign-in. */

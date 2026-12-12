@@ -22,7 +22,7 @@ import { useWidgetTranslation } from '@/core/i18n';
 import type { WidgetProps } from '@/core/widgets/types';
 import { fitMapToBounds, type BoundingBox } from '@/lib/geometry';
 import { cn } from '@/lib/utils';
-import { downloadCsv, toCsv } from './csv-export';
+import { downloadCsv, toCsv } from '@/lib/table/csv';
 import { DataGrid } from './DataGrid';
 import { boxesIntersect, type LoadedTable, type TableRow } from './load-features';
 import { PAGE_SIZE, type ColumnSort } from './server-pages';

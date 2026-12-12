@@ -2,7 +2,7 @@ import type { Layer } from '@ignaciofagian/gisbuilder-config';
 import type { Feature } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import type { SublayerInfo } from '@/core/layers/sublayers';
-import type { AttributeColumn } from './columns';
+import type { AttributeColumn } from '@/lib/table/columns';
 import { toTable, wfsGetFeatureUrl } from './load-features';
 import { searchWhere } from './server-pages';
 import { listTableTargets } from './table-targets';

@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { useWidgetTranslation } from '@/core/i18n';
 import { formatValue } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { AttributeColumn, CellValue } from './columns';
+import type { AttributeColumn, CellValue } from '@/lib/table/columns';
 import type { TableRow } from './load-features';
 import type { ColumnSort } from './server-pages';
 

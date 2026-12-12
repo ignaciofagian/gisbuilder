@@ -14,7 +14,7 @@ import { boundsOf, type BoundingBox } from '@/lib/geometry';
 import { toFeatureCollection } from '@/lib/geojson';
 import { resolveQueryableSource } from '@/lib/layer-features';
 import { trimTrailingSlash } from '@/lib/url';
-import { inferColumns, toCellValue, type AttributeColumn, type CellValue } from './columns';
+import { inferColumns, toCellValue, type AttributeColumn, type CellValue } from '@/lib/table/columns';
 import { vectorSourceLayers, type TableTarget } from './table-targets';
 
 export interface TableRow {

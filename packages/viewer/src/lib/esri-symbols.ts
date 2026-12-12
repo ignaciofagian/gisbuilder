@@ -1,4 +1,5 @@
 import type { LegendItem } from '@ignaciofagian/gisbuilder-config';
+import { trimTrailingSlash } from './url';
 
 /*
  * Esri JSON symbols and renderers (the `drawingInfo` of ArcGIS feature and
@@ -128,7 +129,7 @@ export function pictureUrl(symbol: EsriSymbol, baseUrl?: string): string | null 
   if (symbol.imageData) return `data:${symbol.contentType || 'image/png'};base64,${symbol.imageData}`;
   if (!symbol.url) return null;
   if (/^(data:|https?:)/i.test(symbol.url)) return symbol.url;
-  return baseUrl ? `${baseUrl.replace(/\/+$/, '')}/images/${symbol.url}` : null;
+  return baseUrl ? `${trimTrailingSlash(baseUrl)}/images/${symbol.url}` : null;
 }
 
 export function svgDataUrl(svg: string): string {

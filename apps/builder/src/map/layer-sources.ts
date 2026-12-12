@@ -1,4 +1,5 @@
 import type { LayerInput, LayerSourceInput, LayerSourceType } from '@ignaciofagian/gisbuilder-config';
+import { trimTrailingSlash } from '@/lib/url';
 
 /**
  * Turns a URL into ready-to-add layers by asking the service what it is
@@ -110,7 +111,7 @@ const withJsonFormat = (url: URL): string => {
   return copy.href;
 };
 
-const stripQuery = (url: URL): string => `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+const stripQuery = (url: URL): string => `${url.origin}${trimTrailingSlash(url.pathname)}`;
 
 async function probeArcGisLayer(url: URL): Promise<ProbeResult> {
   const info = await getJson(withJsonFormat(url));
@@ -257,7 +258,7 @@ export async function probeUrl(input: string): Promise<ProbeResult> {
   } catch {
     throw new Error('Paste a full link, starting with https://');
   }
-  const path = url.pathname.replace(/\/+$/, '');
+  const path = trimTrailingSlash(url.pathname);
   if (/\/(FeatureServer|MapServer)\/\d+$/i.test(path)) return probeArcGisLayer(url);
   if (/\/FeatureServer$/i.test(path)) return probeFeatureServer(url);
   if (/\/MapServer$/i.test(path)) return probeMapServer(url);

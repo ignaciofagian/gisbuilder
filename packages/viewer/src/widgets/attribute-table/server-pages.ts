@@ -2,7 +2,7 @@ import type { FeatureCollection } from 'geojson';
 import { combineWhere } from '@/core/layers/filters';
 import { arcgisRequest } from '@/lib/arcgis-rest';
 import type { BoundingBox } from '@/lib/geometry';
-import type { AttributeColumn } from './columns';
+import type { AttributeColumn } from '@/lib/table/columns';
 import { toTable, type LoadedTable, type PagedSource } from './load-features';
 
 /*

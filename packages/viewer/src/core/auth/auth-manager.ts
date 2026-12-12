@@ -10,6 +10,7 @@ import {
   throughProxy,
   withTokenParam,
 } from './url-rules';
+import { trimTrailingSlash } from '@/lib/url';
 
 export const ARCGIS_ONLINE_URL = 'https://www.arcgis.com';
 const STORAGE_KEY = 'gisbuilder.auth.v1';
@@ -72,7 +73,7 @@ interface StoredState {
 }
 
 function portalSharingUrl(portalUrl: string): string {
-  return `${portalUrl.replace(/\/+$/, '')}/sharing/rest`;
+  return `${trimTrailingSlash(portalUrl)}/sharing/rest`;
 }
 
 function hostLabel(url: string): string {
@@ -277,7 +278,7 @@ export class AuthManager implements NetworkInterceptor {
   // -------------------------------------------------------------------------
 
   private portalKey(portalUrl: string): string {
-    return portalUrl.replace(/\/+$/, '').toLowerCase();
+    return trimTrailingSlash(portalUrl).toLowerCase();
   }
 
   private portalTarget(portal: Pick<AuthPortal, 'url'> & { clientId?: string }): SignInTarget {
@@ -289,7 +290,7 @@ export class AuthManager implements NetworkInterceptor {
       kind: 'portal',
       id: this.portalKey(portal.url),
       label: isArcGisOnline(portal.url) ? 'ArcGIS Online' : hostLabel(portal.url),
-      portalUrl: portal.url.replace(/\/+$/, ''),
+      portalUrl: trimTrailingSlash(portal.url),
       ...(clientId ? { clientId } : {}),
     };
   }
