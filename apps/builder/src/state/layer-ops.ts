@@ -266,7 +266,35 @@ export function updateGroup(
 }
 
 export function removeLayer(document: AppConfigInput, id: string): AppConfigInput {
-  return { ...document, layers: (document.layers ?? []).filter((layer) => layer.id !== id) };
+  return withoutLayerReferences(
+    { ...document, layers: (document.layers ?? []).filter((layer) => layer.id !== id) },
+    new Set([id]),
+  );
+}
+
+/**
+ * Drops removed layers from the widgets' `layerIds` lists, so a widget does not
+ * end up limited to layers that are gone (or to a new layer that reuses the id).
+ * A list left empty is removed: the widget then uses every layer.
+ */
+export function withoutLayerReferences(
+  document: AppConfigInput,
+  removed: ReadonlySet<string>,
+): AppConfigInput {
+  if (removed.size === 0 || !document.widgets) return document;
+  return {
+    ...document,
+    widgets: document.widgets.map((widget) => {
+      const config = widget.config as { layerIds?: unknown } | undefined;
+      if (!config || !Array.isArray(config.layerIds)) return widget;
+      const layerIds = (config.layerIds as unknown[]).filter(
+        (id) => typeof id !== 'string' || !removed.has(id),
+      );
+      if (layerIds.length === config.layerIds.length) return widget;
+      const { layerIds: _removed, ...rest } = config;
+      return { ...widget, config: layerIds.length > 0 ? { ...rest, layerIds } : rest };
+    }),
+  };
 }
 
 /**
@@ -286,11 +314,13 @@ export function removeGroup(document: AppConfigInput, id: string, keepContents: 
     return { ...next, layerGroups: next.layerGroups!.filter((group) => group.id !== id) };
   }
   const removed = groupAndDescendants(groups, id);
-  return {
-    ...document,
-    layers: (document.layers ?? []).filter((layer) => !layer.groupId || !removed.has(layer.groupId)),
-    layerGroups: groups.filter((group) => !removed.has(group.id)),
-  };
+  const layers = document.layers ?? [];
+  const kept = layers.filter((layer) => !layer.groupId || !removed.has(layer.groupId));
+  const removedLayers = new Set(layers.filter((layer) => !kept.includes(layer)).map((layer) => layer.id));
+  return withoutLayerReferences(
+    { ...document, layers: kept, layerGroups: groups.filter((group) => !removed.has(group.id)) },
+    removedLayers,
+  );
 }
 
 /** Number of layers inside a group, sub-groups included. */

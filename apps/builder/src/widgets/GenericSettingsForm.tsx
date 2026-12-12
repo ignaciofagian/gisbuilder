@@ -42,8 +42,16 @@ function JsonField({
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
-  const [text, setText] = useState(() => (value === undefined ? '' : JSON.stringify(value, null, 2)));
+  const shown = value === undefined ? '' : JSON.stringify(value, null, 2);
+  const [text, setText] = useState(shown);
   const [invalid, setInvalid] = useState(false);
+  // Follow changes made elsewhere (undo, redo, another field): show the new value.
+  const [lastShown, setLastShown] = useState(shown);
+  if (shown !== lastShown) {
+    setLastShown(shown);
+    setText(shown);
+    setInvalid(false);
+  }
   return (
     <textarea
       id={id}
@@ -53,6 +61,8 @@ function JsonField({
       placeholder="Not set"
       onChange={(event) => setText(event.target.value)}
       onBlur={() => {
+        // Unchanged text: no new history step.
+        if (text === shown) return setInvalid(false);
         if (text.trim() === '') return onChange(undefined);
         try {
           onChange(JSON.parse(text));
@@ -271,7 +281,11 @@ export function GenericSettingsForm({
                   <CheckList
                     options={options}
                     value={current as string[] | undefined}
-                    onChange={(next) => set(key, next && next.length > 0 ? next : undefined)}
+                    onChange={(next) => {
+                      // Ids of layers that are gone are not shown, so they cannot stay selected.
+                      const known = next?.filter((id) => options.some((option) => option.value === id));
+                      set(key, known && known.length > 0 ? known : undefined);
+                    }}
                   />
                 ) : (
                   <p className="text-xs text-muted-foreground">There are none in the app yet.</p>

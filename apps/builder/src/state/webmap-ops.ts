@@ -7,7 +7,7 @@ import type {
   WebMapReference,
 } from '@ignaciofagian/gisbuilder-config';
 import { convert } from './converter';
-import { uniqueId } from './layer-ops';
+import { uniqueId, withoutLayerReferences } from './layer-ops';
 
 /** The map part of a converted web map. */
 export interface WebMapImport {
@@ -74,7 +74,12 @@ export function applyWebMapImport(
   }
 
   if (options.mode === 'replace') {
-    return { ...document, map, layers: imported.layers, layerGroups: imported.layerGroups };
+    const kept = new Set(imported.layers.map((layer) => layer.id));
+    const removed = new Set((document.layers ?? []).map((layer) => layer.id).filter((id) => !kept.has(id)));
+    return withoutLayerReferences(
+      { ...document, map, layers: imported.layers, layerGroups: imported.layerGroups },
+      removed,
+    );
   }
 
   const renamed = withUniqueIds(document, imported);

@@ -8,6 +8,7 @@ import {
   moveNode,
   nodeKey,
   removeGroup,
+  removeLayer,
   shiftNode,
   type TreeNode,
 } from './layer-ops';
@@ -101,5 +102,35 @@ describe('layer tree', () => {
     ]);
     const dropped = removeGroup(sample(), 'base', false);
     expect(tree(dropped)).toEqual(['labels', { cadastre: ['parcels'] }, { empty: [] }]);
+  });
+
+  it("drops removed layers from the widgets' layer lists", () => {
+    const withWidgets = (document: AppConfigInput): AppConfigInput => ({
+      ...document,
+      widgets: [
+        {
+          id: 'swipe',
+          type: 'swipe',
+          placement: { type: 'panel', order: 0 },
+          config: { layerIds: ['roads'] },
+        },
+        {
+          id: 'table',
+          type: 'attribute-table',
+          placement: { type: 'panel', order: 1 },
+          config: { layerIds: ['roads', 'labels'] },
+        },
+      ],
+    });
+    const configs = (document: AppConfigInput) => document.widgets?.map((widget) => widget.config);
+    expect(configs(removeLayer(withWidgets(sample()), 'roads'))).toEqual([{}, { layerIds: ['labels'] }]);
+    expect(configs(removeGroup(withWidgets(sample()), 'base', false))).toEqual([
+      {},
+      { layerIds: ['labels'] },
+    ]);
+    expect(configs(removeGroup(withWidgets(sample()), 'base', true))).toEqual([
+      { layerIds: ['roads'] },
+      { layerIds: ['roads', 'labels'] },
+    ]);
   });
 });
