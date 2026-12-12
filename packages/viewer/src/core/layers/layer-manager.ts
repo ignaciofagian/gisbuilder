@@ -4,7 +4,13 @@ import type { GeoJSONSource, GeoJSONSourceSpecification, Map as MapLibreMap, Poi
 import { errorMessage } from '@/lib/async';
 import { whereToFilterExpression } from '@/lib/sql-where';
 import { operationalSourceId, operationalStyleLayerPrefix } from '../map/ids';
-import type { LayerRuntimeState, LayerStatus, ViewerState, ViewerStore } from '../store/viewer-store';
+import {
+  isLayerDrawn,
+  type LayerRuntimeState,
+  type LayerStatus,
+  type ViewerState,
+  type ViewerStore,
+} from '../store/viewer-store';
 import { mergeLayerFilters, type LayerFilter } from './filters';
 import { combineOpacity } from './opacity';
 import type { LayerAdapterRegistry } from './registry';
@@ -18,6 +24,8 @@ interface LayerEntry {
   handle?: LayerHandle;
   /** Original opacity paint values per style layer, before user opacity is applied. */
   readonly baseOpacity: Map<string, Record<string, unknown>>;
+  /** Whether the layer is currently drawn (its visibility and its groups'). */
+  drawn: boolean;
 }
 
 const CLICK_TOLERANCE_PX = 4;
@@ -206,7 +214,12 @@ export class LayerManager {
   }
 
   private async add(layer: Layer): Promise<void> {
-    const entry: LayerEntry = { config: layer, abort: new AbortController(), baseOpacity: new Map() };
+    const entry: LayerEntry = {
+      config: layer,
+      abort: new AbortController(),
+      baseOpacity: new Map(),
+      drawn: this.isVisible(layer.id),
+    };
     this.entries.set(layer.id, entry);
     const report = (status: LayerStatus, error?: string): void => {
       if (!entry.abort.signal.aborted) this.store.getState().setLayerStatus(layer.id, status, error);
@@ -218,10 +231,9 @@ export class LayerManager {
       return;
     }
 
-    const initialState = this.store.getState().layers[layer.id];
     const context: LayerAdapterContext<LayerSourceType> = {
       map: this.map,
-      layer: { ...layer, visible: initialState?.visible ?? layer.visible },
+      layer: { ...layer, visible: entry.drawn },
       sourceId: operationalSourceId(layer.id),
       styleLayerIdPrefix: operationalStyleLayerPrefix(layer.id),
       defaultFont: this.config.map.defaultFont,
@@ -241,12 +253,14 @@ export class LayerManager {
       }
       entry.handle = handle;
       this.captureBaseOpacity(entry);
+      this.registerSublayers(layer.id, handle);
 
       const state = this.store.getState().layers[layer.id];
       if (state) {
         this.applyOpacity(entry, state.opacity);
         // Visibility may have changed while an asynchronous adapter was loading.
-        if (state.visible !== context.layer.visible) this.applyVisibility(entry, state.visible);
+        const drawn = this.isVisible(layer.id);
+        if (drawn !== context.layer.visible) this.applyVisibility(entry, drawn);
         if (state.status === 'idle') report('ready');
       }
     } catch (error) {
@@ -293,8 +307,28 @@ export class LayerManager {
     return this.map.getLayersOrder().find((id) => above.some((prefix) => id.startsWith(prefix)));
   }
 
+  /** Whether a layer is drawn: it is visible and so is every group above it. */
   private isVisible(layerId: string): boolean {
-    return this.store.getState().layers[layerId]?.visible ?? false;
+    return isLayerDrawn(this.store.getState(), layerId);
+  }
+
+  /**
+   * Publishes a map service's sub-layer tree to the store. A tree already in
+   * the store (the layer was re-created) keeps the user's choices.
+   */
+  private registerSublayers(layerId: string, handle: LayerHandle): void {
+    if (!handle.sublayers) return;
+    const { infos, initialVisible } = handle.sublayers;
+    const existing = this.store.getState().sublayers[layerId];
+    const sameTree =
+      existing !== undefined &&
+      existing.infos.length === infos.length &&
+      existing.infos.every((info, index) => info.id === infos[index]?.id);
+    if (sameTree) {
+      handle.onSublayerVisibilityChange?.(existing.visible);
+      return;
+    }
+    this.store.getState().setSublayerInfos(layerId, infos, initialVisible);
   }
 
   /** A map tool (e.g. measuring) owns map clicks, so features must not be identified. */
@@ -305,6 +339,14 @@ export class LayerManager {
   private sync(state: ViewerState, previous: ViewerState): void {
     if (state.layerConfigs !== previous.layerConfigs) this.syncLayerList(state.layerConfigs);
     if (state.layers !== previous.layers) this.syncLayerStates(state.layers, previous.layers);
+    if (
+      state.layers !== previous.layers ||
+      state.groupVisibility !== previous.groupVisibility ||
+      state.layerConfigs !== previous.layerConfigs
+    ) {
+      this.syncDrawnLayers();
+    }
+    if (state.sublayers !== previous.sublayers) this.syncSublayers(state, previous);
     if (state.layerFilters !== previous.layerFilters) this.syncLayerFilters(state, previous);
   }
 
@@ -345,8 +387,24 @@ export class LayerManager {
       const before = previous[layerId];
       const entry = this.entries.get(layerId);
       if (!entry?.handle || state === before) continue;
-      if (state.visible !== before?.visible) this.applyVisibility(entry, state.visible);
       if (state.opacity !== before?.opacity) this.applyOpacity(entry, state.opacity);
+    }
+  }
+
+  /** Shows and hides layers after their own or their groups' visibility changed. */
+  private syncDrawnLayers(): void {
+    for (const [layerId, entry] of this.entries) {
+      if (!entry.handle) continue;
+      const drawn = this.isVisible(layerId);
+      if (drawn !== entry.drawn) this.applyVisibility(entry, drawn);
+    }
+  }
+
+  private syncSublayers(state: ViewerState, previous: ViewerState): void {
+    for (const [layerId, sublayers] of Object.entries(state.sublayers)) {
+      const before = previous.sublayers[layerId];
+      if (before?.visible === sublayers.visible) continue;
+      this.entries.get(layerId)?.handle?.onSublayerVisibilityChange?.(sublayers.visible);
     }
   }
 
@@ -376,6 +434,7 @@ export class LayerManager {
 
   private applyVisibility(entry: LayerEntry, visible: boolean): void {
     if (!entry.handle) return;
+    entry.drawn = visible;
     setStyleLayerVisibility(this.map, entry.handle.styleLayerIds, visible);
     entry.handle.onVisibilityChange?.(visible);
   }

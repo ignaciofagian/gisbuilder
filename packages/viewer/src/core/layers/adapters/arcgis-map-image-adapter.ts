@@ -3,13 +3,31 @@ import { arcgisRequest } from '@/lib/arcgis-rest';
 import { trimTrailingSlash } from '@/lib/url';
 import { combineLayerDefs } from '../filters';
 import { addRasterLayer } from '../style-layers';
+import {
+  drawnSublayerIds,
+  initialVisibleSublayers,
+  parseSublayerInfos,
+  type ServiceLayerEntry,
+  type SublayerInfo,
+} from '../sublayers';
 import type { IdentifiedFeature, LayerAdapter } from '../types';
 
 interface IdentifyResponse {
   results?: Array<{ layerId: number; layerName: string; attributes: Record<string, unknown> }>;
 }
 
-/** Draws a dynamic ArcGIS MapServer through its `export` operation, tiled in Web Mercator. */
+interface MapServiceInfo {
+  layers?: ServiceLayerEntry[];
+}
+
+/** No sub-layer has this id: `show:-1` draws nothing, unlike an empty list (the service defaults). */
+const NOTHING = '-1';
+
+/**
+ * Draws a dynamic ArcGIS MapServer through its `export` operation, tiled in
+ * Web Mercator. The sub-layer tree is read from the service metadata; only
+ * visible leaves whose ancestors are visible are drawn and identified.
+ */
 export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
   type: 'arcgis-map-image',
   async add(context) {
@@ -32,9 +50,11 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
       dpi: '96',
       f: 'image',
     });
-    if (source.sublayers) params.set('layers', `show:${source.sublayers.join(',')}`);
+    // Sub-layers to draw: the configured ids until the service tree is known.
+    let drawn: readonly number[] | undefined = source.sublayers;
     const tileUrl = (): string => {
       const tileParams = new URLSearchParams(params);
+      if (drawn) tileParams.set('layers', `show:${drawn.length > 0 ? drawn.join(',') : NOTHING}`);
       if (layerDefs) tileParams.set('layerDefs', layerDefs);
       // The bbox placeholder must not be URL-encoded, so it is appended verbatim.
       return `${serviceUrl}/export?${tileParams.toString()}&bbox={bbox-epsg-3857}`;
@@ -42,11 +62,15 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
 
     // Reading the service metadata first lets secured services ask for sign-in
     // before tiles are requested (tile requests cannot trigger a sign-in).
+    let infos: SublayerInfo[] = [];
     try {
-      await arcgisRequest(serviceUrl, {}, context.signal);
+      const info = await arcgisRequest<MapServiceInfo>(serviceUrl, {}, context.signal);
+      infos = parseSublayerInfos(info.layers);
     } catch (error) {
       context.reportStatus('error', error instanceof Error ? error.message : String(error));
     }
+    const initialVisible = initialVisibleSublayers(infos, source.sublayers);
+    if (infos.length > 0) drawn = drawnSublayerIds(infos, initialVisible);
 
     const styleLayerIds = addRasterLayer(context, {
       type: 'raster',
@@ -57,14 +81,30 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
       layerDefs = currentLayerDefs();
       map.getSource<RasterTileSource>(sourceId)?.setTiles([tileUrl()]);
     };
+    const sublayerHandle =
+      infos.length > 0
+        ? {
+            sublayers: { infos, initialVisible },
+            onSublayerVisibilityChange(visible: readonly number[]) {
+              const next = drawnSublayerIds(infos, visible);
+              if (drawn && next.length === drawn.length && next.every((id, index) => drawn![index] === id))
+                return;
+              drawn = next;
+              map.getSource<RasterTileSource>(sourceId)?.setTiles([tileUrl()]);
+            },
+          }
+        : {};
 
-    if (!source.identify) return { styleLayerIds, onFilterChange, refresh: onFilterChange };
+    if (!source.identify)
+      return { styleLayerIds, onFilterChange, refresh: onFilterChange, ...sublayerHandle };
 
     return {
       styleLayerIds,
       onFilterChange,
       refresh: onFilterChange,
+      ...sublayerHandle,
       async identify({ lngLat, signal }): Promise<IdentifiedFeature[]> {
+        if (drawn?.length === 0) return [];
         const bounds = map.getBounds();
         const canvas = map.getCanvas();
         const response = await arcgisRequest<IdentifyResponse>(
@@ -73,7 +113,7 @@ export const arcgisMapImageAdapter: LayerAdapter<'arcgis-map-image'> = {
             geometry: `${lngLat.lng},${lngLat.lat}`,
             geometryType: 'esriGeometryPoint',
             sr: 4326,
-            layers: source.sublayers ? `visible:${source.sublayers.join(',')}` : 'visible',
+            layers: drawn ? `visible:${drawn.join(',')}` : 'visible',
             layerDefs,
             tolerance: 5,
             mapExtent: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()].join(','),

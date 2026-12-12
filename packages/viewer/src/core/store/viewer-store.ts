@@ -1,6 +1,7 @@
-import type { AppConfig, Layer } from '@ignaciofagian/gisbuilder-config';
+import type { AppConfig, Layer, LayerGroup } from '@ignaciofagian/gisbuilder-config';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { LayerFilter, LayerFiltersByOwner } from '../layers/filters';
+import type { SublayerInfo } from '../layers/sublayers';
 import { appendRuntimeLayer, removeRuntimeLayer } from './layer-list';
 import {
   closePanelInStack,
@@ -14,6 +15,7 @@ import {
 export type LayerStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface LayerRuntimeState {
+  /** The layer's own visibility; see `isLayerDrawn` for groups. */
   visible: boolean;
   opacity: number;
   status: LayerStatus;
@@ -39,6 +41,19 @@ export interface ViewerState {
    */
   activeMapToolId: string | null;
   setLayerVisibility: (layerId: string, visible: boolean) => void;
+  /** The configured layer groups (static). */
+  layerGroups: readonly LayerGroup[];
+  /** Own visibility per group id. A layer is drawn while every group above it is visible. */
+  groupVisibility: Readonly<Record<string, boolean>>;
+  setGroupVisibility: (groupId: string, visible: boolean) => void;
+  /**
+   * Sub-layer trees of map service layers, per layer id, once the service
+   * metadata is known, with the ids of the visible sub-layers (own visibility).
+   */
+  sublayers: Readonly<Record<string, SublayerState>>;
+  /** Records a layer's sub-layer tree and initially visible sub-layers. */
+  setSublayerInfos: (layerId: string, infos: readonly SublayerInfo[], visible: readonly number[]) => void;
+  setVisibleSublayers: (layerId: string, visible: readonly number[]) => void;
   setLayerOpacity: (layerId: string, opacity: number) => void;
   setLayerStatus: (layerId: string, status: LayerStatus, error?: string) => void;
   /** Adds a layer on top of the others. Throws when the id is already used. */
@@ -78,6 +93,35 @@ export interface ViewerState {
 
 export type ViewerStore = StoreApi<ViewerState>;
 
+export interface SublayerState {
+  infos: readonly SublayerInfo[];
+  visible: readonly number[];
+}
+
+/** Ids of a group and the groups above it, nearest first. */
+export function groupAncestry(groups: readonly LayerGroup[], groupId: string | undefined): string[] {
+  const byId = new Map(groups.map((group) => [group.id, group]));
+  const chain: string[] = [];
+  let current = groupId;
+  while (current !== undefined && byId.has(current) && !chain.includes(current)) {
+    chain.push(current);
+    current = byId.get(current)?.parentId;
+  }
+  return chain;
+}
+
+/** Whether a layer is drawn: it is visible and so is every group above it. */
+export function isLayerDrawn(
+  state: Pick<ViewerState, 'layers' | 'layerConfigs' | 'layerGroups' | 'groupVisibility'>,
+  layerId: string,
+): boolean {
+  if (!state.layers[layerId]?.visible) return false;
+  const layer = state.layerConfigs.find((candidate) => candidate.id === layerId);
+  return groupAncestry(state.layerGroups, layer?.groupId).every(
+    (groupId) => state.groupVisibility[groupId] !== false,
+  );
+}
+
 /**
  * Identifies a feature of a vector layer: its GeoJSON `id` when it has one
  * (ArcGIS feature layers use the object id), otherwise its index in the
@@ -115,6 +159,23 @@ export function createViewerStore(config: AppConfig): ViewerStore {
       activePanelId: initialPanelId,
       activeMapToolId: null,
       setLayerVisibility: (layerId, visible) => patchLayer(layerId, { visible }),
+      layerGroups: config.layerGroups,
+      groupVisibility: Object.fromEntries(config.layerGroups.map((group) => [group.id, group.visible])),
+      setGroupVisibility: (groupId, visible) =>
+        set((state) =>
+          groupId in state.groupVisibility && state.groupVisibility[groupId] !== visible
+            ? { groupVisibility: { ...state.groupVisibility, [groupId]: visible } }
+            : state,
+        ),
+      sublayers: {},
+      setSublayerInfos: (layerId, infos, visible) =>
+        set((state) => ({ sublayers: { ...state.sublayers, [layerId]: { infos, visible: [...visible] } } })),
+      setVisibleSublayers: (layerId, visible) =>
+        set((state) => {
+          const current = state.sublayers[layerId];
+          if (!current) return state;
+          return { sublayers: { ...state.sublayers, [layerId]: { ...current, visible: [...visible] } } };
+        }),
       setLayerOpacity: (layerId, opacity) =>
         patchLayer(layerId, { opacity: Math.min(1, Math.max(0, opacity)) }),
       setLayerStatus: (layerId, status, error) => patchLayer(layerId, { status, error }),
@@ -139,7 +200,8 @@ export function createViewerStore(config: AppConfig): ViewerStore {
           );
           if (next.layers === state.layerConfigs) return state;
           const layers = Object.fromEntries(Object.entries(state.layers).filter(([id]) => id !== layerId));
-          return { layerConfigs: next.layers, runtimeLayerIds: next.runtimeLayerIds, layers };
+          const { [layerId]: _sublayers, ...sublayers } = state.sublayers;
+          return { layerConfigs: next.layers, runtimeLayerIds: next.runtimeLayerIds, layers, sublayers };
         }),
       replaceLayerConfig: (layer) =>
         set((state) => {
