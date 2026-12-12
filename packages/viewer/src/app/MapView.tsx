@@ -9,6 +9,8 @@ import { errorMessage } from '@/lib/async';
 
 export interface MapViewProps {
   onReady: (controller: MapController | null) => void;
+  /** Open at the config's initial view even when the page URL gives one. */
+  ignoreUrlView?: boolean;
 }
 
 /**
@@ -16,7 +18,8 @@ export interface MapViewProps {
  * from the config at mount time: later config changes that do not touch the map
  * (theme, widgets...) never recreate it. Remount the viewer to rebuild the map.
  */
-export function MapView({ onReady }: MapViewProps) {
+export function MapView({ onReady, ignoreUrlView = false }: MapViewProps) {
+  const [ignoreUrl] = useState(ignoreUrlView);
   const { config: currentConfig, store, layerAdapters } = useViewerContext();
   const [config] = useState(currentConfig);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,6 +44,7 @@ export function MapView({ onReady }: MapViewProps) {
       store,
       layerAdapters,
       i18n,
+      ignoreUrlView: ignoreUrl,
       onError: (message) => toast.error(message),
     })
       .then((created) => {
@@ -62,7 +66,7 @@ export function MapView({ onReady }: MapViewProps) {
       controller?.destroy();
       onReady(null);
     };
-  }, [config, store, layerAdapters, onReady, i18n]);
+  }, [config, store, layerAdapters, onReady, i18n, ignoreUrl]);
 
   return (
     <div className="relative h-full w-full">

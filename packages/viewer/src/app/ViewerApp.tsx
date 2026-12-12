@@ -32,6 +32,12 @@ export interface ViewerAppProps {
    * `theme.mode`. The builder preview turns it off to show the configured mode.
    */
   colorModeChoice?: boolean;
+  /**
+   * Open the map at the view in the page URL (`?center=&zoom=`, `?extent=`...)
+   * when there is one (default). Off when the viewer is embedded in a page
+   * whose URL belongs to someone else.
+   */
+  urlView?: boolean;
 }
 
 /** Handles to drive a running viewer from outside React (e.g. the builder preview). */
@@ -53,6 +59,7 @@ export function ViewerApp({
   layoutThemes,
   onEngineChange,
   colorModeChoice: allowColorModeChoice = true,
+  urlView = true,
 }: ViewerAppProps) {
   const { t } = useCoreTranslation();
   const [modeChoice] = useState(() => colorModeChoice(`gisbuilder.color-mode:${window.location.pathname}`));
@@ -101,11 +108,11 @@ export function ViewerApp({
   const map = useMemo(
     () => (
       <>
-        <MapView onReady={setController} />
+        <MapView onReady={setController} ignoreUrlView={!urlView} />
         {controller && <MapCornerControls widgets={resolved} />}
       </>
     ),
-    [controller, resolved],
+    [controller, resolved, urlView],
   );
   const slots = useLayoutSlots({
     config,

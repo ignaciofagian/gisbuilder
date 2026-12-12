@@ -19,8 +19,9 @@ export default function FullscreenWidget(_props: WidgetProps<FullscreenWidgetCon
   if (!document.fullscreenEnabled) return null;
 
   const toggle = (): void => {
-    if (active) void document.exitFullscreen();
-    else void document.documentElement.requestFullscreen();
+    // Browsers refuse full screen in some frames or without a user gesture; the button just stays as it is.
+    const change = active ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    change.catch(() => undefined);
   };
 
   return (

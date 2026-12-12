@@ -23,14 +23,15 @@ export function defaultDashboardGrid(panelWidgetIds: readonly string[]): Dashboa
 }
 
 /**
- * Keeps only the widgets that can be shown (enabled `panel` widgets), drops
- * the cards left empty and collapses rows and columns with a single child
- * (the child takes the parent's size). Returns `null` when nothing is left.
+ * Keeps only the widgets that can be shown (enabled `panel` widgets), each
+ * at its first place only, drops the cards left empty and collapses rows and
+ * columns with a single child (the child takes the parent's size). Returns
+ * `null` when nothing is left. `available` loses the widgets placed.
  */
-function prune(node: DashboardNode, available: ReadonlySet<string>): DashboardNode | null {
+function prune(node: DashboardNode, available: Set<string>): DashboardNode | null {
   if (node.type === 'map') return node;
   if (node.type === 'widgets') {
-    const widgetIds = node.widgetIds.filter((id) => available.has(id));
+    const widgetIds = node.widgetIds.filter((id) => available.delete(id));
     return widgetIds.length > 0 ? { ...node, widgetIds } : null;
   }
   const children = node.children.flatMap((child) => prune(child, available) ?? []);

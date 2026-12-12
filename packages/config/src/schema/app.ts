@@ -132,6 +132,7 @@ export const AppConfigSchema = z
       }
     });
     const widgetIds = new Set(config.widgets.map((widget) => widget.id));
+    const placedWidgetIds = new Set<string>();
     for (const node of config.layout.dashboard ? dashboardNodes(config.layout.dashboard) : []) {
       for (const widgetId of node.type === 'widgets' ? node.widgetIds : []) {
         if (!widgetIds.has(widgetId)) {
@@ -141,6 +142,15 @@ export const AppConfigSchema = z
             message: `Unknown widget "${widgetId}" in the dashboard grid`,
           });
         }
+        // A widget is mounted once: in two places it would run twice and fight over its panel.
+        if (placedWidgetIds.has(widgetId)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['layout', 'dashboard'],
+            message: `Widget "${widgetId}" is placed more than once in the dashboard grid`,
+          });
+        }
+        placedWidgetIds.add(widgetId);
       }
     }
     config.layerGroups.forEach((group, index) => {

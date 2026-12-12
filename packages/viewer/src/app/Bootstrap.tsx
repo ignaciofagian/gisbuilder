@@ -29,6 +29,12 @@ export interface BootstrapProps {
    * same-origin `?config=` URL of the page.
    */
   loadConfig?: (signal: AbortSignal) => Promise<AppConfig>;
+  /**
+   * Open the map at the view in the page URL (`?center=&zoom=`, `?extent=`...)
+   * when there is one (default). Off when the viewer is embedded in a page
+   * whose URL belongs to someone else.
+   */
+  urlView?: boolean;
 }
 
 const loadPageConfig = (signal: AbortSignal): Promise<AppConfig> =>
@@ -40,6 +46,7 @@ export function Bootstrap({
   layerAdapters,
   layoutThemes,
   loadConfig = loadPageConfig,
+  urlView = true,
 }: BootstrapProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   // UI language before the config is known (URL, browser); refined once it is loaded.
@@ -79,6 +86,7 @@ export function Bootstrap({
           widgets={widgets}
           layerAdapters={layerAdapters}
           layoutThemes={layoutThemes}
+          urlView={urlView}
         />
       )}
     </ViewerI18nProvider>

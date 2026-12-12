@@ -36,7 +36,15 @@ function SharePanel({ config, link }: { config: ShareWidgetConfig; link: string 
   const inputId = useId();
 
   const copy = async (): Promise<void> => {
-    await navigator.clipboard.writeText(link);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // No clipboard access (an http page, or permission denied): select the link to copy by hand.
+      const input = document.getElementById(inputId) as HTMLInputElement | null;
+      input?.focus();
+      input?.select();
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

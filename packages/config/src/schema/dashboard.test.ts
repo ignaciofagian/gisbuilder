@@ -51,4 +51,20 @@ describe('dashboard grid', () => {
     if (result.success) return;
     expect(result.issues.join('\n')).toMatch(/Unknown widget "missing"/);
   });
+
+  it('reports a widget placed twice', () => {
+    const result = parseAppConfig(
+      dashboardConfig({
+        type: 'row',
+        children: [
+          { type: 'widgets', widgetIds: ['legend'] },
+          { type: 'map' },
+          { type: 'widgets', widgetIds: ['legend'] },
+        ],
+      }),
+    );
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(result.issues.join('\n')).toMatch(/"legend" is placed more than once/);
+  });
 });

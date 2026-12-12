@@ -45,6 +45,8 @@ export function mount(element: HTMLElement, options: MountOptions = {}): ViewerH
         layerAdapters={createDefaultLayerAdapterRegistry()}
         layoutThemes={createDefaultLayoutThemeRegistry()}
         loadConfig={configLoader(options.config ?? './app.json')}
+        // The host page's own query string (?zoom=...) is not meant for the map.
+        urlView={false}
       />
     </StrictMode>,
   );

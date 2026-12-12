@@ -47,4 +47,19 @@ describe('dashboard grid', () => {
     });
     expect(dashboardWidgetIds(grid)).toEqual(['legend']);
   });
+
+  it('shows a widget placed twice only at its first place', () => {
+    const grid = resolveDashboardGrid(
+      {
+        type: 'row',
+        children: [
+          { type: 'widgets', widgetIds: ['legend', 'legend'] },
+          { type: 'map' },
+          { type: 'widgets', widgetIds: ['legend', 'layers'] },
+        ],
+      },
+      ['legend', 'layers'],
+    );
+    expect(dashboardWidgetIds(grid)).toEqual(['legend', 'layers']);
+  });
 });

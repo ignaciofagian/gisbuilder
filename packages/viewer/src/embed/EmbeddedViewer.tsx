@@ -190,6 +190,7 @@ export function EmbeddedViewer({ widgets, layerAdapters, layoutThemes }: Embedde
       {state ? (
         <ViewerApp
           colorModeChoice={false}
+          urlView={false}
           key={state.mapRevision}
           config={state.config}
           widgets={widgets}
