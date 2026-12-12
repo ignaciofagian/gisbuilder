@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/async';
 import { useCapabilities } from '~/capabilities';
 import { ImportAppDialog } from '~/migration/ImportAppDialog';
+import { BuilderColorModeMenu } from './color-mode';
 import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
 import { goToSection } from '~/router';
 import { useBuilder } from '~/state/store';
@@ -66,7 +67,10 @@ export function WelcomeScreen() {
   };
 
   return (
-    <main className="flex h-full items-center justify-center overflow-auto bg-[var(--builder-canvas)] p-6">
+    <main className="relative flex h-full items-center justify-center overflow-auto bg-[var(--builder-canvas)] p-6">
+      <div className="absolute top-3 right-3">
+        <BuilderColorModeMenu />
+      </div>
       <div className="w-full max-w-2xl space-y-8">
         <div className="text-center">
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">

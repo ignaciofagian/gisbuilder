@@ -156,7 +156,8 @@ export function EmbeddedViewer({ widgets, layerAdapters, layoutThemes }: Embedde
     detachCameraRef.current = () => map.off('moveend', remember);
   }, []);
 
-  // `edit` interaction: clicking a widget launcher or control selects it in the builder.
+  // `edit` interaction: clicking a widget launcher or control also selects it in the builder.
+  // The click still reaches the app, so the preview stays usable.
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.previewInteraction = interaction;
@@ -166,14 +167,11 @@ export function EmbeddedViewer({ widgets, layerAdapters, layoutThemes }: Embedde
         event.target instanceof Element ? event.target.closest<HTMLElement>('[data-widget-id]') : null;
       const widgetId = target?.dataset.widgetId;
       if (!widgetId) return;
-      event.preventDefault();
-      event.stopPropagation();
-      openWidget(widgetId);
       post(previewMessage({ type: 'widget/clicked', widgetId }));
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [interaction, openWidget]);
+  }, [interaction]);
 
   // Outline of the widget selected in the builder. Re-applied after every config change (the DOM may change).
   useEffect(() => {
@@ -190,6 +188,7 @@ export function EmbeddedViewer({ widgets, layerAdapters, layoutThemes }: Embedde
       <style>{PREVIEW_STYLES}</style>
       {state ? (
         <ViewerApp
+          colorModeChoice={false}
           key={state.mapRevision}
           config={state.config}
           widgets={widgets}

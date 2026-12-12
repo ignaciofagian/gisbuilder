@@ -1,17 +1,14 @@
 import {
-  CircleCheckIcon,
   DownloadIcon,
   ExternalLinkIcon,
   FolderOpenIcon,
   MonitorIcon,
-  MousePointerClickIcon,
   Redo2Icon,
   RotateCwIcon,
   SmartphoneIcon,
   TabletIcon,
   TriangleAlertIcon,
   Undo2Icon,
-  HandIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -21,6 +18,7 @@ import { downloadApp } from '~/state/persistence';
 import { useBuilder, useDocument, type Device } from '~/state/store';
 import { describePath } from '~/state/validation';
 import { MigrationReportButton } from '~/migration/MigrationReportButton';
+import { BuilderColorModeMenu } from './color-mode';
 import { useIssues } from './issues';
 import { TABS } from './NavRail';
 import { openLaunchWindow } from './launch';
@@ -40,9 +38,8 @@ export function TopBar() {
   const fileName = useBuilder((state) => state.fileName);
   const canUndo = useBuilder((state) => (state.history?.past.length ?? 0) > 0);
   const canRedo = useBuilder((state) => (state.history?.future.length ?? 0) > 0);
-  const { undo, redo, setDevice, toggleLandscape, setInteraction } = useBuilder.getState();
+  const { undo, redo, setDevice, toggleLandscape } = useBuilder.getState();
   const device = useBuilder((state) => state.device);
-  const interaction = useBuilder((state) => state.interaction);
   const issues = useIssues();
 
   return (
@@ -98,36 +95,10 @@ export function TopBar() {
             </Button>
           </IconTip>
         )}
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          size="sm"
-          value={interaction}
-          onValueChange={(value) => value && setInteraction(value as 'edit' | 'interact')}
-          aria-label="Preview mode"
-        >
-          <IconTip label="Click a widget in the preview to configure it">
-            <ToggleGroupItem value="edit" className="gap-1.5 px-2.5">
-              <MousePointerClickIcon />
-              Select
-            </ToggleGroupItem>
-          </IconTip>
-          <IconTip label="Use the preview like the real app">
-            <ToggleGroupItem value="interact" className="gap-1.5 px-2.5">
-              <HandIcon />
-              Try it
-            </ToggleGroupItem>
-          </IconTip>
-        </ToggleGroup>
       </div>
 
       <div className="flex items-center gap-2">
-        {issues.length === 0 ? (
-          <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-            <CircleCheckIcon className="size-4" />
-            Ready to publish
-          </span>
-        ) : (
+        {issues.length > 0 && (
           <IconTip
             label={issues
               .slice(0, 5)
@@ -163,6 +134,7 @@ export function TopBar() {
             Save
           </Button>
         </IconTip>
+        <BuilderColorModeMenu />
         <IconTip label="Open another app">
           <Button variant="ghost" size="icon-sm" aria-label="Open another app" onClick={goToStart}>
             <FolderOpenIcon />

@@ -10,3 +10,7 @@
   --ring: oklch(0.62 0.17 258);
   --builder-canvas: oklch(0.955 0.005 258);
 }
+
+.dark {
+  --builder-canvas: oklch(0.18 0.01 258);
+}

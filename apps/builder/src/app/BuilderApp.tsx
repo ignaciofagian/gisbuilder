@@ -19,6 +19,7 @@ import { IssuesContext } from './issues';
 import { NavRail } from './NavRail';
 import { TabContent } from './TabContent';
 import { TopBar } from './TopBar';
+import { useApplyBuilderColorMode } from './color-mode';
 import { WelcomeScreen } from './WelcomeScreen';
 import { InspectorContent } from './InspectorContent';
 
@@ -30,6 +31,7 @@ import { InspectorContent } from './InspectorContent';
 export function BuilderApp() {
   const route = useRoute();
   const isOpen = useBuilder((state) => state.history !== null);
+  useApplyBuilderColorMode();
 
   useEffect(() => {
     if (route.page === 'not-found') {
