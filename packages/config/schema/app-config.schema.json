@@ -395,6 +395,10 @@
           "expanded": {
             "default": true,
             "type": "boolean"
+          },
+          "visible": {
+            "default": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -510,6 +514,10 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     }
+                  },
+                  "showSublayers": {
+                    "default": true,
+                    "type": "boolean"
                   },
                   "layerDefs": {
                     "type": "object",

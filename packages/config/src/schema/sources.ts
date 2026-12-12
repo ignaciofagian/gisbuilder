@@ -23,8 +23,13 @@ export const ArcGisMapImageSourceSchema = z.object({
   type: z.literal('arcgis-map-image'),
   /** URL of a MapServer, e.g. `.../MapServer`. */
   url: z.string().url(),
-  /** Sub-layer ids to draw. The service defaults when omitted. */
+  /**
+   * Sub-layer ids drawn at start (leaves or group layers). The service's
+   * `defaultVisibility` applies when omitted. Users can change it in the layer list.
+   */
   sublayers: z.array(z.number().int()).optional(),
+  /** Whether the layer list shows the service's sub-layer tree (read from the service). */
+  showSublayers: z.boolean().default(true),
   /** Definition expressions keyed by sub-layer id. */
   layerDefs: z.record(z.string(), z.string()).optional(),
   format: z.enum(['png', 'png8', 'png24', 'png32', 'jpg']).default('png32'),
@@ -70,6 +75,9 @@ export const LayerSourceSchema = z.discriminatedUnion('type', [
 
 /** Source types whose features are styled by the layer's `style` array. */
 export const VECTOR_SOURCE_TYPES = ['geojson', 'arcgis-feature'] as const;
+
+/** Source types that cannot be drawn without a `style` array (the others fall back to the service symbology). */
+export const STYLED_SOURCE_TYPES = ['geojson'] as const;
 
 export type LayerSource = z.infer<typeof LayerSourceSchema>;
 export type LayerSourceInput = z.input<typeof LayerSourceSchema>;
