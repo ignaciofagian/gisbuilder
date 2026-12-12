@@ -2,8 +2,8 @@ import type { LegendSymbol } from '@ignaciofagian/gisbuilder-config';
 
 const SIZE = 20;
 
-/** Small preview of a legend symbol. */
-export function LegendSwatch({ symbol }: { symbol: LegendSymbol }) {
+/** Small preview of a legend symbol, at most `size` pixels wide and high. */
+export function LegendSwatch({ symbol, size = 24 }: { symbol: LegendSymbol; size?: number }) {
   if (symbol.type === 'image') {
     return (
       <img
@@ -11,13 +11,20 @@ export function LegendSwatch({ symbol }: { symbol: LegendSymbol }) {
         alt=""
         width={symbol.width ?? SIZE}
         height={symbol.height ?? SIZE}
-        className="max-h-6 max-w-6 shrink-0 object-contain"
+        style={{ maxWidth: size, maxHeight: size }}
+        className="shrink-0 object-contain"
       />
     );
   }
 
   return (
-    <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="shrink-0" aria-hidden="true">
+    <svg
+      width={Math.min(SIZE, size)}
+      height={Math.min(SIZE, size)}
+      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      className="shrink-0"
+      aria-hidden="true"
+    >
       {symbol.type === 'fill' && (
         <rect
           x={2}

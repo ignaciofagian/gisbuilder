@@ -1,16 +1,18 @@
 {
   "title": "Capas",
   "empty": "Este mapa no tiene capas.",
-  "group": {
-    "collapse": "Contraer grupo",
-    "expand": "Expandir grupo"
+  "outOfScale": "No visible a esta escala",
+  "node": {
+    "collapse": "Contraer {{title}}",
+    "expand": "Expandir {{title}}"
   },
   "layer": {
-    "hideDetails": "Ocultar detalles",
-    "showDetails": "Mostrar detalles",
+    "actions": "Acciones de {{title}}",
+    "zoomTo": "Acercar a",
+    "noExtent": "No se conoce la extensión de {{title}}.",
+    "extentFailed": "No se pudo acercar a {{title}}: {{message}}",
     "opacity": "Opacidad: {{percent}} %",
     "opacityLabel": "Opacidad de {{title}}",
-    "remove": "Quitar {{title}}",
     "removeTooltip": "Quitar capa"
   }
 }

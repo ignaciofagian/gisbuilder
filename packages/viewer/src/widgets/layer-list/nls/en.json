@@ -1,16 +1,18 @@
 {
   "title": "Layers",
   "empty": "This map has no layers.",
-  "group": {
-    "collapse": "Collapse group",
-    "expand": "Expand group"
+  "outOfScale": "Not visible at this scale",
+  "node": {
+    "collapse": "Collapse {{title}}",
+    "expand": "Expand {{title}}"
   },
   "layer": {
-    "hideDetails": "Hide details",
-    "showDetails": "Show details",
+    "actions": "{{title}} actions",
+    "zoomTo": "Zoom to",
+    "noExtent": "The extent of {{title}} is unknown.",
+    "extentFailed": "Could not zoom to {{title}}: {{message}}",
     "opacity": "Opacity: {{percent}}%",
     "opacityLabel": "{{title}} opacity",
-    "remove": "Remove {{title}}",
     "removeTooltip": "Remove layer"
   }
 }
