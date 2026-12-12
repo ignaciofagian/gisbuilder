@@ -103,7 +103,8 @@
             "launchpad",
             "jewelry-box",
             "tab",
-            "dart"
+            "dart",
+            "dashboard"
           ]
         },
         "header": {
@@ -128,6 +129,65 @@
           "type": "integer",
           "minimum": 120,
           "maximum": 800
+        },
+        "mapButtons": {
+          "default": "horizontal",
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "dashboard": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "map"
+                },
+                "size": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "widgets"
+                },
+                "size": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                },
+                "widgetIds": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9_\\-.]+$"
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "widgetIds"
+              ]
+            },
+            {
+              "$ref": "#/$defs/__schema0"
+            }
+          ]
         }
       }
     },
@@ -290,6 +350,46 @@
                       "url": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "underlays": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "tiles": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "tileSize": {
+                              "default": 256,
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "attribution": {
+                              "type": "string"
+                            },
+                            "maxZoom": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 24
+                            },
+                            "opacity": {
+                              "default": 1,
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "tiles"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -1191,6 +1291,11 @@
               }
             ]
           },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "config": {
             "default": {},
             "type": "object",
@@ -1403,5 +1508,83 @@
     "schemaVersion",
     "app",
     "map"
-  ]
+  ],
+  "$defs": {
+    "__schema0": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "row",
+            "column"
+          ]
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "children": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "map"
+                  },
+                  "size": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "widgets"
+                  },
+                  "size": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  "widgetIds": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_\\-.]+$"
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "widgetIds"
+                ]
+              },
+              {
+                "$ref": "#/$defs/__schema0"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ]
+    }
+  }
 }
