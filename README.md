@@ -158,7 +158,7 @@ Versioning:
 | ----------- | --------------------------------------------------------------------- |
 | Navigation  | Zoom, Home, My Location, Scale Bar, Coordinates, Overview Map, Search |
 | Map content | Legend, Layer List, Basemap Gallery, Bookmarks, Add Data, Swipe       |
-| Analysis    | Query, Filter, Select, Measure, Attribute Table                       |
+| Analysis    | Query, Filter, Select, Measure, Attribute Table, Chart, Time Slider   |
 | Editing     | Draw, Edit                                                            |
 | Output      | Print                                                                 |
 | Application | About, Splash, Account                                                |
