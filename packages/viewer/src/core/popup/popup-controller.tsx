@@ -6,6 +6,7 @@ import { isAbortError } from '@/lib/async';
 import type { MapController } from '../map/map-controller';
 import type { IdentifiedFeature } from '../layers/types';
 import { PopupContent } from './PopupContent';
+import { SHOW_POPUP_EVENT, type ShowPopupData } from './show-popup';
 
 /**
  * Click-to-identify: collects features from client-side vector layers and
@@ -26,12 +27,14 @@ export class PopupController {
     this.layerTitles = new Map(controller.config.layers.map((layer) => [layer.id, layer.title]));
     controller.map.on('click', this.handleClick);
     controller.map.on('mousemove', this.handleMouseMove);
+    controller.map.getContainer().addEventListener(SHOW_POPUP_EVENT, this.handleShowPopup);
   }
 
   destroy(): void {
     const { map } = this.controller;
     map.off('click', this.handleClick);
     map.off('mousemove', this.handleMouseMove);
+    map.getContainer().removeEventListener(SHOW_POPUP_EVENT, this.handleShowPopup);
     cancelAnimationFrame(this.hoverFrame);
     this.pending?.abort();
     this.close();
@@ -61,6 +64,13 @@ export class PopupController {
       return;
     }
     this.open(event.lngLat, features);
+  };
+
+  private readonly handleShowPopup = (event: Event): void => {
+    const { lngLat, features } = (event as CustomEvent<ShowPopupData>).detail;
+    this.pending?.abort();
+    if (features.length === 0) return this.close();
+    this.open(maplibregl.LngLat.convert(lngLat), features);
   };
 
   private readonly handleMouseMove = (event: MapMouseEvent): void => {
