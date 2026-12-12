@@ -14,6 +14,13 @@ GisBuilder is designed as a modern successor to configuration-driven map applica
 </p>
 
 <p align="center">
+  <a href="https://gisbuilder-landing.gisbuilder-landing.workers.dev/"><strong>Website</strong></a> &middot;
+  <a href="https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/"><strong>Live demo</strong></a> &middot;
+  <a href="https://gisbuilder-landing.gisbuilder-landing.workers.dev/builder/"><strong>Try the builder</strong></a> &middot;
+  <a href="https://gisbuilder-landing.gisbuilder-landing.workers.dev/migrate/"><strong>Migrate a Web AppBuilder app</strong></a>
+</p>
+
+<p align="center">
   <a href="#getting-started">Getting started</a> &middot;
   <a href="#screenshots">Screenshots</a> &middot;
   <a href="#gisbuilder-lite">GisBuilder Lite</a> &middot;
@@ -21,8 +28,23 @@ GisBuilder is designed as a modern successor to configuration-driven map applica
   <a href="#documentation">Documentation</a>
 </p>
 
+## Try it online
+
+No install needed:
+
+| | Link | What you can do |
+| --- | --- | --- |
+| Website | [gisbuilder-landing.gisbuilder-landing.workers.dev](https://gisbuilder-landing.gisbuilder-landing.workers.dev/) | Product overview, services and contact ([Spanish](https://gisbuilder-landing.gisbuilder-landing.workers.dev/es/)) |
+| Demo app | [Restless Earth](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/) | Live USGS earthquakes, volcanoes and plate boundaries. Add `?layoutTheme=launchpad` or `?locale=es` to the link to change the layout or the language |
+| Second demo | [Census explorer](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/census/) | US states, counties and cities from ArcGIS services |
+| Builder | [Open the builder](https://gisbuilder-landing.gisbuilder-landing.workers.dev/builder/) | Create an app or open an `app.json`, edit layers, widgets, layout and colors with a live preview, then download the `app.json` |
+| Migration | [Convert a Web AppBuilder app](https://gisbuilder-landing.gisbuilder-landing.workers.dev/migrate/) | Paste the link of a public Web AppBuilder app or web map: get the migration report, a live preview, the `app.json`, and open it in the builder |
+
+Everything runs in the browser. Nothing you edit or convert is sent to a server; the builder keeps your draft in your browser until you download it.
+
 ## Contents
 
+- [Try it online](#try-it-online)
 - [Highlights](#highlights)
 - [Screenshots](#screenshots)
 - [Ways to deploy](#ways-to-deploy)
