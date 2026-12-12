@@ -4,21 +4,26 @@ import type {
   WidgetInstanceInput,
   WidgetPlacement,
 } from '@ignaciofagian/gisbuilder-config';
+import { supportsPlacement } from '@/core/widgets/resolve';
 import type { WidgetDefinition } from '@/core/widgets/types';
 
 /**
  * Pure, immutable operations on the document's widgets. Widgets are shown in
  * groups that mirror where they appear in the app: each map corner, the
- * panel launchers, the bottom drawer and the overlays.
+ * buttons on the map that open their own panel, the panel launchers, the
+ * bottom drawer and the overlays.
  */
-export type WidgetGroup = `map-control:${MapCorner}` | 'panel' | 'dock' | 'overlay';
+export type WidgetGroup =
+  `map-control:${MapCorner}` | `map-button:${MapCorner}` | 'panel' | 'dock' | 'overlay';
 
 export const MAP_CORNERS: readonly MapCorner[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 type PlacementInput = WidgetInstanceInput['placement'];
 
 export function groupOf(placement: PlacementInput): WidgetGroup {
-  return placement.type === 'map-control' ? `map-control:${placement.position}` : placement.type;
+  return placement.type === 'map-control' || placement.type === 'map-button'
+    ? `${placement.type}:${placement.position}`
+    : placement.type;
 }
 
 function orderOf(placement: PlacementInput): number {
@@ -39,13 +44,24 @@ export function placementFor(document: AppConfigInput, group: WidgetGroup): Widg
   const order = widgetsInGroup(document, group).length;
   if (group === 'overlay') return { type: 'overlay' };
   if (group === 'panel' || group === 'dock') return { type: group, order, openOnStart: false };
+  if (group.startsWith('map-button:'))
+    return {
+      type: 'map-button',
+      position: group.slice('map-button:'.length) as MapCorner,
+      order,
+      openOnStart: false,
+    };
   return { type: 'map-control', position: group.slice('map-control:'.length) as MapCorner, order };
 }
 
 export function canPlaceIn(definition: Pick<WidgetDefinition, 'placements'>, group: WidgetGroup): boolean {
-  return definition.placements.includes(
-    group.startsWith('map-control') ? 'map-control' : (group as 'panel' | 'dock' | 'overlay'),
-  );
+  return supportsPlacement(definition, placementTypeOf(group));
+}
+
+function placementTypeOf(group: WidgetGroup): WidgetPlacement['type'] {
+  if (group.startsWith('map-control')) return 'map-control';
+  if (group.startsWith('map-button')) return 'map-button';
+  return group as 'panel' | 'dock' | 'overlay';
 }
 
 /** The group a widget lands in when added without choosing one. */
@@ -54,7 +70,8 @@ export function defaultGroup(
 ): WidgetGroup {
   if (definition.defaultPlacement) return groupOf(definition.defaultPlacement);
   const first = definition.placements[0] ?? 'panel';
-  return first === 'map-control' ? 'map-control:top-right' : first;
+  if (first === 'map-control' || first === 'map-button') return `${first}:top-right`;
+  return first;
 }
 
 export function uniqueWidgetId(document: AppConfigInput, base: string): string {

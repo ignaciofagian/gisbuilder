@@ -68,7 +68,7 @@ function SettingsBody({ widget }: { widget: WidgetInstanceInput }) {
 
   const group = groupOf(widget.placement);
   const groups = definition ? ALL_GROUPS.filter((candidate) => canPlaceIn(definition, candidate)) : [group];
-  const canOpenOnStart = widget.placement.type === 'panel' || widget.placement.type === 'dock';
+  const canOpenOnStart = ['panel', 'dock', 'map-button'].includes(widget.placement.type);
   const Settings = definition?.settings;
   const config = (widget.config ?? {}) as Record<string, unknown>;
 

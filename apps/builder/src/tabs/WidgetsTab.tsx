@@ -74,6 +74,23 @@ export function WidgetsTab({ selectedId }: { selectedId?: string }) {
           ))}
         </div>
       </Section>
+      <Section
+        title="Buttons on the map"
+        description="Icons over the map that open their tool in a window of its own, one at a time, apart from the toolbar."
+      >
+        <div className="space-y-1.5">
+          {MAP_CORNERS.map((corner) => (
+            <WidgetGroupList
+              key={corner}
+              group={`map-button:${corner}`}
+              label={CORNER_LABELS[corner]}
+              corner={corner}
+              compact
+              {...context}
+            />
+          ))}
+        </div>
+      </Section>
       {(['panel', 'dock', 'overlay'] as const).map((group) => (
         <Section key={group} title={GROUP_LABELS[group]} description={GROUP_HINTS[group]}>
           <WidgetGroupList group={group} {...context} />
