@@ -4,6 +4,7 @@ import { MapConfigSchema } from './map.ts';
 import { ThemeSchema } from './theme.ts';
 import { WidgetInstanceSchema } from './widgets.ts';
 import { AuthSchema } from './auth.ts';
+import { DashboardGridSchema, dashboardNodes } from './dashboard.ts';
 import { I18nSchema } from './i18n.ts';
 
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -39,7 +40,7 @@ export const AppInfoSchema = z.object({
  * Widgets never depend on the theme: a theme only decides where and how each
  * placement (`panel`, `dock`...) is presented.
  */
-export const LAYOUT_THEME_IDS = ['foldable', 'launchpad', 'jewelry-box', 'tab', 'dart'] as const;
+export const LAYOUT_THEME_IDS = ['foldable', 'launchpad', 'jewelry-box', 'tab', 'dart', 'dashboard'] as const;
 export const DEFAULT_LAYOUT_THEME_ID = 'foldable' satisfies (typeof LAYOUT_THEME_IDS)[number];
 
 export const LayoutThemeIdSchema = z.enum(LAYOUT_THEME_IDS);
@@ -70,6 +71,11 @@ export const LayoutSchema = z.object({
    * them in a column under the zoom buttons.
    */
   mapButtons: MapButtonDirectionSchema.default('horizontal'),
+  /**
+   * Grid of the `dashboard` theme: cards with `panel` widgets around the
+   * map. When omitted, the panel widgets fill a column beside the map.
+   */
+  dashboard: DashboardGridSchema.optional(),
 });
 
 export const MetadataSchema = z
@@ -125,6 +131,18 @@ export const AppConfigSchema = z
         });
       }
     });
+    const widgetIds = new Set(config.widgets.map((widget) => widget.id));
+    for (const node of config.layout.dashboard ? dashboardNodes(config.layout.dashboard) : []) {
+      for (const widgetId of node.type === 'widgets' ? node.widgetIds : []) {
+        if (!widgetIds.has(widgetId)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['layout', 'dashboard'],
+            message: `Unknown widget "${widgetId}" in the dashboard grid`,
+          });
+        }
+      }
+    }
     config.layerGroups.forEach((group, index) => {
       if (group.parentId !== undefined && !groupIds.has(group.parentId)) {
         ctx.addIssue({

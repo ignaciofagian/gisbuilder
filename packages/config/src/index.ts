@@ -7,6 +7,7 @@ export * from './schema/layers.ts';
 export * from './schema/widgets.ts';
 export * from './schema/auth.ts';
 export * from './schema/i18n.ts';
+export * from './schema/dashboard.ts';
 export * from './schema/app.ts';
 export * from './widgets/index.ts';
 export * from './migrations/index.ts';

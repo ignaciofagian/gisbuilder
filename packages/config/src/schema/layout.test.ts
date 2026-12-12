@@ -31,7 +31,7 @@ describe('LayoutSchema', () => {
     for (const theme of LAYOUT_THEME_IDS) {
       expect(LayoutSchema.parse({ theme }).theme).toBe(theme);
     }
-    expect(LAYOUT_THEME_IDS).toEqual(['foldable', 'launchpad', 'jewelry-box', 'tab', 'dart']);
+    expect(LAYOUT_THEME_IDS).toEqual(['foldable', 'launchpad', 'jewelry-box', 'tab', 'dart', 'dashboard']);
   });
 
   it('rejects unknown themes and out-of-range sizes', () => {

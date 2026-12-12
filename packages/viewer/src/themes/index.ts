@@ -1,4 +1,5 @@
 import { dartTheme } from './dart';
+import { dashboardTheme } from './dashboard';
 import { foldableTheme } from './foldable';
 import { jewelryBoxTheme } from './jewelry-box';
 import { launchpadTheme } from './launchpad';
@@ -21,5 +22,6 @@ export function createDefaultLayoutThemeRegistry(): LayoutThemeRegistry {
     .register(launchpadTheme)
     .register(jewelryBoxTheme)
     .register(tabTheme)
-    .register(dartTheme);
+    .register(dartTheme)
+    .register(dashboardTheme);
 }
