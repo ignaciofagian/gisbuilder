@@ -1,7 +1,50 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defaultClientConditions, defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
+
+const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+/**
+ * Makes `dist-lite` a publishable npm package: a manifest with the viewer's
+ * name and version, the package README and the license. CDNs such as jsDelivr
+ * and unpkg then serve the files straight from the npm registry.
+ */
+function npmPackage(): Plugin {
+  return {
+    name: 'gisbuilder-lite-npm-package',
+    apply: 'build',
+    generateBundle() {
+      const viewer = JSON.parse(read('./package.json')) as {
+        name: string;
+        version: string;
+        license: string;
+      };
+      const manifest = {
+        name: viewer.name,
+        version: viewer.version,
+        description: 'Web map viewer for plain HTML pages, built on MapLibre GL.',
+        license: viewer.license,
+        type: 'module',
+        main: './gisbuilder.js',
+        exports: { '.': './gisbuilder.js', './gisbuilder.css': './gisbuilder.css' },
+        jsdelivr: './gisbuilder.js',
+        unpkg: './gisbuilder.js',
+        sideEffects: true,
+        keywords: ['map', 'maplibre', 'gis', 'arcgis', 'web-map', 'viewer'],
+      };
+      const files = {
+        'package.json': `${JSON.stringify(manifest, null, 2)}\n`,
+        'README.md': read('./lite-package/README.md').replaceAll('__VERSION__', viewer.version),
+        LICENSE: read('../../LICENSE'),
+      };
+      for (const [fileName, source] of Object.entries(files)) {
+        this.emitFile({ type: 'asset', fileName, source });
+      }
+    },
+  };
+}
 
 /**
  * GisBuilder Lite: the viewer as `gisbuilder.js` + `gisbuilder.css` for plain
@@ -15,7 +58,7 @@ export default defineConfig({
   base: './',
   // Sample apps and app.json belong to the full viewer, not to the script.
   publicDir: false,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), npmPackage()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     conditions: ['source', ...defaultClientConditions],
