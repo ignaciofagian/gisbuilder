@@ -395,6 +395,10 @@
           "expanded": {
             "default": true,
             "type": "boolean"
+          },
+          "visible": {
+            "default": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -511,6 +515,10 @@
                       "maximum": 9007199254740991
                     }
                   },
+                  "showSublayers": {
+                    "default": true,
+                    "type": "boolean"
+                  },
                   "layerDefs": {
                     "type": "object",
                     "propertyNames": {
@@ -616,6 +624,19 @@
                           "type": "string"
                         }
                       }
+                    }
+                  },
+                  "sublayerDrawingInfo": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
                     }
                   }
                 },

@@ -1,7 +1,12 @@
 import type { FeatureCollection } from 'geojson';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { queryFeaturesAsGeoJson } from '@/lib/arcgis-rest';
+import type { StyleLayer } from '@ignaciofagian/gisbuilder-config';
+import { getFeatureLayerInfo, queryFeaturesAsGeoJson } from '@/lib/arcgis-rest';
 import { debounce, errorMessage, isAbortError } from '@/lib/async';
+import { rendererToStyle } from '@/lib/esri-renderer-style';
+import type { EsriDrawingInfo } from '@/lib/esri-symbols';
+import { addMapImages } from '@/lib/map-images';
+import { scaleRangeToZoomRange } from '@/lib/scale';
 import { combineWhere } from '../filters';
 import { addStyleLayers } from '../style-layers';
 import type { LayerAdapter } from '../types';
@@ -9,22 +14,57 @@ import type { LayerAdapter } from '../types';
 const EMPTY_COLLECTION: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 /**
+ * The layer's own style, or the service renderer translated to MapLibre
+ * (with the service's scale range) when the config has no style.
+ */
+async function resolveStyle(
+  url: string,
+  style: readonly StyleLayer[],
+  imagePrefix: string,
+  map: Parameters<typeof addMapImages>[0],
+  signal: AbortSignal,
+): Promise<{ style: readonly StyleLayer[]; removeImages?: () => void }> {
+  if (style.length > 0) return { style };
+  const info = await getFeatureLayerInfo(url, signal);
+  const translated = rendererToStyle(info.drawingInfo as EsriDrawingInfo | undefined, info.geometryType, {
+    imagePrefix,
+    baseUrl: url,
+  });
+  const { minZoom, maxZoom } = scaleRangeToZoomRange(info.minScale, info.maxScale);
+  const ranged = translated.style.map((styleLayer) => ({
+    ...styleLayer,
+    ...(minZoom !== undefined ? { minzoom: minZoom } : {}),
+    ...(maxZoom !== undefined ? { maxzoom: maxZoom } : {}),
+  }));
+  const removeImages = await addMapImages(map, translated.images, signal);
+  return { style: ranged, removeImages };
+}
+
+/**
  * Loads features from an ArcGIS feature layer as GeoJSON. Data is fetched
  * lazily (only once the layer becomes visible) and, with the `bbox` strategy,
- * reloaded for the visible extent after every map move.
+ * reloaded for the visible extent after every map move. Layers without a
+ * style are drawn with the service renderer.
  */
 export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
   type: 'arcgis-feature',
-  add(context) {
+  async add(context) {
     const { map, layer, sourceId, signal } = context;
     const source = layer.source;
 
+    const { style, removeImages } = await resolveStyle(
+      source.url,
+      layer.style,
+      `${sourceId}::symbol-`,
+      map,
+      signal,
+    );
     map.addSource(sourceId, {
       type: 'geojson',
       data: EMPTY_COLLECTION,
       ...(layer.attribution ? { attribution: layer.attribution } : {}),
     });
-    const styleLayerIds = addStyleLayers(context, layer.style);
+    const styleLayerIds = addStyleLayers(context, style);
 
     let visible = layer.visible;
     let loaded = false;
@@ -80,6 +120,7 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
         if (nextVisible && (!loaded || source.loadStrategy === 'bbox')) void load();
       },
       dispose() {
+        removeImages?.();
         request?.abort();
         reloadForExtent.cancel();
         map.off('moveend', reloadForExtent);

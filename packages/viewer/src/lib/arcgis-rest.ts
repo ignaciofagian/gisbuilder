@@ -89,7 +89,10 @@ export interface FeatureLayerInfo {
   capabilities?: string;
   objectIdField?: string;
   fields?: FieldInfo[];
-  drawingInfo?: { renderer?: EsriRenderer };
+  drawingInfo?: { renderer?: EsriRenderer; transparency?: number };
+  /** Visible scale range, as 1:n denominators (0 means no limit). */
+  minScale?: number;
+  maxScale?: number;
   maxRecordCount?: number;
   advancedQueryCapabilities?: { supportsPagination?: boolean };
 }

@@ -1,14 +1,16 @@
 {
   "title": "Tabla de atributos",
-  "description": "Lista, ordena, busca y exporta los atributos de las capas vectoriales.",
-  "empty": "No hay capas vectoriales para mostrar. Agrega capas GeoJSON o de entidades de ArcGIS para ver sus atributos.",
+  "description": "Lista, ordena, busca y exporta los atributos de las capas.",
+  "empty": "No hay capas con atributos para mostrar. Se pueden listar capas de entidades, servicios de mapas, GeoJSON, WMS (mediante WFS) y teselas vectoriales.",
   "loading": "Cargando entidades...",
   "featureCount_one": "{{formatted}} entidad",
   "featureCount_many": "{{formatted}} de entidades",
   "featureCount_other": "{{formatted}} entidades",
   "rowCount": {
     "filtered": "{{visible}} de {{total}}",
-    "limitReached": "{{text}} (se alcanzó el límite)"
+    "limitReached": "{{text}} (se alcanzó el límite)",
+    "page": "{{first}}–{{last}} de {{total}}",
+    "partial": "{{text}} (solo las teselas cargadas)"
   },
   "toolbar": {
     "layer": "Capa",
@@ -17,7 +19,10 @@
     "clearSearch": "Borrar búsqueda",
     "extentOnly": "Solo la extensión del mapa",
     "reload": "Recargar",
-    "reloadFeatures": "Recargar entidades"
+    "reloadFeatures": "Recargar entidades",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageOf": "Página {{page}} de {{count}}"
   },
   "grid": {
     "label": "Atributos de {{title}}",
@@ -26,6 +31,7 @@
   },
   "errors": {
     "httpStatus": "No se pudieron cargar los datos (HTTP {{status}})",
-    "unsupportedSource": "Las capas con origen \"{{type}}\" no tienen tabla de atributos"
+    "unsupportedSource": "Las capas con origen \"{{type}}\" no tienen tabla de atributos",
+    "noWfs": "El servidor no respondió la consulta WFS con GeoJSON; puede que no publique esta capa por WFS."
   }
 }

@@ -2,6 +2,7 @@ import type { Layer, LayerSourceType, Popup, SourceOfType } from '@ignaciofagian
 import type { LngLat, Map as MapLibreMap, PointLike } from 'maplibre-gl';
 import type { LayerStatus } from '../store/viewer-store';
 import type { LayerFilter } from './filters';
+import type { SublayerInfo } from './sublayers';
 
 /** A config layer narrowed to a specific source type. */
 export type LayerOfType<T extends LayerSourceType> = Omit<Layer, 'source'> & { source: SourceOfType<T> };
@@ -52,6 +53,15 @@ export interface LayerHandle {
   onFilterChange?: (filter: LayerFilter | null) => void;
   /** Called after the layer visibility changes, e.g. to lazily load data. */
   onVisibilityChange?: (visible: boolean) => void;
+  /** Sub-layer tree of a map service, read from its metadata, with the sub-layers visible at start. */
+  readonly sublayers?: {
+    infos: readonly SublayerInfo[];
+    initialVisible: readonly number[];
+    /** Sub-layers drawn with the configured `sublayerDrawingInfo` instead of the service symbology. */
+    customSymbology?: readonly number[];
+  };
+  /** Called with the visible sub-layers (own visibility of every node) whenever they change. */
+  onSublayerVisibilityChange?: (visible: readonly number[]) => void;
   dispose?: () => void;
 }
 

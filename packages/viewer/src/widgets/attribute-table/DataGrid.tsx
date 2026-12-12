@@ -20,6 +20,7 @@ import { formatValue } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { AttributeColumn, CellValue } from './columns';
 import type { TableRow } from './load-features';
+import type { ColumnSort } from './server-pages';
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -55,6 +56,18 @@ export interface DataGridProps {
   onVisibleRowsChange: (rows: readonly TableRow[]) => void;
   /** Accessible name of the table. */
   label: string;
+  /**
+   * Sorting done by the server (paged tables): headers report the order
+   * instead of sorting the rows, which arrive sorted.
+   */
+  serverSort?: { sort: ColumnSort | null; onSortChange: (sort: ColumnSort | null) => void };
+  /** Number of rows before the first one (paged tables), for the row numbers. */
+  rowNumberOffset?: number;
+}
+
+function nextSort(current: ColumnSort | null, key: string): ColumnSort | null {
+  if (current?.key !== key) return { key, desc: false };
+  return current.desc ? null : { key, desc: true };
 }
 
 /** Sortable, searchable, virtualized attribute grid. */
@@ -67,6 +80,8 @@ export function DataGrid({
   onSelect,
   onVisibleRowsChange,
   label,
+  serverSort,
+  rowNumberOffset = 0,
 }: DataGridProps) {
   const { t } = useWidgetTranslation();
   const columnDefs = useMemo(
@@ -146,7 +161,13 @@ export function DataGrid({
                 <span className="sr-only">{t('grid.rowNumber')}</span>#
               </th>
               {group.headers.map((header) => {
-                const sorted = header.column.getIsSorted();
+                const sorted = serverSort
+                  ? serverSort.sort?.key === header.column.id
+                    ? serverSort.sort.desc
+                      ? 'desc'
+                      : 'asc'
+                    : false
+                  : header.column.getIsSorted();
                 const column = byKey.get(header.column.id);
                 return (
                   <th
@@ -158,7 +179,11 @@ export function DataGrid({
                   >
                     <button
                       type="button"
-                      onClick={header.column.getToggleSortingHandler()}
+                      onClick={
+                        serverSort
+                          ? () => serverSort.onSortChange(nextSort(serverSort.sort, header.column.id))
+                          : header.column.getToggleSortingHandler()
+                      }
                       className={cn(
                         'group flex h-9 w-full items-center gap-1.5 px-3 text-left text-xs font-semibold',
                         'hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
@@ -215,7 +240,7 @@ export function DataGrid({
                   )}
                   style={{ width: INDEX_COLUMN_WIDTH }}
                 >
-                  {row.original.index + 1}
+                  {rowNumberOffset + row.original.index + 1}
                 </td>
                 {row.getAllCells().map((cell) => {
                   const column = byKey.get(cell.column.id);

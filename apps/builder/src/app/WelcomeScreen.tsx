@@ -1,10 +1,11 @@
-import { FileJsonIcon, GlobeIcon, HistoryIcon, SparklesIcon } from 'lucide-react';
+import { FileJsonIcon, GlobeIcon, HistoryIcon, LinkIcon, SparklesIcon, UploadIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/async';
+import { cn } from '@/lib/utils';
 import { useCapabilities } from '~/capabilities';
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { ImportAppDialog } from '~/migration/ImportAppDialog';
@@ -17,31 +18,33 @@ import { goToSection } from '~/router';
 import { useBuilder } from '~/state/store';
 import { createBlankApp } from '~/state/templates';
 
+/** A start option: icon, title and description, with its action at the bottom. */
 function ChoiceCard({
   icon,
   title,
   description,
-  onClick,
+  children,
+  className,
 }: {
   icon: ReactNode;
   title: string;
   description: string;
-  onClick: () => void;
+  children: ReactNode;
+  className?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex flex-col items-start gap-3 rounded-xl border bg-background p-5 text-left shadow-xs outline-none transition hover:border-primary/50 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    <section
+      className={cn('flex h-full flex-col gap-4 rounded-xl border bg-background p-5 shadow-xs', className)}
     >
-      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
         {icon}
       </span>
-      <span>
-        <span className="block font-semibold">{title}</span>
-        <span className="mt-1 block text-sm text-muted-foreground">{description}</span>
-      </span>
-    </button>
+      <div className="space-y-1">
+        <h2 className="font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="mt-auto space-y-2">{children}</div>
+    </section>
   );
 }
 
@@ -90,21 +93,23 @@ export function WelcomeScreen() {
         <BuilderColorModeMenu />
       </div>
       {/* Auto margins center the content but, unlike align-items, never cut it off when it overflows. */}
-      <div className="m-auto w-full max-w-2xl space-y-8">
+      <div className={cn('m-auto w-full space-y-8', webMapImport ? 'max-w-5xl' : 'max-w-3xl')}>
         <div className="text-center">
           <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">
             M
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Build a web map app</h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
             Pick a theme, add your layers and widgets, and see the result live as you go. No code needed.
           </p>
         </div>
 
         {/* With the server library, the list of apps replaces the browser draft. */}
         {draft && !appLibrary && (
-          <div className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-xs">
-            <HistoryIcon className="size-5 shrink-0 text-primary" />
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 shadow-xs">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <HistoryIcon className="size-5" />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
                 Continue “{draft.document.app?.title || 'Untitled app'}”
@@ -113,22 +118,24 @@ export function WelcomeScreen() {
                 Last edited {new Date(draft.savedAt).toLocaleString()}
               </p>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                clearDraft();
-                window.location.reload();
-              }}
-            >
-              Discard
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => void open(draft.document, draft.fileName, undefined, draft.libraryApp)}
-            >
-              Continue
-            </Button>
+            <div className="ml-auto flex gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  clearDraft();
+                  window.location.reload();
+                }}
+              >
+                Discard
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => void open(draft.document, draft.fileName, undefined, draft.libraryApp)}
+              >
+                Continue
+              </Button>
+            </div>
           </div>
         )}
 
@@ -141,17 +148,12 @@ export function WelcomeScreen() {
           />
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-3 rounded-xl border bg-background p-5 shadow-xs">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <SparklesIcon className="size-5" />
-            </span>
-            <div>
-              <p className="font-semibold">New app</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Starts with a basemap and the everyday widgets.
-              </p>
-            </div>
+        <div className={cn('grid gap-4 sm:grid-cols-2', webMapImport && 'lg:grid-cols-3')}>
+          <ChoiceCard
+            icon={<SparklesIcon />}
+            title="New app"
+            description="Starts with a basemap and the everyday widgets."
+          >
             <form
               className="space-y-2"
               onSubmit={(event) => {
@@ -172,24 +174,31 @@ export function WelcomeScreen() {
                 Create app
               </Button>
             </form>
-          </div>
+          </ChoiceCard>
           <ChoiceCard
             icon={<FileJsonIcon />}
             title={appLibrary ? 'Upload an app' : 'Open an app'}
             description={
               appLibrary
                 ? 'Add an app.json to your apps, for example one made by the Web AppBuilder migrator.'
-                : 'Continue editing an app.json you saved before, or one made by the Web AppBuilder migrator.'
+                : 'Keep editing an app.json you saved before, or one made by the Web AppBuilder migrator.'
             }
-            onClick={() => fileInput.current?.click()}
-          />
+          >
+            <Button variant="outline" className="w-full" onClick={() => fileInput.current?.click()}>
+              <UploadIcon /> Choose a file
+            </Button>
+          </ChoiceCard>
           {webMapImport && (
             <ChoiceCard
               icon={<GlobeIcon />}
               title="Import a Web AppBuilder app"
+              className="sm:col-span-2 lg:col-span-1"
               description="Paste the link of an app on ArcGIS Online or Enterprise. Its theme, widgets and web map are converted, with a report of what changed."
-              onClick={() => setImporting(true)}
-            />
+            >
+              <Button variant="outline" className="w-full" onClick={() => setImporting(true)}>
+                <LinkIcon /> Paste a link
+              </Button>
+            </ChoiceCard>
           )}
         </div>
         {importing && (

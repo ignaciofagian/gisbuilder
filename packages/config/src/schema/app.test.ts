@@ -43,13 +43,51 @@ describe('parseAppConfig', () => {
     expect(result.issues.join('\n')).toContain('activeBasemapId');
   });
 
-  it('requires style layers for vector sources', () => {
+  it('requires style layers for GeoJSON sources', () => {
     const result = parseAppConfig(
       minimalConfig({
         layers: [{ id: 'parcels', title: 'Parcels', source: { type: 'geojson', data: 'parcels.geojson' } }],
       }),
     );
     expect(result.success).toBe(false);
+  });
+
+  it('lets ArcGIS feature layers fall back to the service symbology', () => {
+    const result = parseAppConfig(
+      minimalConfig({
+        layers: [
+          {
+            id: 'wells',
+            title: 'Wells',
+            source: { type: 'arcgis-feature', url: 'https://h/arcgis/rest/services/W/FeatureServer/0' },
+          },
+        ],
+      }),
+    );
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.layers[0]?.style).toEqual([]);
+  });
+
+  it('defaults group visibility and the map service sub-layer tree to visible', () => {
+    const result = parseAppConfig(
+      minimalConfig({
+        layerGroups: [{ id: 'base', title: 'Base' }],
+        layers: [
+          {
+            id: 'service',
+            title: 'Service',
+            groupId: 'base',
+            source: { type: 'arcgis-map-image', url: 'https://h/arcgis/rest/services/S/MapServer' },
+          },
+        ],
+      }),
+    );
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.layerGroups[0]?.visible).toBe(true);
+    const source = result.data.layers[0]?.source;
+    expect(source?.type === 'arcgis-map-image' && source.showSublayers).toBe(true);
   });
 
   it('rejects duplicated layer ids and unknown groups', () => {

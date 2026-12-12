@@ -1,13 +1,18 @@
 import { z } from 'zod';
 import { IdSchema, ZoomSchema } from './common.ts';
 import { LegendSchema, PopupSchema, StyleLayerSchema } from './presentation.ts';
-import { LayerSourceSchema, VECTOR_SOURCE_TYPES } from './sources.ts';
+import { LayerSourceSchema, STYLED_SOURCE_TYPES } from './sources.ts';
 
 export const LayerGroupSchema = z.object({
   id: IdSchema,
   title: z.string().min(1),
   parentId: IdSchema.optional(),
   expanded: z.boolean().default(true),
+  /**
+   * Initial visibility of the group itself. A layer is drawn only while it and
+   * every group above it are visible; hiding a group keeps its children's own state.
+   */
+  visible: z.boolean().default(true),
 });
 
 export const LayerSchema = z
@@ -15,7 +20,11 @@ export const LayerSchema = z
     id: IdSchema,
     title: z.string().min(1),
     source: LayerSourceSchema,
-    /** Required for vector sources (`geojson`, `arcgis-feature`); ignored for raster ones. */
+    /**
+     * MapLibre style layers. Required for `geojson` sources. Optional for
+     * `arcgis-feature`: without it the service renderer (`drawingInfo`) is used.
+     * Ignored for raster sources.
+     */
     style: z.array(StyleLayerSchema).default([]),
     visible: z.boolean().default(true),
     opacity: z.number().min(0).max(1).default(1),
@@ -29,8 +38,8 @@ export const LayerSchema = z
     popup: PopupSchema.optional(),
   })
   .superRefine((layer, ctx) => {
-    const isVector = (VECTOR_SOURCE_TYPES as readonly string[]).includes(layer.source.type);
-    if (isVector && layer.style.length === 0) {
+    const needsStyle = (STYLED_SOURCE_TYPES as readonly string[]).includes(layer.source.type);
+    if (needsStyle && layer.style.length === 0) {
       ctx.addIssue({
         code: 'custom',
         path: ['style'],

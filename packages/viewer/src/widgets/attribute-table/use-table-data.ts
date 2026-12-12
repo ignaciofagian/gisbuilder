@@ -1,69 +1,111 @@
 import type { Layer } from '@ignaciofagian/gisbuilder-config';
 import { useCallback, useEffect, useState } from 'react';
+import { useMap } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
 import { errorMessage, isAbortError } from '@/lib/async';
-import { loadTable, type LoadedTable } from './load-features';
+import { loadTableData, type TableData } from './load-features';
+import { queryPage, type LoadedPage, type PageRequest } from './server-pages';
+import type { TableTarget } from './table-targets';
 
 export type TableDataState =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'ready'; table: LoadedTable }
+  | { status: 'ready'; data: TableData }
   | { status: 'error'; error: string };
 
 /**
- * Loaded tables per layer config (a removed and re-added layer is a new
- * config, so it is loaded again). Shared by every table instance.
+ * Loaded data per layer config and target (a removed and re-added layer is a
+ * new config, so it is loaded again). Shared by every table instance.
  */
-const cache = new WeakMap<Layer, { maxFeatures: number; table: LoadedTable }>();
+const cache = new WeakMap<Layer, Map<string, { maxFeatures: number; data: TableData }>>();
 
-function cachedTable(layer: Layer, maxFeatures: number): LoadedTable | undefined {
-  const entry = cache.get(layer);
-  return entry && entry.maxFeatures === maxFeatures ? entry.table : undefined;
+function cachedData(target: TableTarget, maxFeatures: number): TableData | undefined {
+  const entry = cache.get(target.layer)?.get(target.key);
+  return entry && entry.maxFeatures === maxFeatures ? entry.data : undefined;
 }
 
-interface LoadResult {
-  layer: Layer;
+function storeData(target: TableTarget, maxFeatures: number, data: TableData): void {
+  let entries = cache.get(target.layer);
+  if (!entries) {
+    entries = new Map();
+    cache.set(target.layer, entries);
+  }
+  entries.set(target.key, { maxFeatures, data });
+}
+
+interface LoadFailure {
+  target: TableTarget;
   generation: number;
   error: string;
 }
 
-/** Loads the rows of the selected layer; `reload` refetches them. */
+/** Loads the rows of the selected target; `reload` refetches them. */
 export function useTableData(
-  layer: Layer | undefined,
+  target: TableTarget | undefined,
   maxFeatures: number,
 ): { state: TableDataState; reload: () => void } {
   const { t } = useWidgetTranslation();
+  const map = useMap();
   const [generation, setGeneration] = useState(0);
   // Bumped when a load finishes, so the render picks up the cache.
   const [, setLoaded] = useState(0);
-  const [failure, setFailure] = useState<LoadResult | null>(null);
+  const [failure, setFailure] = useState<LoadFailure | null>(null);
 
   useEffect(() => {
-    if (!layer || cachedTable(layer, maxFeatures)) return;
+    if (!target || cachedData(target, maxFeatures)) return;
     const request = new AbortController();
-    loadTable(layer, maxFeatures, request.signal, t)
-      .then((table) => {
-        cache.set(layer, { maxFeatures, table });
+    loadTableData(target, maxFeatures, request.signal, t, map)
+      .then((data) => {
+        storeData(target, maxFeatures, data);
         setLoaded((value) => value + 1);
       })
       .catch((error: unknown) => {
-        if (!isAbortError(error)) setFailure({ layer, generation, error: errorMessage(error) });
+        if (!isAbortError(error)) setFailure({ target, generation, error: errorMessage(error) });
       });
     return () => request.abort();
-  }, [layer, maxFeatures, generation, t]);
+  }, [target, maxFeatures, generation, t, map]);
 
   const reload = useCallback(() => {
-    if (layer) cache.delete(layer);
+    if (target) cache.get(target.layer)?.delete(target.key);
     setGeneration((value) => value + 1);
-  }, [layer]);
+  }, [target]);
 
   let state: TableDataState;
-  const table = layer ? cachedTable(layer, maxFeatures) : undefined;
-  if (!layer) state = { status: 'idle' };
-  else if (table) state = { status: 'ready', table };
-  else if (failure?.layer === layer && failure.generation === generation)
+  const data = target ? cachedData(target, maxFeatures) : undefined;
+  if (!target) state = { status: 'idle' };
+  else if (data) state = { status: 'ready', data };
+  else if (failure?.target === target && failure.generation === generation)
     state = { status: 'error', error: failure.error };
   else state = { status: 'loading' };
 
   return { state, reload };
+}
+
+export type PageState =
+  | { status: 'loading'; previous: LoadedPage | null }
+  | { status: 'ready'; page: LoadedPage }
+  | { status: 'error'; error: string };
+
+/** Loads one page of a paged table whenever the request (page, sort, search, extent) changes. */
+export function useServerPage(data: TableData | undefined, request: PageRequest): PageState {
+  const [result, setResult] = useState<{ key: string; state: PageState } | null>(null);
+  const source = data?.mode === 'paged' ? data.source : null;
+  const key = source ? JSON.stringify([source.url, source.where, request]) : '';
+
+  useEffect(() => {
+    if (!source) return;
+    const controller = new AbortController();
+    const parsed = JSON.parse(key) as [string, string, PageRequest];
+    queryPage(source, parsed[2], controller.signal).then(
+      (page) => setResult({ key, state: { status: 'ready', page } }),
+      (error: unknown) => {
+        if (!isAbortError(error)) setResult({ key, state: { status: 'error', error: errorMessage(error) } });
+      },
+    );
+    return () => controller.abort();
+  }, [source, key]);
+
+  if (result?.key === key) return result.state;
+  const previous = result?.state.status === 'ready' ? result.state.page : null;
+  return { status: 'loading', previous };
 }

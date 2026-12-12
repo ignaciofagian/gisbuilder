@@ -1,7 +1,7 @@
 import { LayerSchema, parseAppConfig, type AppConfig, type Layer } from '@ignaciofagian/gisbuilder-config';
 import { describe, expect, it } from 'vitest';
 import { appendRuntimeLayer, removeRuntimeLayer } from './layer-list';
-import { createViewerStore } from './viewer-store';
+import { createViewerStore, isLayerDrawn } from './viewer-store';
 
 function geoJsonLayer(id: string): Layer {
   return LayerSchema.parse({
@@ -12,7 +12,7 @@ function geoJsonLayer(id: string): Layer {
   });
 }
 
-function config(layers: Layer[]): AppConfig {
+function config(layers: Layer[], layerGroups: unknown[] = []): AppConfig {
   const result = parseAppConfig({
     schemaVersion: 1,
     app: { title: 'Test' },
@@ -24,6 +24,7 @@ function config(layers: Layer[]): AppConfig {
       activeBasemapId: 'osm',
     },
     layers,
+    layerGroups,
   });
   if (!result.success) throw new Error(result.issues.join('\n'));
   return result.data;
@@ -112,5 +113,38 @@ describe('viewer store map buttons', () => {
     expect(store.getState().openMapButtonId).toBe('about');
     store.getState().setOpenMapButton(null);
     expect(store.getState().openMapButtonId).toBeNull();
+  });
+});
+
+describe('group and sub-layer visibility', () => {
+  it('draws a layer only while every group above it is visible', () => {
+    const layer = { ...geoJsonLayer('a'), groupId: 'inner' };
+    const store = createViewerStore(
+      config(
+        [layer],
+        [
+          { id: 'outer', title: 'Outer' },
+          { id: 'inner', title: 'Inner', parentId: 'outer' },
+        ],
+      ),
+    );
+    expect(isLayerDrawn(store.getState(), 'a')).toBe(true);
+    store.getState().setGroupVisibility('outer', false);
+    expect(isLayerDrawn(store.getState(), 'a')).toBe(false);
+    // The layer keeps its own visibility.
+    expect(store.getState().layers.a?.visible).toBe(true);
+    store.getState().setGroupVisibility('outer', true);
+    store.getState().setLayerVisibility('a', false);
+    expect(isLayerDrawn(store.getState(), 'a')).toBe(false);
+  });
+
+  it('records sub-layer trees and their visible ids', () => {
+    const store = createViewerStore(config([geoJsonLayer('a')]));
+    store.getState().setVisibleSublayers('a', [1]);
+    expect(store.getState().sublayers.a).toBeUndefined();
+    const infos = [{ id: 1, name: 'One', parentId: null, childIds: [], defaultVisibility: true }];
+    store.getState().setSublayerInfos('a', infos, [1]);
+    store.getState().setVisibleSublayers('a', []);
+    expect(store.getState().sublayers.a).toEqual({ infos, visible: [] });
   });
 });

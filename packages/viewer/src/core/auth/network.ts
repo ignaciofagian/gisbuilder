@@ -10,6 +10,8 @@
 export interface PreparedRequest {
   url: string;
   headers?: Record<string, string>;
+  /** HTTP cache mode, see `fetchAvoidingStaleCors`. */
+  cache?: RequestCache;
 }
 
 export interface NetworkInterceptor {
@@ -51,14 +53,64 @@ function withHeaders(init: RequestInit, headers: Record<string, string> | undefi
   return { ...init, headers: merged };
 }
 
+/**
+ * Origins whose cached responses failed a CORS check. Some servers (e.g. IIS
+ * hosted ArcGIS Server) echo the request's `Origin` in
+ * `Access-Control-Allow-Origin` but let the browser reuse that response for
+ * other origins: after visiting the original app (same origin, no CORS
+ * headers) or another viewer, every cross-origin request is rejected. Requests
+ * to these origins skip the HTTP cache.
+ */
+const staleCorsOrigins = new Set<string>();
+
+/** The origin of a cross-origin URL, or null for same-origin and unparsable URLs. */
+function crossOriginOf(url: string): string | null {
+  if (typeof location === 'undefined') return null;
+  try {
+    const { origin } = new URL(url, location.href);
+    return origin !== location.origin && origin !== 'null' ? origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function needsCacheBypass(url: string): boolean {
+  const origin = crossOriginOf(url);
+  return origin !== null && staleCorsOrigins.has(origin);
+}
+
+/**
+ * `fetch` that recovers from a stale cached response failing the CORS check:
+ * a cross-origin request that fails at the network level is retried once
+ * bypassing the HTTP cache, and later requests to that origin bypass it too.
+ */
+export async function fetchAvoidingStaleCors(url: string, init: RequestInit = {}): Promise<Response> {
+  const origin = crossOriginOf(url);
+  if (!origin || init.cache) return fetch(url, init);
+  if (staleCorsOrigins.has(origin)) return fetch(url, { ...init, cache: 'reload' });
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (init.signal?.aborted || !(error instanceof TypeError)) throw error;
+    const response = await fetch(url, { ...init, cache: 'reload' });
+    staleCorsOrigins.add(origin);
+    return response;
+  }
+}
+
+/** Forgets the origins that bypass the HTTP cache (tests). */
+export function resetStaleCorsOrigins(): void {
+  staleCorsOrigins.clear();
+}
+
 /** `fetch` for map service requests: applies the interceptor and retries once after signing in. */
 export async function httpFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const current = interceptor;
-  if (!current) return fetch(url, init);
+  if (!current) return fetchAvoidingStaleCors(url, init);
 
   const send = async (): Promise<Response> => {
     const prepared = await current.prepare(url);
-    return fetch(prepared.url, withHeaders(init, prepared.headers));
+    return fetchAvoidingStaleCors(prepared.url, withHeaders(init, prepared.headers));
   };
   const response = await send();
   if (init.signal?.aborted || !(await isAuthFailure(response))) return response;
@@ -67,5 +119,6 @@ export async function httpFetch(url: string, init: RequestInit = {}): Promise<Re
 
 /** MapLibre `transformRequest` hook. */
 export function transformMapRequest(url: string): PreparedRequest {
-  return interceptor ? interceptor.transform(url) : { url };
+  const prepared = interceptor ? interceptor.transform(url) : { url };
+  return needsCacheBypass(prepared.url) ? { ...prepared, cache: 'reload' } : prepared;
 }
