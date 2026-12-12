@@ -1,0 +1,21 @@
+name: Web AppBuilder app does not convert
+description: A Web AppBuilder app or web map that imports with errors or looks wrong.
+labels: [migration]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: App or web map URL
+      description: Only if it is public. Otherwise, describe the widgets and layers it uses.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: Widgets, layers or symbols that are missing or different. Screenshots of both apps help.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Migration report
+      description: The warnings the builder showed after the import, if any.

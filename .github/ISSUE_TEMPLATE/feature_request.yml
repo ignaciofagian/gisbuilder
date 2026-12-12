@@ -1,0 +1,16 @@
+name: Feature request
+description: A widget, layer type or builder option that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The problem to solve, and how you solve it today (for example, in Web AppBuilder).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it could work in GisBuilder, if you have an idea.

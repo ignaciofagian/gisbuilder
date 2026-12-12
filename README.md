@@ -311,14 +311,15 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 
 ## Development
 
-| Command          | Description                    |
-| ---------------- | ------------------------------ |
-| `pnpm build`     | Build every package            |
-| `pnpm test`      | Run the test suite with Vitest |
-| `pnpm typecheck` | Type-check every package       |
-| `pnpm lint`      | Lint with ESLint               |
-| `pnpm format`    | Format with Prettier           |
-| `pnpm check`     | Typecheck, lint and test       |
+| Command          | Description                                             |
+| ---------------- | ------------------------------------------------------- |
+| `pnpm build`     | Build every package                                     |
+| `pnpm test`      | Run the test suite with Vitest                          |
+| `pnpm typecheck` | Type-check every package                                |
+| `pnpm lint`      | Lint with ESLint                                        |
+| `pnpm format`    | Format with Prettier                                    |
+| `pnpm check`     | Typecheck, lint and test                                |
+| `pnpm verify`    | Build, then every check above: what runs before a merge |
 
 ## Documentation
 
@@ -334,7 +335,7 @@ GISBUILDER_PASSWORD=change-me pnpm --filter @ignaciofagian/gisbuilder-server sta
 Issues and pull requests are welcome.
 
 - **Bug reports.** Describe what you expected and what happened. For map content, include the `app.json` or the URL of the service or Web AppBuilder app when it is public.
-- **Pull requests.** Keep each change focused, add tests for new behavior, and run `pnpm check` and `pnpm format` before opening it. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
+- **Pull requests.** Keep each change focused, add tests for new behavior, and run `pnpm verify` before opening it. See [Contributing](CONTRIBUTING.md) for the whole flow. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 - **New widgets.** Each widget lives in its own folder under `packages/viewer/src/widgets`, with its settings schema and translations. Existing widgets are the best reference.
 
 ## Project status
