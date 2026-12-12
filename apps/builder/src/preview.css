@@ -1,0 +1,6 @@
+/*
+ * Styles of the preview page: exactly the viewer's. Tailwind only scans the
+ * builder's own folder by default, so the viewer's sources are added explicitly.
+ */
+@import '../../../packages/viewer/src/styles/index.css';
+@source '../../../packages/viewer/src';

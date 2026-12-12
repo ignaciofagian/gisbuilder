@@ -1,0 +1,74 @@
+import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
+import type { PreviewInteraction } from '@ignaciofagian/gisbuilder-config/preview';
+import { create } from 'zustand';
+import { commit, createHistory, redo, undo, type History } from './history';
+import { loadDraft } from './persistence';
+
+export type Device = 'desktop' | 'tablet' | 'phone';
+
+export interface BuilderState {
+  /** The app being edited, with its undo history. `null` until an app is opened. */
+  history: History<AppConfigInput> | null;
+  /** File name used when saving (`app.json` by default). */
+  fileName: string;
+  device: Device;
+  landscape: boolean;
+  /** `edit`: clicking a widget in the preview opens its settings. `interact`: try the app. */
+  interaction: PreviewInteraction;
+  /** Widget under the pointer in the widget lists, outlined in the preview. */
+  hoveredWidgetId: string | null;
+
+  open: (document: AppConfigInput, fileName?: string) => void;
+  close: () => void;
+  /**
+   * Applies an immutable change to the document. Changes sharing a `key` in
+   * quick succession become a single undo step (e.g. typing in a field).
+   */
+  update: (change: (document: AppConfigInput) => AppConfigInput, key?: string) => void;
+  undo: () => void;
+  redo: () => void;
+  setDevice: (device: Device) => void;
+  toggleLandscape: () => void;
+  setInteraction: (interaction: PreviewInteraction) => void;
+  hoverWidget: (widgetId: string | null) => void;
+}
+
+/**
+ * Opening the builder on an editor URL (a bookmark, a reload) resumes the
+ * draft kept in the browser, if there is one.
+ */
+function initialDocument(): { history: History<AppConfigInput> | null; fileName: string } {
+  const draft = window.location.hash.startsWith('#/edit') ? loadDraft() : null;
+  return draft
+    ? { history: createHistory(draft.document), fileName: draft.fileName }
+    : { history: null, fileName: 'app.json' };
+}
+
+export const useBuilder = create<BuilderState>()((set) => ({
+  ...initialDocument(),
+  device: 'desktop',
+  landscape: false,
+  interaction: 'edit',
+  hoveredWidgetId: null,
+
+  open: (document, fileName = 'app.json') =>
+    set({ history: createHistory(document), fileName, hoveredWidgetId: null }),
+  close: () => set({ history: null, hoveredWidgetId: null }),
+  update: (change, key) =>
+    set((state) =>
+      state.history ? { history: commit(state.history, change(state.history.present), key) } : state,
+    ),
+  undo: () => set((state) => (state.history ? { history: undo(state.history) } : state)),
+  redo: () => set((state) => (state.history ? { history: redo(state.history) } : state)),
+  setDevice: (device) => set({ device }),
+  toggleLandscape: () => set((state) => ({ landscape: !state.landscape })),
+  setInteraction: (interaction) => set({ interaction }),
+  hoverWidget: (widgetId) => set({ hoveredWidgetId: widgetId }),
+}));
+
+/** The document being edited. Only call inside the editor (an app is open). */
+export function useDocument(): AppConfigInput {
+  const document = useBuilder((state) => state.history?.present);
+  if (!document) throw new Error('useDocument requires an open app');
+  return document;
+}

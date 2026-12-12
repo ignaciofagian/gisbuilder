@@ -1,0 +1,12 @@
+/* Reuses the viewer's Tailwind setup and design tokens, so shadcn components look the same in both. */
+@import '../../../packages/viewer/src/styles/index.css';
+@source '../../../packages/viewer/src';
+@source './';
+
+/* The builder's own accent: a friendly blue that never depends on the app being edited. */
+:root {
+  --primary: oklch(0.55 0.19 258);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.62 0.17 258);
+  --builder-canvas: oklch(0.955 0.005 258);
+}

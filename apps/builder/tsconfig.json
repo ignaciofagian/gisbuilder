@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/*": ["../../packages/viewer/src/*"],
+      "~/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "server", "vite.config.ts", "../../packages/viewer/src/**/*.d.ts"]
+}

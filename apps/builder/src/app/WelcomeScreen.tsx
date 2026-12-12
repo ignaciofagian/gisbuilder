@@ -1,0 +1,150 @@
+import { FileJsonIcon, HistoryIcon, SparklesIcon } from 'lucide-react';
+import { useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { errorMessage } from '@/lib/async';
+import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
+import { goToSection } from '~/router';
+import { useBuilder } from '~/state/store';
+import { createBlankApp } from '~/state/templates';
+
+function ChoiceCard({
+  icon,
+  title,
+  description,
+  onClick,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex flex-col items-start gap-3 rounded-xl border bg-background p-5 text-left shadow-xs outline-none transition hover:border-primary/50 hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary [&_svg]:size-5">
+        {icon}
+      </span>
+      <span>
+        <span className="block font-semibold">{title}</span>
+        <span className="mt-1 block text-sm text-muted-foreground">{description}</span>
+      </span>
+    </button>
+  );
+}
+
+/** First screen: continue the draft, start a new app or open an existing `app.json`. */
+export function WelcomeScreen() {
+  const openDocument = useBuilder((state) => state.open);
+  const open: typeof openDocument = (document, fileName) => {
+    openDocument(document, fileName);
+    goToSection('theme');
+  };
+  const [draft] = useState(loadDraft);
+  const [title, setTitle] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const openFile = async (file: File | undefined): Promise<void> => {
+    if (!file) return;
+    try {
+      open(await readAppFile(file), file.name);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  return (
+    <main className="flex h-full items-center justify-center overflow-auto bg-[var(--builder-canvas)] p-6">
+      <div className="w-full max-w-2xl space-y-8">
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">
+            M
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Build a web map app</h1>
+          <p className="mt-2 text-muted-foreground">
+            Pick a theme, add your layers and widgets, and see the result live as you go. No code needed.
+          </p>
+        </div>
+
+        {draft && (
+          <div className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-xs">
+            <HistoryIcon className="size-5 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">
+                Continue “{draft.document.app?.title || 'Untitled app'}”
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Last edited {new Date(draft.savedAt).toLocaleString()}
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                clearDraft();
+                window.location.reload();
+              }}
+            >
+              Discard
+            </Button>
+            <Button size="sm" onClick={() => open(draft.document, draft.fileName)}>
+              Continue
+            </Button>
+          </div>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-3 rounded-xl border bg-background p-5 shadow-xs">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <SparklesIcon className="size-5" />
+            </span>
+            <div>
+              <p className="font-semibold">New app</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Starts with a basemap and the everyday widgets.
+              </p>
+            </div>
+            <form
+              className="space-y-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                open(createBlankApp(title.trim() || undefined));
+              }}
+            >
+              <Label htmlFor="new-app-title" className="sr-only">
+                App title
+              </Label>
+              <Input
+                id="new-app-title"
+                placeholder="App title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+              />
+              <Button type="submit" className="w-full">
+                Create app
+              </Button>
+            </form>
+          </div>
+          <ChoiceCard
+            icon={<FileJsonIcon />}
+            title="Open an app"
+            description="Continue editing an app.json you saved before, or one made by the Web AppBuilder migrator."
+            onClick={() => fileInput.current?.click()}
+          />
+        </div>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(event) => void openFile(event.target.files?.[0])}
+        />
+      </div>
+    </main>
+  );
+}
