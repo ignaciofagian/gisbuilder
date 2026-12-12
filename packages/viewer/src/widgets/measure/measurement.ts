@@ -1,6 +1,5 @@
-import { area } from '@turf/area';
-import { length } from '@turf/length';
 import type { Geometry, LineString, Polygon, Position } from 'geojson';
+import { pathLength, polygonArea } from './geodesic';
 
 export type LngLatTuple = [number, number];
 
@@ -33,7 +32,7 @@ function measureLine(geometry: LineString): Measurement | null {
   if (!anchor || geometry.coordinates.length < 2) return null;
   return {
     tool: 'distance',
-    meters: length({ type: 'Feature', geometry, properties: {} }, { units: 'meters' }),
+    meters: pathLength(geometry.coordinates),
     segments: geometry.coordinates.length - 1,
     anchor,
   };
@@ -45,11 +44,8 @@ function measurePolygon(geometry: Polygon): Measurement | null {
   if (!ring || !anchor || ring.length < 4) return null;
   return {
     tool: 'area',
-    squareMeters: area({ type: 'Feature', geometry, properties: {} }),
-    perimeterMeters: length(
-      { type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} },
-      { units: 'meters' },
-    ),
+    squareMeters: polygonArea(geometry.coordinates),
+    perimeterMeters: pathLength(ring),
     anchor,
   };
 }
