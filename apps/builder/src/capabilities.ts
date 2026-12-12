@@ -6,11 +6,15 @@ import { useSyncExternalStore } from 'react';
  * buttons stay hidden.
  */
 export interface Capabilities {
-  /** Importing ArcGIS web maps (needs the converter service, `GISBUILDER_WAB_IMPORT_URL`). */
+  /** Importing ArcGIS web maps and Web AppBuilder apps is available (in the browser or through the service). */
   webMapImport: boolean;
+  /** The converter runs in the browser (`converter-worker.js` is served next to the builder). */
+  browserImport: boolean;
+  /** The import service (`GISBUILDER_WAB_IMPORT_URL`) is configured, for servers that block the browser. */
+  serviceImport: boolean;
 }
 
-const NONE: Capabilities = { webMapImport: false };
+const NONE: Capabilities = { webMapImport: false, browserImport: false, serviceImport: false };
 let current: Capabilities = NONE;
 const listeners = new Set<() => void>();
 
@@ -21,6 +25,11 @@ void fetch('./api/capabilities')
     listeners.forEach((listener) => listener());
   })
   .catch(() => undefined);
+
+/** The capabilities known so far, outside React. */
+export function getCapabilities(): Capabilities {
+  return current;
+}
 
 export function useCapabilities(): Capabilities {
   return useSyncExternalStore(

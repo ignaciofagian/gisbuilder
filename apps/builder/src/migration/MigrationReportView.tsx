@@ -13,13 +13,22 @@ const LEVELS: Record<MigrationIssue['level'], { title: string; icon: ReactNode; 
   info: { title: 'Notes', icon: <InfoIcon />, tone: 'text-muted-foreground' },
 };
 
+const VIA: Record<MigrationReport['via'], string> = {
+  browser: 'Converted in your browser.',
+  service: 'Converted by the import service.',
+};
+
 /** Counts per level, as a one-line summary. */
 export function MigrationSummary({ report }: { report: MigrationReport }) {
   const groups = groupIssues(report.issues);
   if (groups.length === 0)
-    return <p className="text-sm text-muted-foreground">Everything was migrated without remarks.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        Everything was migrated without remarks. {VIA[report.via]}
+      </p>
+    );
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
       {groups.map(({ level, issues }) => (
         <li key={level} className={cn('flex items-center gap-1.5 [&_svg]:size-4', LEVELS[level].tone)}>
           {LEVELS[level].icon}
@@ -28,6 +37,7 @@ export function MigrationSummary({ report }: { report: MigrationReport }) {
           </span>
         </li>
       ))}
+      <li className="text-xs text-muted-foreground">{VIA[report.via]}</li>
     </ul>
   );
 }

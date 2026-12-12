@@ -6,9 +6,10 @@ import type {
   LayerInput,
   WebMapReference,
 } from '@ignaciofagian/gisbuilder-config';
+import { convert } from './converter';
 import { uniqueId } from './layer-ops';
 
-/** What the builder server returns for a web map (see `server/webmap-import.ts`). */
+/** The map part of a converted web map. */
 export interface WebMapImport {
   webMap?: WebMapReference;
   title: string;
@@ -108,26 +109,20 @@ export function unlinkWebMap(document: AppConfigInput): AppConfigInput {
   return { ...document, map };
 }
 
+/** Converts a web map (or the web map of a Web AppBuilder app) and keeps what concerns the map. */
 export async function fetchWebMap(input: string, portalUrl?: string): Promise<WebMapImport> {
-  let response: Response;
-  try {
-    response = await fetch('./api/webmap/import', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input, ...(portalUrl ? { portalUrl } : {}) }),
-    });
-  } catch {
-    throw new Error('The builder server could not be reached.');
-  }
-  if (response.status === 404)
-    throw new Error(
-      'Importing web maps needs the builder server (pnpm builder). It is not available in this copy.',
-    );
-  const body = (await response
-    .json()
-    .catch(() => ({ error: 'The builder server sent an unexpected answer.' }))) as WebMapImport & {
-    error?: string;
+  const { config, issues } = await convert(input, portalUrl);
+  return {
+    ...(config.map.webMap ? { webMap: config.map.webMap } : {}),
+    title: config.map.webMap?.title ?? config.app.title,
+    layers: config.layers,
+    layerGroups: config.layerGroups,
+    basemaps: config.map.basemaps,
+    activeBasemapId: config.map.activeBasemapId,
+    initialView: config.map.initialView,
+    // Only what concerns the map; widget and app notes are for whole app imports.
+    notes: issues
+      .filter((issue) => issue.level !== 'info' && issue.scope !== 'widget' && issue.scope !== 'app')
+      .map((issue) => `${issue.subject}: ${issue.message}`),
   };
-  if (!response.ok || body.error) throw new Error(body.error ?? `Import failed (${response.status}).`);
-  return body;
 }

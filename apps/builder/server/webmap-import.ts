@@ -1,20 +1,32 @@
+import { existsSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { resolve } from 'node:path';
 import { loadEnv, type Plugin } from 'vite';
 import { HttpImporter, ImportError, type Importer, type ImportRequest } from './importer.ts';
 
 /**
- * The builder server's import endpoints:
+ * How the builder imports ArcGIS web maps and Web AppBuilder apps.
  *
- *   GET  /api/capabilities     { webMapImport: boolean }, so the page can hide what is not available
- *   POST /api/webmap/import    { input, portalUrl? } → layers, groups, basemaps, view of a web map
- *   POST /api/app/import       { input, portalUrl? } → a whole Web AppBuilder app and its migration report
+ * 1. In the browser (preferred): the converter's Web Worker bundle
+ *    (`dist/worker/converter-worker.js` of the wab-to-gisbuilder repo) is
+ *    served next to the builder as `converter-worker.js` and copied into the
+ *    build. Set its path in `GISBUILDER_WAB_CONVERTER`; by default the sibling
+ *    `wab-to-gisbuilder` checkout is used when it has been built.
+ * 2. Through the import service (fallback): `wab2gisbuilder serve`, set in
+ *    `GISBUILDER_WAB_IMPORT_URL`, for servers that block the browser (CORS).
  *
- * The conversion itself is done by an `Importer` (the converter service set
- * in `GISBUILDER_WAB_IMPORT_URL`). The browser never talks to it directly and
- * never receives tokens.
+ * Endpoints of the dev server:
+ *
+ *   GET  /api/capabilities     { webMapImport, browserImport, serviceImport }
+ *   GET  /converter-worker.js  the converter worker, when available
+ *   POST /api/app/import       { input, portalUrl? } → { config, issues }, through the import service
+ *
+ * A static build gets `api/capabilities` as a file, so it works without a server.
  */
 const ITEM_ID = /^[0-9a-f]{32}$/i;
 const MAX_BODY = 16 * 1024;
+const WORKER_FILE = 'converter-worker.js';
+const DEFAULT_CONVERTER = '../../../wab-to-gisbuilder/dist/worker/converter-worker.js';
 
 async function readJson(request: IncomingMessage): Promise<unknown> {
   let body = '';
@@ -53,70 +65,72 @@ function parseRequest(body: unknown): ImportRequest {
   };
 }
 
-async function importWebMap(importer: Importer, request: ImportRequest) {
-  const { config, report } = await importer.import(request);
-  return {
-    webMap: config.map.webMap,
-    title: config.map.webMap?.title ?? config.app.title,
-    layers: config.layers,
-    layerGroups: config.layerGroups,
-    basemaps: config.map.basemaps,
-    activeBasemapId: config.map.activeBasemapId,
-    initialView: config.map.initialView,
-    // Only what concerns the map; widget and app notes are for full app imports.
-    notes: report.issues
-      .filter((issue) => issue.level !== 'info' && issue.scope !== 'widget' && issue.scope !== 'app')
-      .map((issue) => `${issue.subject}: ${issue.message}`),
-  };
-}
-
-/** A whole Web AppBuilder app (or web map), with every issue of the migration report. */
-async function importApp(importer: Importer, request: ImportRequest) {
-  const { config, report } = await importer.import(request);
-  return { config, issues: report.issues };
-}
-
-export type AppImportResponse = Awaited<ReturnType<typeof importApp>>;
-
-export type WebMapImportResponse = Awaited<ReturnType<typeof importWebMap>>;
-
 export function webMapImportPlugin(): Plugin {
   let importUrl: string | undefined;
+  let workerPath: string | undefined;
+  let isBuild = false;
+
+  const capabilities = (service: boolean) => {
+    const browserImport = workerPath !== undefined;
+    return { webMapImport: browserImport || service, browserImport, serviceImport: service };
+  };
+
   return {
     name: 'gisbuilder:webmap-import',
     configResolved(config) {
-      importUrl = loadEnv(config.mode, config.root, 'GISBUILDER_').GISBUILDER_WAB_IMPORT_URL || undefined;
+      isBuild = config.command === 'build';
+      const env = loadEnv(config.mode, config.root, 'GISBUILDER_');
+      importUrl = env.GISBUILDER_WAB_IMPORT_URL || undefined;
+      const candidate = resolve(config.root, env.GISBUILDER_WAB_CONVERTER || DEFAULT_CONVERTER);
+      workerPath = existsSync(candidate) ? candidate : undefined;
+      if (env.GISBUILDER_WAB_CONVERTER && !workerPath) {
+        config.logger.warn(
+          `GISBUILDER_WAB_CONVERTER: ${candidate} not found; build wab-to-gisbuilder first.`,
+        );
+      }
+    },
+    generateBundle() {
+      if (!isBuild) return;
+      // A static builder has no import service, but it can convert in the browser.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'api/capabilities',
+        source: JSON.stringify(capabilities(false)),
+      });
+      if (workerPath)
+        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: readFileSync(workerPath) });
     },
     configureServer(server) {
       const importer: Importer | null = importUrl ? new HttpImporter(importUrl) : null;
 
       server.middlewares.use('/api/capabilities', (_request, response) =>
-        send(response, 200, { webMapImport: importer !== null }),
+        send(response, 200, capabilities(importer !== null)),
       );
 
-      const route = (
-        path: string,
-        handle: (importer: Importer, request: ImportRequest) => Promise<unknown>,
-      ) =>
-        server.middlewares.use(path, (request, response) => {
-          if (request.method !== 'POST') return send(response, 405, { error: 'Use POST.' });
-          if (!importer)
-            return send(response, 404, {
-              error: 'Importing is not configured (GISBUILDER_WAB_IMPORT_URL).',
-            });
-          void (async () => {
-            try {
-              const body = parseRequest(await readJson(request));
-              send(response, 200, await handle(importer, body));
-            } catch (error) {
-              const message = error instanceof Error ? error.message : String(error);
-              send(response, error instanceof ImportError ? 400 : 502, { error: message });
-            }
-          })();
-        });
+      server.middlewares.use(`/${WORKER_FILE}`, (_request, response, next) => {
+        if (!workerPath) return next();
+        response.setHeader('Content-Type', 'text/javascript');
+        response.setHeader('Cache-Control', 'no-cache');
+        // Read on every request, so a rebuilt converter is picked up without restarting.
+        response.end(readFileSync(workerPath));
+      });
 
-      route('/api/webmap/import', importWebMap);
-      route('/api/app/import', importApp);
+      server.middlewares.use('/api/app/import', (request, response) => {
+        if (request.method !== 'POST') return send(response, 405, { error: 'Use POST.' });
+        if (!importer)
+          return send(response, 404, {
+            error: 'The import service is not configured (GISBUILDER_WAB_IMPORT_URL).',
+          });
+        void (async () => {
+          try {
+            const { config, report } = await importer.import(parseRequest(await readJson(request)));
+            send(response, 200, { config, issues: report.issues });
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            send(response, error instanceof ImportError ? 400 : 502, { error: message });
+          }
+        })();
+      });
     },
   };
 }
