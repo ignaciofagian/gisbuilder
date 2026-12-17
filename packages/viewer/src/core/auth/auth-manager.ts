@@ -13,7 +13,10 @@ import {
 import { trimTrailingSlash } from '@/lib/url';
 
 export const ARCGIS_ONLINE_URL = 'https://www.arcgis.com';
-const STORAGE_KEY = 'gisbuilder.auth.v1';
+/** Sessions are stored per app folder: apps on one server do not share sign-ins. */
+const STORAGE_PREFIX = 'gisbuilder.auth.v2:';
+/** Shared by every app and could hold portal passwords: removed on start. */
+const LEGACY_STORAGE_KEY = 'gisbuilder.auth.v1';
 /** Values the OAuth callback page needs to finish a popup sign-in. Not secret. */
 export const OAUTH_PENDING_KEY = 'gisbuilder.oauth.pending';
 /** Lifetime requested for stand-alone server tokens, in minutes. */
@@ -76,6 +79,27 @@ function portalSharingUrl(portalUrl: string): string {
   return `${trimTrailingSlash(portalUrl)}/sharing/rest`;
 }
 
+/** Portal URL without `/sharing/rest`, lowercase and without a trailing slash. */
+function normalizePortalUrl(url: string): string {
+  return trimTrailingSlash(url.trim().toLowerCase()).replace(/\/sharing(?:\/rest)?$/, '');
+}
+
+function isHttps(url: string): boolean {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 function hostLabel(url: string): string {
   try {
     return new URL(url).host;
@@ -93,9 +117,10 @@ const EMPTY_SNAPSHOT: AuthSnapshot = { sessions: [], portals: [] };
  * - Stand-alone ArcGIS Servers through their token service.
  * - API keys and resource-proxy rules from the config.
  *
- * Tokens are only attached to the portal, to servers the identity manager has
- * verified as federated with it, to signed-in stand-alone servers and to the
- * URL prefixes of API keys: never to other hosts.
+ * Tokens are only attached over HTTPS to the portal (or `arcgis.com` hosts for
+ * ArcGIS Online), to servers that name the portal as their owner (with a server
+ * token the portal issues), to signed-in stand-alone servers and to the URL
+ * prefixes of API keys: never to other hosts.
  */
 /**
  * Esri's identity manager, downloaded when someone signs in to a portal or a
@@ -113,6 +138,8 @@ export class AuthManager implements NetworkInterceptor {
   private readonly serverTokens = new Map<string, ServerToken>();
   /** Last token resolved per server root, for synchronous tile requests. */
   private readonly resolved = new Map<string, string>();
+  /** Server tokens issued by a portal, keyed `portal|serverRoot`. */
+  private readonly federated = new Map<string, ServerToken>();
   /** `portal|serverRoot` pairs known not to be federated. */
   private readonly unrelated = new Set<string>();
   private readonly declined = new Set<string>();
@@ -137,6 +164,7 @@ export class AuthManager implements NetworkInterceptor {
     this.identities.clear();
     this.serverTokens.clear();
     this.resolved.clear();
+    this.federated.clear();
     this.unrelated.clear();
     this.declined.clear();
     await this.restore();
@@ -175,9 +203,10 @@ export class AuthManager implements NetworkInterceptor {
     this.identities.clear();
     this.serverTokens.clear();
     this.resolved.clear();
+    this.federated.clear();
     this.unrelated.clear();
     this.declined.clear();
-    this.storage()?.removeItem(STORAGE_KEY);
+    this.storage()?.removeItem(this.storageKey());
     this.publish();
   }
 
@@ -251,20 +280,77 @@ export class AuthManager implements NetworkInterceptor {
     if (server && server.expires > Date.now()) return server.token;
 
     for (const [portalKey, identity] of this.identities) {
-      const pair = `${portalKey}|${root}`;
-      if (this.unrelated.has(pair)) continue;
-      try {
-        // Verifies federation with the portal before issuing a server token.
-        const token = await identity.getToken(url);
-        if (token) {
-          this.resolved.set(root, token);
-          return token;
-        }
-      } catch {
-        this.unrelated.add(pair);
+      const token = await this.identityTokenFor(portalKey, identity, url, root);
+      if (token) {
+        this.resolved.set(root, token);
+        return token;
       }
     }
     return undefined;
+  }
+
+  /**
+   * Token of a portal session for `url`, or undefined when the session does not
+   * cover it. Hosts are checked here rather than by `getToken` of Esri's identity
+   * manager, which matches portals with loose patterns and trusts the
+   * `owningSystemUrl` a server reports about itself.
+   */
+  private async identityTokenFor(
+    portalKey: string,
+    identity: ArcGISIdentityManager,
+    url: string,
+    root: string,
+  ): Promise<string | undefined> {
+    if (!isHttps(url)) return undefined;
+    // `identity.portal` is the portal's own URL, so Esri returns the portal token.
+    if (isArcGisOnline(portalKey)) {
+      return isArcGisOnline(url) ? identity.getToken(identity.portal) : undefined;
+    }
+    if (hasUrlPrefix(url, portalKey)) return identity.getToken(identity.portal);
+    return this.federatedToken(portalKey, identity, root);
+  }
+
+  /**
+   * Server token for a server federated with an ArcGIS Enterprise portal. The
+   * server must name exactly this portal as its owner, and the token is
+   * generated by the portal: the portal token is only ever sent to the portal.
+   */
+  private async federatedToken(
+    portalKey: string,
+    identity: ArcGISIdentityManager,
+    root: string,
+  ): Promise<string | undefined> {
+    const pair = `${portalKey}|${root}`;
+    if (this.unrelated.has(pair)) return undefined;
+    const cached = this.federated.get(pair);
+    if (cached && cached.expires > Date.now()) return cached.token;
+    try {
+      const info = (await (await fetch(`${root}/rest/info?f=json`)).json()) as { owningSystemUrl?: string };
+      if (!info.owningSystemUrl || normalizePortalUrl(info.owningSystemUrl) !== portalKey) {
+        this.unrelated.add(pair);
+        return undefined;
+      }
+      const portalToken = await identity.getToken(identity.portal);
+      const body = new URLSearchParams({
+        token: portalToken,
+        serverUrl: root,
+        expiration: String(SERVER_TOKEN_MINUTES),
+        f: 'json',
+      });
+      const response = await fetch(`${portalSharingUrl(portalKey)}/generateToken`, { method: 'POST', body });
+      const result = (await response.json()) as { token?: string; expires?: number };
+      if (!result.token) {
+        this.unrelated.add(pair);
+        return undefined;
+      }
+      // Renewed five minutes early, like Esri's identity manager.
+      const expires = (result.expires ?? Date.now() + SERVER_TOKEN_MINUTES * 60_000) - 5 * 60_000;
+      this.federated.set(pair, { token: result.token, expires, username: identity.username ?? '' });
+      return result.token;
+    } catch {
+      this.unrelated.add(pair);
+      return undefined;
+    }
   }
 
   private attach(url: string, token: string): PreparedRequest {
@@ -330,10 +416,13 @@ export class AuthManager implements NetworkInterceptor {
       return null;
     }
     if (info.owningSystemUrl) {
-      const owner = info.owningSystemUrl;
-      return this.portalTarget(
-        config?.portals.find((portal) => hasUrlPrefix(owner, portal.url)) ?? { url: owner },
-      );
+      const owner = normalizePortalUrl(info.owningSystemUrl);
+      const configured = config?.portals.find((portal) => normalizePortalUrl(portal.url) === owner);
+      if (configured) return this.portalTarget(configured);
+      // A server names its own owner: credentials only go to an unconfigured owner
+      // over HTTPS and on the server's own host.
+      if (!isHttps(owner) || hostOf(owner) !== hostOf(root)) return null;
+      return this.portalTarget({ url: owner });
     }
     const tokenServiceUrl = server?.tokenServiceUrl ?? info.authInfo?.tokenServicesUrl;
     if (info.authInfo?.isTokenBasedSecurity && tokenServiceUrl) {
@@ -385,11 +474,22 @@ export class AuthManager implements NetworkInterceptor {
 
   private async passwordSignIn(target: SignInTarget, username: string, password: string): Promise<void> {
     if (target.kind === 'portal') {
+      if (!isHttps(target.portalUrl))
+        throw new SignInError('insecureTokenService', 'Credentials are only sent over HTTPS.');
       const { ArcGISIdentityManager } = await loadArcGisRest();
-      const identity = await ArcGISIdentityManager.signIn({
+      const signedIn = await ArcGISIdentityManager.signIn({
         username,
         password,
         portal: portalSharingUrl(target.portalUrl),
+        referer: window.location.origin,
+      });
+      // Keep the token only: the identity manager would otherwise hold the
+      // password and write it to storage when the session is saved.
+      const identity = new ArcGISIdentityManager({
+        username: signedIn.username,
+        token: signedIn.token,
+        tokenExpires: signedIn.tokenExpires,
+        portal: signedIn.portal,
         referer: window.location.origin,
       });
       this.addIdentity(target.portalUrl, identity);
@@ -430,6 +530,7 @@ export class AuthManager implements NetworkInterceptor {
 
   private afterSignIn(): void {
     this.resolved.clear();
+    this.federated.clear();
     this.unrelated.clear();
     this.declined.clear();
     this.persist();
@@ -446,18 +547,35 @@ export class AuthManager implements NetworkInterceptor {
     return persistence === 'local' ? window.localStorage : window.sessionStorage;
   }
 
+  /** Storage key of this app: sessions are kept per app folder (`/apps/<id>/`). */
+  private storageKey(): string {
+    const scope = typeof document === 'undefined' ? '/' : new URL('.', document.baseURI).pathname;
+    return `${STORAGE_PREFIX}${scope}`;
+  }
+
   private persist(): void {
     const storage = this.storage();
     if (!storage) return;
     const state: StoredState = {
-      identities: [...this.identities.values()].map((identity) => identity.serialize()),
+      identities: [...this.identities.values()].map((identity) => {
+        // Never store a password, even if an identity holds one.
+        const { password: _password, ...stored } = JSON.parse(identity.serialize()) as Record<
+          string,
+          unknown
+        >;
+        return JSON.stringify(stored);
+      }),
       servers: Object.fromEntries(this.serverTokens),
     };
-    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storage.setItem(this.storageKey(), JSON.stringify(state));
   }
 
   private async restore(): Promise<void> {
-    const raw = this.storage()?.getItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+      window.sessionStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
+    const raw = this.storage()?.getItem(this.storageKey());
     if (!raw) return;
     try {
       const state = JSON.parse(raw) as StoredState;
@@ -474,7 +592,7 @@ export class AuthManager implements NetworkInterceptor {
         if (token.expires > Date.now()) this.serverTokens.set(root, token);
       }
     } catch {
-      this.storage()?.removeItem(STORAGE_KEY);
+      this.storage()?.removeItem(this.storageKey());
     }
   }
 
