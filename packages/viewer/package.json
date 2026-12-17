@@ -1,6 +1,6 @@
 {
   "name": "@ignaciofagian/gisbuilder-viewer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Configuration-driven MapLibre web map application with pluggable widgets.",
   "type": "module",
   "license": "AGPL-3.0-only",
