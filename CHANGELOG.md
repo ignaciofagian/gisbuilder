@@ -4,6 +4,8 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-17
+
 ### Security
 
 - Portal sign-ins with a username and password no longer keep the password: only the token is stored in the browser.
@@ -68,6 +70,7 @@ First public release. GisBuilder is in beta.
 
 - Self-hosted server in one Docker image: the builder, an app library, publishing under `/apps/` and export as a static site.
 
-[Unreleased]: https://github.com/ignaciofagian/gisbuilder/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ignaciofagian/gisbuilder/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/ignaciofagian/gisbuilder/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/ignaciofagian/gisbuilder/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ignaciofagian/gisbuilder/releases/tag/v0.1.0

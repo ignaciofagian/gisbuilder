@@ -234,7 +234,7 @@ Lite contains the viewer only. The builder, the server and the Web AppBuilder co
     <title>Rivers</title>
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.0/gisbuilder.js"
+      src="https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.1/gisbuilder.js"
     ></script>
   </head>
   <body style="margin: 0; height: 100vh">
@@ -248,7 +248,7 @@ Without `src`, the element loads `./app.json` next to the page. The configuratio
 **From JavaScript**
 
 ```js
-import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.0/gisbuilder.js';
+import { mount } from 'https://cdn.jsdelivr.net/npm/@ifagian/gisbuilder-viewer@0.2.1/gisbuilder.js';
 
 const viewer = mount(document.getElementById('map'), { config: './maps/rivers.json' });
 // Later: viewer.unmount();
