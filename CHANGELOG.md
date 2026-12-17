@@ -4,6 +4,13 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Security
+
+- Portal sign-ins with a username and password no longer keep the password: only the token is stored in the browser.
+- Portal and ArcGIS Online tokens are only sent to the portal itself, to `arcgis.com` hosts over HTTPS and to servers federated with the portal. Server tokens for federated servers are requested from the portal, which a server can no longer redirect.
+- A server can only send the user to sign in to a portal on its own host over HTTPS, or to a portal of the app's configuration.
+- Signed-in sessions are saved per app: apps on one server no longer share them. Sessions saved by earlier versions are removed, so users sign in again once.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
