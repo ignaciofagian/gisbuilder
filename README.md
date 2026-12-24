@@ -291,7 +291,7 @@ The builder edits an `app.json` and shows the result in a live preview of the re
 ArcGIS web maps and Web AppBuilder apps are converted by [wab-to-gisbuilder](https://github.com/ignaciofagian/wab-to-gisbuilder), which runs in the browser as a Web Worker:
 
 1. Clone wab-to-gisbuilder next to this repository and run `pnpm build` there. The builder serves its `dist/worker/converter-worker.js` and copies it into its own build. Set `GISBUILDER_WAB_CONVERTER` in `apps/builder/.env` if the file is elsewhere.
-2. Optionally, for servers that block browser requests (CORS), start [wab-to-gisbuilder-service](https://github.com/ignaciofagian/wab-to-gisbuilder-service) and set its address:
+2. Optionally, for servers that block browser requests (CORS), run an import service and set its address. The one made for GisBuilder, `wab-to-gisbuilder-service`, is not public yet:
 
    ```sh
    GISBUILDER_WAB_IMPORT_URL=http://127.0.0.1:5190/import
@@ -328,7 +328,7 @@ docker compose up -d --build
 
 The builder is then on `http://localhost:8080/`. Apps are stored in the `gisbuilder-data` volume (`/data` in the container); back it up like any other data volume.
 
-The import service, for Web AppBuilder apps whose servers block browser requests, is optional. Clone [wab-to-gisbuilder-service](https://github.com/ignaciofagian/wab-to-gisbuilder-service) next to this repository, set `GISBUILDER_WAB_IMPORT_URL=http://import:5190/import` in `.env`, and start it with the `import` profile:
+The import service, for Web AppBuilder apps whose servers block browser requests, is optional, and its repository, `wab-to-gisbuilder-service`, is not public yet. With a copy of it next to this repository, set `GISBUILDER_WAB_IMPORT_URL=http://import:5190/import` in `.env`, and start it with the `import` profile:
 
 ```sh
 docker compose --profile import up -d --build
