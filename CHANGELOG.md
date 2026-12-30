@@ -6,6 +6,7 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ### Fixed
 
+- Opening a panel no longer covers an open popup: the map moves to keep it visible.
 - Widgets that count, list or chart the features in view no longer cover the whole world when the map crosses the 180° meridian.
 - Choosing another basemap while one is still loading always shows the last one chosen.
 
