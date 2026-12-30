@@ -8,6 +8,9 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 - Opening a panel no longer covers an open popup: the map moves to keep it visible.
 - Widgets that count, list or chart the features in view no longer cover the whole world when the map crosses the 180° meridian.
+- Charts and indicators on GeoJSON layers use every feature, not only the first 5,000.
+- Charts on ArcGIS layers count the features without a category instead of showing 0.
+- Widgets no longer keep loading forever when a filter changes while their GeoJSON file is downloading.
 
 ## [0.2.1] - 2026-12-17
 

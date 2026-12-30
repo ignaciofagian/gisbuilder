@@ -70,6 +70,30 @@ describe('getFeatureLayerInfo', () => {
 });
 
 describe('countLayerFeatures', () => {
+  it('keeps a shared download going when the first widget asking gives up', async () => {
+    let answer = (): void => {};
+    const fetchMock = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          answer = () => resolve(Response.json({ type: 'FeatureCollection', features: [] }));
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error));
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const layer = {
+      id: 'shared',
+      source: { type: 'geojson', data: 'https://example.com/shared.geojson' },
+    } as unknown as LayerTarget['layer'];
+    const first = new AbortController();
+    const aborted = countLayerFeatures({ layer }, { where: '1=1' }, first.signal);
+    const kept = countLayerFeatures({ layer }, { where: '1=1' }, new AbortController().signal);
+    first.abort();
+    await expect(aborted).rejects.toThrow();
+    answer();
+    expect(await kept).toBe(0);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it('counts GeoJSON features on both sides of the antimeridian', async () => {
     const points = [175, -150, 10].map((lng) => ({
       type: 'Feature',
