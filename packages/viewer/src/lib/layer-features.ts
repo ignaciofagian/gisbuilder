@@ -1,7 +1,7 @@
 import { httpFetch } from '@/core/auth/network';
 import type { Layer, ListOption, PopupField, WhereParameter } from '@ignaciofagian/gisbuilder-config';
 import { booleanIntersects } from '@turf/boolean-intersects';
-import type { Feature, FeatureCollection, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { combineWhere } from '@/core/layers/filters';
 import {
   arcgisRequest,
@@ -10,7 +10,7 @@ import {
   queryFeaturesAsGeoJson,
   type FieldInfo,
 } from './arcgis-rest';
-import { boundsOf, type BoundingBox } from './geometry';
+import { boundsOf, splitAtAntimeridian, type BoundingBox } from './geometry';
 import { toFeatureCollection } from './geojson';
 import { compileWhere } from './sql-where';
 import { trimTrailingSlash } from './url';
@@ -110,10 +110,10 @@ async function geoJsonFeatures(
   return (await pending).features;
 }
 
-function bboxPolygon([west, south, east, north]: BoundingBox): Polygon {
+function bboxPolygon(bbox: BoundingBox): MultiPolygon {
   return {
-    type: 'Polygon',
-    coordinates: [
+    type: 'MultiPolygon',
+    coordinates: splitAtAntimeridian(bbox).map(([west, south, east, north]) => [
       [
         [west, south],
         [east, south],
@@ -121,15 +121,15 @@ function bboxPolygon([west, south, east, north]: BoundingBox): Polygon {
         [west, north],
         [west, south],
       ],
-    ],
+    ]),
   };
 }
 
-function constraintPolygon(spatial: SpatialConstraint): Polygon {
+function constraintPolygon(spatial: SpatialConstraint): Polygon | MultiPolygon {
   return spatial.type === 'extent' ? bboxPolygon(spatial.bbox) : spatial.polygon;
 }
 
-function intersects(feature: Feature, polygon: Polygon): boolean {
+function intersects(feature: Feature, polygon: Polygon | MultiPolygon): boolean {
   if (!feature.geometry) return false;
   try {
     return booleanIntersects(feature, polygon);
