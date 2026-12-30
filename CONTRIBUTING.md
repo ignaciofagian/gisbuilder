@@ -57,10 +57,10 @@ There are no long-lived `develop` or `release` branches. If an older release eve
 
 ## Review and merging
 
-Pull requests are reviewed and merged by the maintainer. There is no automated CI yet, so before merging the maintainer:
+Pull requests are reviewed and merged by the maintainer. CI runs `pnpm verify` on every pull request. Before merging the maintainer:
 
 1. Checks that the branch is up to date with `main` and has no conflicts.
-2. Checks out the pull request and runs `pnpm verify`.
+2. Checks that CI passes.
 3. Checks that every review conversation is resolved. GitHub requires this.
 4. Merges with **Squash and merge**, the only method allowed, keeping the pull request title and summarizing the description as the commit body.
 
