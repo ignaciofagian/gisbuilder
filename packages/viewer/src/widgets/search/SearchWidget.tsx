@@ -49,6 +49,8 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
   const [picked, setPicked] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [groups, setGroups] = useState<ResultGroup[]>([]);
+  // Text the results are for: they stay on screen until those of a newer text arrive.
+  const [searched, setSearched] = useState('');
   const [loading, setLoading] = useState(false);
   // Result highlighted with the arrow keys, as an index into every visible result.
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -74,6 +76,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
       const settled = await Promise.allSettled(active.map((provider) => provider.search(request)));
       if (controller.signal.aborted) return;
       setActiveIndex(-1);
+      setSearched(query);
       setGroups(
         settled.map((result, index) => ({
           title: active[index]!.title,
@@ -115,10 +118,15 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
     setActiveIndex(-1);
   };
 
-  const clear = (): void => {
-    setText('');
-    setGroups([]);
+  const changeText = (value: string): void => {
+    setText(value);
     setActiveIndex(-1);
+    pickedLabel.current = null;
+  };
+
+  const clear = (): void => {
+    changeText('');
+    setGroups([]);
     markerRef.current?.remove();
     markerRef.current = null;
   };
@@ -147,7 +155,8 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
         index < 0 && step < 0 ? results.length - 1 : (index + step + results.length) % results.length,
       );
     } else if (event.key === 'Enter') {
-      const result = results[activeIndex] ?? results[0];
+      // The first result only counts when it answers what is written now.
+      const result = results[activeIndex] ?? (searched === query ? results[0] : undefined);
       if (!result) return;
       event.preventDefault();
       select(result);
@@ -200,7 +209,7 @@ export default function SearchWidget({ config, instance }: WidgetProps<SearchWid
         <Input
           type="search"
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => changeText(event.target.value)}
           onKeyDown={onKeyDown}
           role="combobox"
           aria-autocomplete="list"

@@ -18,6 +18,7 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 - Charts on ArcGIS layers count the features without a category instead of showing 0.
 - Widgets no longer keep loading forever when a filter changes while their GeoJSON file is downloading.
 - The CSV of a paged attribute table has every row that matches the search and the extent, not only the page on screen.
+- Pressing Enter in the search box before its results arrive no longer goes to a result of the previous text, and a text cleared after picking it can be searched again.
 
 ## [0.2.1] - 2026-12-17
 
