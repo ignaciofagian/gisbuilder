@@ -20,6 +20,23 @@ describe('envelopeParams', () => {
     expect(envelopeParams([-180, -85, 180, 85])).toEqual({});
   });
 
+  it('sends a box crossing the antimeridian as one ring per side', () => {
+    const params = envelopeParams([170, 48, -140, 64]);
+    expect(params).toMatchObject({ geometryType: 'esriGeometryPolygon', inSR: 4326 });
+    const { rings } = JSON.parse(String(params.geometry)) as { rings: number[][][] };
+    expect(rings.map((ring) => [ring[0], ring[2]])).toEqual([
+      [
+        [170, 48],
+        [180, 64],
+      ],
+      [
+        [-180, 48],
+        [-140, 64],
+      ],
+    ]);
+    expect(envelopeParams([20, -60, -20, 60])).toEqual({});
+  });
+
   it('adds nothing without a box', () => {
     expect(envelopeParams(undefined)).toEqual({});
     expect(envelopeParams(null)).toEqual({});

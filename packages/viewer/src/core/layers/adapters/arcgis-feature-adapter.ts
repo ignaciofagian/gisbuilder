@@ -1,6 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { StyleLayer } from '@ignaciofagian/gisbuilder-config';
+import { viewExtent } from '@/core/map/use-map-extent';
 import { getFeatureLayerInfo, queryFeaturesAsGeoJson } from '@/lib/arcgis-rest';
 import { debounce, errorMessage, isAbortError } from '@/lib/async';
 import { rendererToStyle } from '@/lib/esri-renderer-style';
@@ -106,7 +107,6 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
       request = current;
       context.reportStatus('loading');
       try {
-        const bounds = map.getBounds();
         const maxAllowableOffset = generalizationFor(map.getZoom());
         requestedOffset = maxAllowableOffset;
         const { collection, truncated, generalizedBy } = await queryFeaturesAsGeoJson(
@@ -116,9 +116,7 @@ export const arcgisFeatureAdapter: LayerAdapter<'arcgis-feature'> = {
             outFields: source.outFields,
             maxFeatures: source.maxFeatures,
             maxAllowableOffset,
-            ...(source.loadStrategy === 'bbox'
-              ? { bbox: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()] as const }
-              : {}),
+            ...(source.loadStrategy === 'bbox' ? { bbox: viewExtent(map.getBounds()) } : {}),
           },
           AbortSignal.any([signal, current.signal]),
         );

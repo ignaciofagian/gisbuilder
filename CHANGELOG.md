@@ -4,6 +4,10 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Widgets that count, list or chart the features in view no longer cover the whole world when the map crosses the 180° meridian.
+
 ## [0.2.1] - 2026-12-17
 
 ### Security
