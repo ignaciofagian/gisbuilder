@@ -1,6 +1,7 @@
 # GisBuilder
 
 [![Latest release](https://img.shields.io/github/v/release/ignaciofagian/gisbuilder?sort=semver)](https://github.com/ignaciofagian/gisbuilder/releases)
+[![CI](https://github.com/ignaciofagian/gisbuilder/actions/workflows/ci.yml/badge.svg)](https://github.com/ignaciofagian/gisbuilder/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/github/license/ignaciofagian/gisbuilder)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/ignaciofagian/gisbuilder?style=flat)](https://github.com/ignaciofagian/gisbuilder/stargazers)
 [![Live demo](https://img.shields.io/badge/demo-live-2257d6)](https://gisbuilder-landing.gisbuilder-landing.workers.dev/demos/restless-earth/)
