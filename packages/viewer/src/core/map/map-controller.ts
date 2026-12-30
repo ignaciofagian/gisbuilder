@@ -170,15 +170,19 @@ export class MapController {
     void this.layers.addAll();
   }
 
+  /** Switches to a basemap, unless another one is chosen while its style loads. */
   private async switchBasemap(basemapId: string): Promise<void> {
+    const outdated = (): boolean =>
+      this.destroyed || this.options.store.getState().activeBasemapId !== basemapId;
     try {
       const style = await resolveBasemapStyle(
         findBasemap(this.options.config, basemapId),
         this.options.config.map.glyphs,
       );
-      if (this.destroyed) return;
+      if (outdated()) return;
       this.map.setStyle(style, { diff: false, transformStyle: carryOverOperationalContent });
     } catch (error) {
+      if (outdated()) return;
       this.options.onError?.(
         this.options.i18n.t('map.basemapSwitchError', { ns: CORE_NAMESPACE, message: errorMessage(error) }),
       );
