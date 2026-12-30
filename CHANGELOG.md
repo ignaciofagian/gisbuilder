@@ -17,6 +17,7 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 - Charts and indicators on GeoJSON layers use every feature, not only the first 5,000.
 - Charts on ArcGIS layers count the features without a category instead of showing 0.
 - Widgets no longer keep loading forever when a filter changes while their GeoJSON file is downloading.
+- The CSV of a paged attribute table has every row that matches the search and the extent, not only the page on screen.
 
 ## [0.2.1] - 2026-12-17
 

@@ -10,7 +10,8 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from 'lucide-react';
-import { useCallback, useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,12 +23,13 @@ import { useWidgetTranslation } from '@/core/i18n';
 import { useRuntimeWhere } from '@/core/layers/use-runtime-where';
 import { useMapExtent } from '@/core/map/use-map-extent';
 import type { WidgetProps } from '@/core/widgets/types';
+import { errorMessage, isAbortError } from '@/lib/async';
 import { fitMapToBounds } from '@/lib/geometry';
 import { cn } from '@/lib/utils';
 import { downloadCsv, toCsv } from '@/lib/table/csv';
 import { DataGrid } from './DataGrid';
 import { boxesIntersect, type LoadedTable, type TableRow } from './load-features';
-import { PAGE_SIZE, type ColumnSort } from './server-pages';
+import { PAGE_SIZE, queryAllRows, type ColumnSort } from './server-pages';
 import { listTableTargets, vectorSourceLayers, type TableTarget } from './table-targets';
 import { useFeatureHighlight } from './use-feature-highlight';
 import { useServerPage, useTableData } from './use-table-data';
@@ -131,15 +133,34 @@ export default function AttributeTableWidget({ config, instance }: WidgetProps<A
     [table, selectionKey, map, config.pointZoom],
   );
 
-  const exportCsv = (): void => {
+  // Rows read so far while every page is exported; `null` when no export is running.
+  const [exported, setExported] = useState<number | null>(null);
+  const exportRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => exportRequest.current?.abort(), []);
+
+  const exportCsv = async (): Promise<void> => {
     if (!table || !target) return;
-    downloadCsv(
-      toCsv(
-        table.columns,
-        visibleRows.map((row) => row.values),
-      ),
-      `${target.key.replace(/[^\w-]+/g, '_')}.csv`,
-    );
+    const fileName = `${target.key.replace(/[^\w-]+/g, '_')}.csv`;
+    if (data?.mode !== 'paged') {
+      downloadCsv(
+        toCsv(
+          table.columns,
+          visibleRows.map((row) => row.values),
+        ),
+        fileName,
+      );
+      return;
+    }
+    const request = new AbortController();
+    exportRequest.current = request;
+    setExported(0);
+    try {
+      const all = await queryAllRows(data.source, { sort, search, extent }, request.signal, setExported);
+      downloadCsv(toCsv(data.source.columns, all), fileName);
+    } catch (reason) {
+      if (!isAbortError(reason)) toast.error(t('exportFailed'), { description: errorMessage(reason) });
+    }
+    setExported(null);
   };
 
   if (targets.length === 0) {
@@ -297,9 +318,27 @@ export default function AttributeTableWidget({ config, instance }: WidgetProps<A
           </TooltipTrigger>
           <TooltipContent>{t('toolbar.reloadFeatures')}</TooltipContent>
         </Tooltip>
-        <Button variant="outline" size="sm" onClick={exportCsv} disabled={!table || visibleRows.length === 0}>
-          <DownloadIcon /> CSV
-        </Button>
+        {exported === null ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void exportCsv()}
+            disabled={!table || visibleRows.length === 0}
+          >
+            <DownloadIcon /> CSV
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className="tabular-nums"
+            aria-label={t('toolbar.cancelExport')}
+            onClick={() => exportRequest.current?.abort()}
+          >
+            <LoaderCircleIcon className="animate-spin" /> {exported.toLocaleString(locale)}
+            <XIcon />
+          </Button>
+        )}
       </div>
 
       {error ? (
