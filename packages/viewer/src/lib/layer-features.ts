@@ -8,6 +8,7 @@ import {
   envelopeParams,
   getFeatureLayerInfo,
   queryFeaturesAsGeoJson,
+  untilAborted,
   type FieldInfo,
 } from './arcgis-rest';
 import { boundsOf, splitAtAntimeridian, type BoundingBox } from './geometry';
@@ -92,7 +93,11 @@ export function sortByField(features: Feature[], field: string): void {
 
 const geoJsonCache = new Map<string, Promise<FeatureCollection>>();
 
-/** Features of a GeoJSON source: inline data, or a document fetched once per URL. */
+/**
+ * Features of a GeoJSON source: inline data, or a document fetched once per
+ * URL. The shared request is not tied to any caller's signal: one caller
+ * giving up must not fail the others waiting on it.
+ */
 async function geoJsonFeatures(
   data: string | Record<string, unknown>,
   signal?: AbortSignal,
@@ -100,14 +105,14 @@ async function geoJsonFeatures(
   if (typeof data !== 'string') return toFeatureCollection(data).features;
   let pending = geoJsonCache.get(data);
   if (!pending) {
-    pending = httpFetch(data, signal ? { signal } : {}).then(async (response) => {
+    pending = httpFetch(data).then(async (response) => {
       if (!response.ok) throw new Error(`Could not load the data (HTTP ${response.status})`);
       return toFeatureCollection(await response.json());
     });
     pending.catch(() => geoJsonCache.delete(data));
     geoJsonCache.set(data, pending);
   }
-  return (await pending).features;
+  return (await untilAborted(pending, signal)).features;
 }
 
 function bboxPolygon(bbox: BoundingBox): MultiPolygon {

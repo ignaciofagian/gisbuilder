@@ -159,7 +159,7 @@ export async function queryExtent(
 const layerInfoCache = new Map<string, Promise<FeatureLayerInfo>>();
 
 /** Settles with `promise`, or rejects with an AbortError as soon as `signal` aborts. */
-function untilAborted<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+export function untilAborted<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return promise;
   if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
   return new Promise<T>((resolve, reject) => {
