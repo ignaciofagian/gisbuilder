@@ -4,6 +4,12 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Leaving the editor right after a change no longer loses it.
+- Changes the server could not save are no longer shown as saved after a reload: they are saved when the draft is resumed, or kept as not saved if the app changed on the server since.
+- The start page asks before a new, uploaded or imported app replaces a draft with unsaved work.
+
 ## [0.2.1] - 2026-12-17
 
 ### Security
