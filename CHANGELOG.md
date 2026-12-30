@@ -4,6 +4,10 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a panel no longer covers an open popup: the map moves to keep it visible.
+
 ## [0.2.1] - 2026-12-17
 
 ### Security

@@ -3,9 +3,10 @@ import type { MapMouseEvent } from 'maplibre-gl';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { type I18n, ViewerI18nProvider } from '../i18n';
-import { isAbortError } from '@/lib/async';
+import { debounce, isAbortError } from '@/lib/async';
 import type { MapController } from '../map/map-controller';
 import type { IdentifiedFeature } from '../layers/types';
+import type { ViewerStore } from '../store/viewer-store';
 import { CLICK_MARKER_RADIUS, ClickMarker } from './click-marker';
 import { PopupContent } from './PopupContent';
 import { findFreeShift, POPUP_MARGIN, sampleCoverage, tallestFreeHeight } from './popup-placement';
@@ -17,6 +18,15 @@ const TIP_SIZE = 12;
 const POINT_OFFSET = CLICK_MARKER_RADIUS + 5;
 /** Smallest height the popup is capped to, however crowded the map is. */
 const MIN_POPUP_HEIGHT = 160;
+/** Wait after a panel opens before looking at what it covers: longer than the panel transitions. */
+const PANEL_SETTLE_MS = 250;
+
+/** Whether any part of an element is over another one. */
+function overlaps(element: HTMLElement, other: HTMLElement): boolean {
+  const a = element.getBoundingClientRect();
+  const b = other.getBoundingClientRect();
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
 
 /**
  * Click-to-identify: collects features from client-side vector layers and
@@ -24,6 +34,8 @@ const MIN_POPUP_HEIGHT = 160;
  */
 export class PopupController {
   private popup: maplibregl.Popup | null = null;
+  /** Pans the open popup back into the free area. */
+  private reposition: (() => void) | null = null;
   private pending: AbortController | null = null;
   private hoverFrame = 0;
   private readonly marker: ClickMarker;
@@ -31,12 +43,21 @@ export class PopupController {
 
   private readonly controller: MapController;
   private readonly i18n: I18n;
+  private readonly unsubscribe: () => void;
+  private readonly handlePanelOpened = debounce(() => {
+    // A popup the user has panned away from stays where it is.
+    if (this.popup && overlaps(this.popup.getElement(), this.controller.map.getContainer()))
+      this.reposition?.();
+  }, PANEL_SETTLE_MS);
 
-  constructor(controller: MapController, i18n: I18n) {
+  constructor(controller: MapController, i18n: I18n, store: ViewerStore) {
     this.controller = controller;
     this.i18n = i18n;
     this.layerTitles = new Map(controller.config.layers.map((layer) => [layer.id, layer.title]));
     this.marker = new ClickMarker(controller.map, i18n.getFixedT(null, 'core')('popup.loading'));
+    this.unsubscribe = store.subscribe((state, previous) => {
+      if (state.openPanelIds.some((id) => !previous.openPanelIds.includes(id))) this.handlePanelOpened();
+    });
     controller.map.on('click', this.handleClick);
     controller.map.on('mousemove', this.handleMouseMove);
     controller.map.getContainer().addEventListener(SHOW_POPUP_EVENT, this.handleShowPopup);
@@ -44,6 +65,8 @@ export class PopupController {
   }
 
   destroy(): void {
+    this.unsubscribe();
+    this.handlePanelOpened.cancel();
     const { map } = this.controller;
     map.off('click', this.handleClick);
     map.off('mousemove', this.handleMouseMove);
@@ -160,16 +183,19 @@ export class PopupController {
       .addTo(this.controller.map);
 
     // Back into the free area when its content changes size (e.g. paging between features).
-    let frame = requestAnimationFrame(() => this.keepInView(popup, container));
-    const resizes = new ResizeObserver(() => {
+    let frame = 0;
+    const reposition = (): void => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => this.keepInView(popup, container));
-    });
+    };
+    reposition();
+    const resizes = new ResizeObserver(reposition);
     resizes.observe(container);
 
     popup.on('close', () => {
       if (this.popup === popup) {
         this.popup = null;
+        this.reposition = null;
         this.marker.clear();
       }
       cancelAnimationFrame(frame);
@@ -178,6 +204,7 @@ export class PopupController {
       queueMicrotask(() => root.unmount());
     });
     this.popup = popup;
+    this.reposition = reposition;
     if (loading) this.marker.loading(lngLat);
     else this.marker.select(lngLat);
     return { popup, update: render };
@@ -218,6 +245,7 @@ export class PopupController {
   private close(): void {
     const popup = this.popup;
     this.popup = null;
+    this.reposition = null;
     popup?.remove();
     this.marker.clear();
   }
