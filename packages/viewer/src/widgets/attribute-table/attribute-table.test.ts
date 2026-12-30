@@ -70,4 +70,11 @@ describe('boxesIntersect', () => {
     expect(boxesIntersect([0, 0, 1, 1], [2, 2, 3, 3])).toBe(false);
     expect(boxesIntersect([5, 5, 5, 5], [0, 0, 10, 10])).toBe(true);
   });
+
+  it('accepts an extent crossing the antimeridian', () => {
+    const extent: [number, number, number, number] = [170, 48, -140, 64];
+    expect(boxesIntersect([175, 50, 175, 50], extent)).toBe(true);
+    expect(boxesIntersect([-150, 60, -150, 60], extent)).toBe(true);
+    expect(boxesIntersect([10, 50, 10, 50], extent)).toBe(false);
+  });
 });

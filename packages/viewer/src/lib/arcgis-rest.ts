@@ -1,5 +1,6 @@
 import { httpFetch } from '@/core/auth/network';
 import type { FeatureCollection } from 'geojson';
+import { splitAtAntimeridian, type BoundingBox } from './geometry';
 import { trimTrailingSlash, withQuery } from './url';
 
 /**
@@ -8,12 +9,30 @@ import { trimTrailingSlash, withQuery } from './url';
  * than 180 degrees of longitude. Some servers (seen on ArcGIS Server services
  * in Web Mercator) take such an envelope the short way around the globe and
  * match only what lies outside it; a view that wide shows nearly the whole
- * world, so the box is dropped instead.
+ * world, so the box is dropped instead. A box crossing the antimeridian is
+ * sent as a polygon with one ring per side: servers disagree on envelopes that
+ * go past 180 degrees.
  */
-export function envelopeParams(bbox: readonly number[] | null | undefined): Record<string, string | number> {
-  if (!bbox || bbox.length < 4) return {};
-  const [west = 0, south = 0, east = 0, north = 0] = bbox;
-  if (east - west > 180) return {};
+export function envelopeParams(bbox: BoundingBox | null | undefined): Record<string, string | number> {
+  if (!bbox) return {};
+  const [west, south, east, north] = bbox;
+  const crosses = west > east;
+  if (east - west + (crosses ? 360 : 0) > 180) return {};
+  if (crosses) {
+    const rings = splitAtAntimeridian(bbox).map(([w, s, e, n]) => [
+      [w, s],
+      [w, n],
+      [e, n],
+      [e, s],
+      [w, s],
+    ]);
+    return {
+      geometry: JSON.stringify({ rings }),
+      geometryType: 'esriGeometryPolygon',
+      inSR: 4326,
+      spatialRel: 'esriSpatialRelIntersects',
+    };
+  }
   return {
     geometry: [west, south, east, north].join(','),
     geometryType: 'esriGeometryEnvelope',
@@ -169,8 +188,7 @@ export function getFeatureLayerInfo(url: string, signal?: AbortSignal): Promise<
 export interface FeatureQuery {
   where: string;
   outFields: readonly string[];
-  /** `[west, south, east, north]` in WGS84. */
-  bbox?: readonly [number, number, number, number];
+  bbox?: BoundingBox;
   maxFeatures: number;
   returnGeometry?: boolean;
   /**

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button';
 import { useLayers, useMap, useViewerContext } from '@/core/context';
 import { useWidgetTranslation } from '@/core/i18n';
+import { viewExtent } from '@/core/map/use-map-extent';
 import type { WidgetProps } from '@/core/widgets/types';
 import type { FieldInfo } from '@/lib/arcgis-rest';
 import { errorMessage, isAbortError } from '@/lib/async';
@@ -27,15 +28,6 @@ interface ResultSet {
   items: ResultItem[];
   fields: FieldInfo[] | undefined;
   truncated: boolean;
-}
-
-function mapExtent(bounds: {
-  getWest(): number;
-  getSouth(): number;
-  getEast(): number;
-  getNorth(): number;
-}): BoundingBox {
-  return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
 }
 
 export default function QueryWidget({ config, instance }: WidgetProps<QueryWidgetConfig>) {
@@ -114,7 +106,7 @@ export default function QueryWidget({ config, instance }: WidgetProps<QueryWidge
     }
     const choice = spatial[definition.id] ?? 'anywhere';
     let constraint: SpatialConstraint | undefined;
-    if (choice === 'extent') constraint = { type: 'extent', bbox: mapExtent(map.getBounds()) };
+    if (choice === 'extent') constraint = { type: 'extent', bbox: viewExtent(map.getBounds()) };
     if (choice === 'shape' && sketch.area) constraint = { type: 'polygon', polygon: sketch.area };
 
     request.current?.abort();
