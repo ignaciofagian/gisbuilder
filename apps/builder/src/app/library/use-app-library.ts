@@ -20,7 +20,7 @@ export type LoadedApp = Awaited<ReturnType<typeof loadApp>>;
  * action shows its own outcome as a toast and refreshes the list when it
  * changes it. An app with a request in flight is "busy" until it settles.
  */
-export function useAppLibrary(onOpen: (app: LoadedApp) => void) {
+export function useAppLibrary(onOpen: (app: LoadedApp) => void | Promise<void>) {
   const [apps, setApps] = useState<LibraryApp[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   // One entry per app with a request in flight, so finishing one never frees another.
