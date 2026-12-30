@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generalizationFor, pixelSizeInDegrees } from '@/core/layers/adapters/arcgis-feature-adapter';
 import { getFeatureLayerInfo, queryFeaturesAsGeoJson } from './arcgis-rest';
+import { countLayerFeatures, type LayerTarget } from './layer-features';
 
 /** Answers layer info and query requests, recording every query sent. */
 function stubService(geometryType: string): string[] {
@@ -65,5 +66,20 @@ describe('getFeatureLayerInfo', () => {
     const next = getFeatureLayerInfo(url);
     await expect(abandoned).rejects.toThrow();
     await expect(next).resolves.toMatchObject({ geometryType: 'esriGeometryPolygon' });
+  });
+});
+
+describe('countLayerFeatures', () => {
+  it('counts GeoJSON features on both sides of the antimeridian', async () => {
+    const points = [175, -150, 10].map((lng) => ({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Point', coordinates: [lng, 55] },
+    }));
+    const layer = {
+      id: 'points',
+      source: { type: 'geojson', data: { type: 'FeatureCollection', features: points } },
+    } as unknown as LayerTarget['layer'];
+    expect(await countLayerFeatures({ layer }, { where: '1=1', bbox: [170, 48, -140, 64] })).toBe(2);
   });
 });
