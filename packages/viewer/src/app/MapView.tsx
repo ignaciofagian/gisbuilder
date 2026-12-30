@@ -53,7 +53,7 @@ export function MapView({ onReady, ignoreUrlView = false }: MapViewProps) {
           return;
         }
         controller = created;
-        popups = new PopupController(created, i18n);
+        popups = new PopupController(created, i18n, store);
         onReady(created);
       })
       .catch((reason: unknown) => {
