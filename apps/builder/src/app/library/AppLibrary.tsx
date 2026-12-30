@@ -27,7 +27,7 @@ const STATUS_FILTERS = [
  * keep editing it; its menu publishes it, shows or copies where it is
  * published, downloads it as a site or deletes it.
  */
-export function AppLibrary({ onOpen }: { onOpen: (app: LoadedApp) => void }) {
+export function AppLibrary({ onOpen }: { onOpen: (app: LoadedApp) => void | Promise<void> }) {
   const { apps, error, isBusy, open, actionsFor } = useAppLibrary(onOpen);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
