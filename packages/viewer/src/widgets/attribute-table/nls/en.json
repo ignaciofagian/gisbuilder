@@ -11,7 +11,9 @@
     "page": "{{first}}–{{last}} of {{total}}",
     "partial": "{{text}} (loaded tiles only)"
   },
+  "exportFailed": "Could not export the table.",
   "toolbar": {
+    "cancelExport": "Cancel the export",
     "layer": "Layer",
     "chooseLayer": "Choose a layer",
     "search": "Search attributes",

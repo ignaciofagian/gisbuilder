@@ -44,6 +44,8 @@ export interface PagedSource {
   fields: FieldInfo[];
   columns: AttributeColumn[];
   total: number;
+  /** Most rows the server returns at once. */
+  maxRecordCount?: number;
 }
 
 export type TableData = { mode: 'all'; table: LoadedTable } | { mode: 'paged'; source: PagedSource };
@@ -140,7 +142,14 @@ async function loadArcgis(
   let count: number | undefined;
   const paged = (total: number): TableData => ({
     mode: 'paged',
-    source: { url, where, fields, columns: inferColumns([], fields), total },
+    source: {
+      url,
+      where,
+      fields,
+      columns: inferColumns([], fields),
+      total,
+      ...(info.maxRecordCount ? { maxRecordCount: info.maxRecordCount } : {}),
+    },
   });
   if (info.advancedQueryCapabilities?.supportsPagination) {
     ({ count } = await arcgisRequest<{ count?: number }>(
