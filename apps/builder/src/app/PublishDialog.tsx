@@ -21,6 +21,7 @@ import {
   unpublishApp,
   type LibraryApp,
 } from '~/state/library';
+import { markSaved } from '~/state/autosave';
 import { downloadApp } from '~/state/persistence';
 import { useBuilder, useDocument } from '~/state/store';
 
@@ -47,9 +48,8 @@ export function PublishDialog({ app, onClose }: { app: LibraryApp; onClose: () =
     setProblems([]);
     try {
       // Publish exactly what is on screen, even if autosave has not caught up yet.
-      await saveApp(app.id, document);
-      useBuilder.getState().setLibraryApp(await action());
-      useBuilder.getState().setSaveState('saved');
+      markSaved(await saveApp(app.id, document));
+      markSaved(await action());
       toast.success(done);
     } catch (error) {
       if (error instanceof LibraryError && error.issues.length > 0) setProblems(error.issues);
@@ -63,7 +63,7 @@ export function PublishDialog({ app, onClose }: { app: LibraryApp; onClose: () =
     setBusy(true);
     try {
       // The zip is made from the saved version: save what is on screen first.
-      useBuilder.getState().setLibraryApp(await saveApp(app.id, document));
+      markSaved(await saveApp(app.id, document));
       Object.assign(window.document.createElement('a'), { href: exportUrl(app.id), download: '' }).click();
     } catch (error) {
       toast.error(errorMessage(error));

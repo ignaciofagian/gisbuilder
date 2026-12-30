@@ -10,11 +10,11 @@ import { useCapabilities } from '~/capabilities';
 import type { AppConfigInput } from '@ignaciofagian/gisbuilder-config';
 import { ImportAppDialog } from '~/migration/ImportAppDialog';
 import type { MigrationReport } from '~/state/app-import';
-import { createApp, type LibraryApp } from '~/state/library';
+import { createApp, savesSettled } from '~/state/library';
 import { AppLibrary } from './library/AppLibrary';
 import { BuilderColorModeMenu } from './color-mode';
 import { VersionFooter } from './VersionFooter';
-import { clearDraft, loadDraft, readAppFile } from '~/state/persistence';
+import { clearDraft, loadDraft, readAppFile, useDraft } from '~/state/persistence';
 import { goToSection } from '~/router';
 import { useBuilder } from '~/state/store';
 import { createBlankApp } from '~/state/templates';
@@ -49,6 +49,18 @@ function ChoiceCard({
   );
 }
 
+/** The browser keeps a single draft: asks before replacing one with work saved nowhere else. */
+async function confirmReplacingDraft(): Promise<boolean> {
+  await savesSettled();
+  const draft = loadDraft();
+  // Drafts of the server library only matter while the server does not have their last changes.
+  if (!draft || (draft.libraryApp && !draft.unsaved)) return true;
+  const title = draft.document.app?.title || 'Untitled app';
+  return window.confirm(
+    `Replace “${title}”? The browser keeps one app at a time, and changes you have not saved elsewhere will be lost. To keep it, cancel and choose Continue.`,
+  );
+}
+
 /**
  * First screen: continue the draft, start a new app, open an existing
  * `app.json` or, with the import service, import a Web AppBuilder app.
@@ -56,6 +68,12 @@ function ChoiceCard({
 export function WelcomeScreen() {
   const openDocument = useBuilder((state) => state.open);
   const { webMapImport, appLibrary } = useCapabilities();
+  const resumeDraft = useBuilder((state) => state.resume);
+  const saving = useBuilder((state) => state.saveState === 'saving');
+  const storedDraft = useDraft();
+  // With the server library, the list of apps replaces the browser draft, unless only the draft has the last changes.
+  const draft = storedDraft && (!appLibrary || (storedDraft.unsaved && !saving)) ? storedDraft : null;
+
   /**
    * Opens a new or imported app. With the server library it is saved there
    * first, so it shows up in the list and is saved as you go.
@@ -64,17 +82,16 @@ export function WelcomeScreen() {
     document: AppConfigInput,
     fileName?: string,
     report?: MigrationReport,
-    libraryApp?: LibraryApp,
   ): Promise<void> => {
+    if (!(await confirmReplacingDraft())) return;
     try {
-      const saved = libraryApp ?? (appLibrary ? await createApp(document) : undefined);
+      const saved = appLibrary ? await createApp(document) : undefined;
       openDocument(document, fileName, report, saved);
       goToSection('theme');
     } catch (error) {
       toast.error(errorMessage(error));
     }
   };
-  const [draft] = useState(loadDraft);
   const [title, setTitle] = useState('');
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -105,8 +122,7 @@ export function WelcomeScreen() {
           </p>
         </div>
 
-        {/* With the server library, the list of apps replaces the browser draft. */}
-        {draft && !appLibrary && (
+        {draft && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4 shadow-xs">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <HistoryIcon className="size-5" />
@@ -117,6 +133,7 @@ export function WelcomeScreen() {
               </p>
               <p className="text-xs text-muted-foreground">
                 Last edited {new Date(draft.savedAt).toLocaleString()}
+                {draft.unsaved && ' · Your last changes are only in this browser'}
               </p>
             </div>
             <div className="ml-auto flex gap-2">
@@ -132,7 +149,10 @@ export function WelcomeScreen() {
               </Button>
               <Button
                 size="sm"
-                onClick={() => void open(draft.document, draft.fileName, undefined, draft.libraryApp)}
+                onClick={() => {
+                  resumeDraft(draft);
+                  goToSection('theme');
+                }}
               >
                 Continue
               </Button>
@@ -142,7 +162,8 @@ export function WelcomeScreen() {
 
         {appLibrary && (
           <AppLibrary
-            onOpen={({ meta, document }) => {
+            onOpen={async ({ meta, document }) => {
+              if (!(await confirmReplacingDraft())) return;
               openDocument(document, 'app.json', undefined, meta);
               goToSection('map');
             }}
@@ -214,7 +235,11 @@ export function WelcomeScreen() {
           type="file"
           accept="application/json,.json"
           className="hidden"
-          onChange={(event) => void openFile(event.target.files?.[0])}
+          onChange={(event) => {
+            void openFile(event.target.files?.[0]);
+            // Choosing the same file again must also count as a change.
+            event.target.value = '';
+          }}
         />
         <VersionFooter />
       </div>

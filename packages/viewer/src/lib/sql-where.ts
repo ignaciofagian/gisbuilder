@@ -511,6 +511,29 @@ function hasValue(operand: Operand): Expression {
   return ['!=', ['get', field], null];
 }
 
+/**
+ * A date comparison. Dates stored as numbers are epoch milliseconds; ISO 8601
+ * text sorts by time once its missing time parts are filled in. MapLibre
+ * cannot parse dates, so times in text are read as UTC.
+ */
+function compareDateExpression(field: string, mapOp: string, time: number): Expression {
+  const text: Expression = ['to-string', ['get', field]];
+  const clock: Expression = ['slice', text, 11, 19];
+  const iso: Expression = [
+    'concat',
+    ['slice', text, 0, 10],
+    'T',
+    clock,
+    ['slice', '00:00:00', ['length', clock]],
+  ];
+  return [
+    'case',
+    ['==', ['slice', text, 4, 5], '-'],
+    [mapOp, iso, new Date(time).toISOString().slice(0, 19)],
+    [mapOp, ['to-number', ['get', field]], time],
+  ] as unknown as Expression;
+}
+
 function compareExpression(node: Extract<WhereNode, { kind: 'compare' }>): FilterSpecification {
   if (node.left.kind === 'literal' && node.right.kind === 'literal') {
     const order = compareValues(
@@ -537,6 +560,12 @@ function compareExpression(node: Extract<WhereNode, { kind: 'compare' }>): Filte
 
   if (typeof literal.value === 'number') {
     if (field.kind !== 'field') throw new UnsupportedWhereError('Numeric comparisons need a plain field');
+    if (literal.date)
+      return [
+        'all',
+        hasValue(field),
+        compareDateExpression(field.name, mapOp, literal.value),
+      ] as FilterSpecification;
     return [
       'all',
       hasValue(field),
@@ -628,7 +657,7 @@ function nodeExpression(node: WhereNode): FilterSpecification {
 /**
  * Converts a where clause into a MapLibre filter expression, for GeoJSON
  * layers. Field names are case-sensitive here. Date literals compare with
- * numeric (epoch milliseconds) properties only.
+ * epoch milliseconds and with ISO 8601 text.
  */
 export function whereToFilterExpression(where: string): FilterSpecification {
   return nodeExpression(parseWhere(where));

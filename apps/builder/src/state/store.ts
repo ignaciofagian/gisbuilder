@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type { MigrationReport } from './app-import';
 import type { LibraryApp } from './library';
 import { commit, createHistory, redo, undo, type History } from './history';
-import { loadDraft } from './persistence';
+import { loadDraft, type Draft } from './persistence';
 import { upgradeDocument } from './upgrade';
 import { widgetRegistry } from '~/registries';
 
@@ -35,6 +35,8 @@ export interface BuilderState {
     migrationReport?: MigrationReport,
     libraryApp?: LibraryApp,
   ) => void;
+  /** Goes on with a browser draft. */
+  resume: (draft: Draft) => void;
   setLibraryApp: (libraryApp: LibraryApp) => void;
   setSaveState: (saveState: SaveState) => void;
   close: () => void;
@@ -51,29 +53,33 @@ export interface BuilderState {
   hoverWidget: (widgetId: string | null) => void;
 }
 
+/** Changes the server library never got are still to be saved when a draft is resumed. */
+const resumedSaveState = (draft: Draft): SaveState =>
+  draft.libraryApp && draft.unsaved ? 'saving' : 'saved';
+
 /**
  * Opening the builder on an editor URL (a bookmark, a reload) resumes the
  * draft kept in the browser, if there is one.
  */
-function initialDocument(): Pick<BuilderState, 'history' | 'fileName' | 'libraryApp'> {
+function initialDocument(): Pick<BuilderState, 'history' | 'fileName' | 'libraryApp' | 'saveState'> {
   const draft = window.location.hash.startsWith('#/edit') ? loadDraft() : null;
   return draft
     ? {
         history: createHistory(draft.document),
         fileName: draft.fileName,
         libraryApp: draft.libraryApp ?? null,
+        saveState: resumedSaveState(draft),
       }
-    : { history: null, fileName: 'app.json', libraryApp: null };
+    : { history: null, fileName: 'app.json', libraryApp: null, saveState: 'saved' };
 }
 
-export const useBuilder = create<BuilderState>()((set) => ({
+export const useBuilder = create<BuilderState>()((set, get) => ({
   ...initialDocument(),
   device: 'desktop',
   landscape: false,
   interaction: 'edit',
   hoveredWidgetId: null,
   migrationReport: null,
-  saveState: 'saved',
 
   open: (document, fileName = 'app.json', migrationReport, libraryApp) =>
     set({
@@ -84,6 +90,10 @@ export const useBuilder = create<BuilderState>()((set) => ({
       libraryApp: libraryApp ?? null,
       saveState: 'saved',
     }),
+  resume: (draft) => {
+    get().open(draft.document, draft.fileName, undefined, draft.libraryApp);
+    set({ saveState: resumedSaveState(draft) });
+  },
   setLibraryApp: (libraryApp) => set({ libraryApp }),
   setSaveState: (saveState) => set({ saveState }),
   close: () => set({ history: null, hoveredWidgetId: null, migrationReport: null, libraryApp: null }),

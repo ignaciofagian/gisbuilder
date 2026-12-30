@@ -1,5 +1,7 @@
 import type { PopupField } from '@ignaciofagian/gisbuilder-config';
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
 /** Formats an attribute value for display according to its popup field definition. */
 export function formatValue(
   value: unknown,
@@ -13,8 +15,12 @@ export function formatValue(
   if (type === 'date') {
     const date = toDate(value);
     if (!date) return String(value);
+    const dateStyle = format?.dateStyle ?? 'medium';
+    // A date without a time is the same day everywhere: in local time it would be a day early in the Americas.
+    if (typeof value === 'string' && DATE_ONLY.test(value))
+      return new Intl.DateTimeFormat(locale, { dateStyle, timeZone: 'UTC' }).format(date);
     return new Intl.DateTimeFormat(locale, {
-      dateStyle: format?.dateStyle ?? 'medium',
+      dateStyle,
       ...(format?.timeStyle ? { timeStyle: format.timeStyle } : {}),
     }).format(date);
   }

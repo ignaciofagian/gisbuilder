@@ -43,7 +43,16 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body;
 }
 
+/** Saves still on their way to the server. */
+const pendingSaves = new Set<Promise<unknown>>();
+
+/** Waits for the saves under way, so what is read next includes the last changes. */
+export async function savesSettled(): Promise<void> {
+  await Promise.allSettled([...pendingSaves]);
+}
+
 export async function listApps(): Promise<LibraryApp[]> {
+  await savesSettled();
   return (await call<{ apps: LibraryApp[] }>('')).apps;
 }
 
@@ -52,16 +61,21 @@ export async function createApp(document: AppConfigInput): Promise<LibraryApp> {
 }
 
 export async function loadApp(id: string): Promise<{ meta: LibraryApp; document: AppConfigInput }> {
+  await savesSettled();
   return call(`/${encodeURIComponent(id)}`);
 }
 
 export async function saveApp(id: string, document: AppConfigInput): Promise<LibraryApp> {
-  return (
-    await call<{ meta: LibraryApp }>(`/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify({ document }),
-    })
-  ).meta;
+  const request = call<{ meta: LibraryApp }>(`/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ document }),
+  });
+  pendingSaves.add(request);
+  try {
+    return (await request).meta;
+  } finally {
+    pendingSaves.delete(request);
+  }
 }
 
 export async function deleteApp(id: string): Promise<void> {
