@@ -11,7 +11,7 @@ import {
   queryFeaturesAsGeoJson,
   type FieldInfo,
 } from '@/lib/arcgis-rest';
-import { boundsOf, type BoundingBox } from '@/lib/geometry';
+import { boundsOf, splitAtAntimeridian, type BoundingBox } from '@/lib/geometry';
 import { toFeatureCollection } from '@/lib/geojson';
 import { resolveQueryableSource } from '@/lib/layer-features';
 import { compileWhere } from '@/lib/sql-where';
@@ -229,7 +229,9 @@ export async function loadTableData(
   throw new Error(t('errors.unsupportedSource', { type: source.type }));
 }
 
-/** Whether two `[west, south, east, north]` boxes overlap. */
-export function boxesIntersect(a: BoundingBox, b: BoundingBox): boolean {
-  return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+/** Whether a box overlaps an extent, which may cross the antimeridian. */
+export function boxesIntersect(box: BoundingBox, extent: BoundingBox): boolean {
+  return splitAtAntimeridian(extent).some(
+    ([west, south, east, north]) => box[0] <= east && box[2] >= west && box[1] <= north && box[3] >= south,
+  );
 }

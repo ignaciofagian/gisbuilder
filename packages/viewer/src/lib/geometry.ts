@@ -1,8 +1,18 @@
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 
-/** `[west, south, east, north]` in WGS84. */
+/** `[west, south, east, north]` in WGS84. West is greater than east when the box crosses the antimeridian. */
 export type BoundingBox = [number, number, number, number];
+
+/** The box as is, or its two halves when it crosses the antimeridian. */
+export function splitAtAntimeridian(box: BoundingBox): BoundingBox[] {
+  const [west, south, east, north] = box;
+  if (west <= east) return [box];
+  return [
+    [west, south, 180, north],
+    [-180, south, east, north],
+  ];
+}
 
 /** Bounding box of GeoJSON data, or `null` when it has no coordinates. */
 export function boundsOf(data: Feature | FeatureCollection): BoundingBox | null {
