@@ -8,6 +8,16 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 - Opening a panel no longer covers an open popup: the map moves to keep it visible.
 - Widgets that count, list or chart the features in view no longer cover the whole world when the map crosses the 180° meridian.
+- Choosing another basemap while one is still loading always shows the last one chosen.
+- Leaving the editor right after a change no longer loses it.
+- Changes the server could not save are no longer shown as saved after a reload: they are saved when the draft is resumed, or kept as not saved if the app changed on the server since.
+- The start page asks before a new, uploaded or imported app replaces a draft with unsaved work.
+- Dates without a time no longer show one day early in time zones west of Greenwich.
+- Date filters on GeoJSON layers with dates stored as ISO text no longer empty the map.
+- Charts and indicators on GeoJSON layers use every feature, not only the first 5,000.
+- Charts on ArcGIS layers count the features without a category instead of showing 0.
+- Widgets no longer keep loading forever when a filter changes while their GeoJSON file is downloading.
+- The CSV of a paged attribute table has every row that matches the search and the extent, not only the page on screen.
 - Pressing Enter in the search box before its results arrive no longer goes to a result of the previous text, and a text cleared after picking it can be searched again.
 
 ## [0.2.1] - 2026-12-17

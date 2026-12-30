@@ -2,8 +2,8 @@ import type { FeatureCollection } from 'geojson';
 import { combineWhere } from '@/core/layers/filters';
 import { arcgisRequest, envelopeParams } from '@/lib/arcgis-rest';
 import type { BoundingBox } from '@/lib/geometry';
-import type { AttributeColumn } from '@/lib/table/columns';
-import { toTable, type LoadedTable, type PagedSource } from './load-features';
+import { toCellValue, type AttributeColumn } from '@/lib/table/columns';
+import { toTable, type LoadedTable, type PagedSource, type TableRow } from './load-features';
 
 /*
  * Server-side paging of large ArcGIS layers: each page, the sort order, the
@@ -11,6 +11,8 @@ import { toTable, type LoadedTable, type PagedSource } from './load-features';
  */
 
 export const PAGE_SIZE = 100;
+/** Most rows asked at once when every page is read. */
+const BATCH_SIZE = 2000;
 
 export interface ColumnSort {
   key: string;
@@ -99,4 +101,45 @@ export async function queryPage(
     table: toTable(page.features ?? [], { truncated: false, columns: source.columns }),
     total: count,
   };
+}
+
+/**
+ * Attributes of every row matching the search and extent filters, in the
+ * order of the table, read in batches as large as the server allows.
+ */
+export async function queryAllRows(
+  source: PagedSource,
+  request: Omit<PageRequest, 'page'>,
+  signal: AbortSignal,
+  onProgress?: (loaded: number) => void,
+): Promise<TableRow['values'][]> {
+  const rows: TableRow['values'][] = [];
+  const batchSize = Math.min(source.maxRecordCount ?? BATCH_SIZE, BATCH_SIZE);
+  for (;;) {
+    const response = await arcgisRequest<{
+      features?: { attributes?: Record<string, unknown> }[];
+      exceededTransferLimit?: boolean;
+    }>(
+      `${source.url}/query`,
+      {
+        ...filterParams(source, { ...request, page: 0 }),
+        outFields: '*',
+        returnGeometry: false,
+        orderByFields: orderBy(source, request.sort),
+        resultOffset: rows.length,
+        resultRecordCount: batchSize,
+      },
+      signal,
+    );
+    const batch = response.features ?? [];
+    for (const { attributes = {} } of batch) {
+      rows.push(
+        Object.fromEntries(source.columns.map((column) => [column.key, toCellValue(attributes[column.key])])),
+      );
+    }
+    onProgress?.(rows.length);
+    // Some servers do not say that there is more: a full batch means there may be.
+    const more = response.exceededTransferLimit === true || batch.length >= batchSize;
+    if (batch.length === 0 || !more) return rows;
+  }
 }

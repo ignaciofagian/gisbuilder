@@ -12,7 +12,9 @@
     "page": "{{first}}–{{last}} de {{total}}",
     "partial": "{{text}} (solo las teselas cargadas)"
   },
+  "exportFailed": "No se pudo exportar la tabla.",
   "toolbar": {
+    "cancelExport": "Cancelar la exportación",
     "layer": "Capa",
     "chooseLayer": "Elige una capa",
     "search": "Buscar en los atributos",

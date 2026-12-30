@@ -1,6 +1,14 @@
-import { ChartSchema, type ChartInput } from '@ignaciofagian/gisbuilder-config';
-import { describe, expect, it } from 'vitest';
-import { aggregateRows, combine, dateLabel, displayLabels, finishChartData, rowValue } from './chart-data';
+import { ChartSchema, LayerSchema, type ChartInput } from '@ignaciofagian/gisbuilder-config';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  aggregateRows,
+  combine,
+  dateLabel,
+  displayLabels,
+  finishChartData,
+  loadChartData,
+  rowValue,
+} from './chart-data';
 import { labelStride, niceCeiling, valueDomain } from './ChartView';
 
 const chart = (input: Omit<ChartInput, 'title' | 'layerId'>) =>
@@ -120,5 +128,37 @@ describe('axis labels', () => {
     expect(labelStride(10, 300)).toBe(1);
     expect(labelStride(900, 300)).toBe(36);
     expect(labelStride(0, 300)).toBe(1);
+  });
+});
+
+describe('charts of ArcGIS layers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('counts by object id, so features without a category count too', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+      Response.json(
+        String(input).includes('/query')
+          ? { features: [{ attributes: { TIPO: null, gb_value_0: 864 } }] }
+          : { fields: [{ name: 'FID', type: 'esriFieldTypeOID' }] },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const layer = LayerSchema.parse({
+      id: 'l',
+      title: 'Service',
+      style: [{ id: 's', type: 'circle' }],
+      source: { type: 'arcgis-feature', url: 'https://example.com/rest/services/Chart/FeatureServer/0' },
+    });
+    const data = await loadChartData(
+      { layer },
+      chart({ mode: 'category', categoryField: 'TIPO' }),
+      null,
+      new AbortController().signal,
+    );
+    expect(data.series[0]?.values).toEqual([864]);
+    const query = fetchMock.mock.calls.map(([input]) => String(input)).find((url) => url.includes('/query'));
+    expect(JSON.parse(new URL(query!).searchParams.get('outStatistics')!)).toEqual([
+      { statisticType: 'count', onStatisticField: 'FID', outStatisticFieldName: 'gb_value_0' },
+    ]);
   });
 });

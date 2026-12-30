@@ -107,3 +107,37 @@ describe('whereToFilterExpression', () => {
     expect(() => whereToFilterExpression('POP > MIN_POP')).toThrow(UnsupportedWhereError);
   });
 });
+
+describe('date filters on the map', () => {
+  const days = (where: string, values: unknown[]): unknown[] => {
+    const filter = featureFilter(whereToFilterExpression(where), 'layers[0].filter');
+    const test = compileWhere(where);
+    const kept = values.filter((day) => test({ day }));
+    expect(
+      values.filter((day) =>
+        filter.filter({ zoom: 0 }, { type: 1, properties: { day } } as unknown as Parameters<
+          typeof filter.filter
+        >[1]),
+      ),
+    ).toEqual(kept);
+    return kept;
+  };
+  const TEXT = ['2024-01-10', '2024-01-11', '2024-01-11T08:30:00Z', '2024-01-12', null, 'unknown'];
+
+  it.each([
+    ["day >= DATE '2024-01-11'", ['2024-01-11', '2024-01-11T08:30:00Z', '2024-01-12']],
+    ["day > DATE '2024-01-11'", ['2024-01-11T08:30:00Z', '2024-01-12']],
+    ["day < DATE '2024-01-11'", ['2024-01-10']],
+    ["day = DATE '2024-01-11'", ['2024-01-11']],
+    ["day >= TIMESTAMP '2024-01-11 08:30:00'", ['2024-01-11T08:30:00Z', '2024-01-12']],
+    ["day BETWEEN DATE '2024-01-10' AND DATE '2024-01-11'", ['2024-01-10', '2024-01-11']],
+  ])('%s matches ISO text like the client-side evaluator', (where, expected) => {
+    expect(days(where, TEXT)).toEqual(expected);
+  });
+
+  it('still matches epoch milliseconds', () => {
+    const early = Date.UTC(2024, 0, 10);
+    const late = Date.UTC(2024, 0, 12);
+    expect(days("day >= DATE '2024-01-11'", [early, late])).toEqual([late]);
+  });
+});

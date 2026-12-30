@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SublayerInfo } from '@/core/layers/sublayers';
 import type { AttributeColumn } from '@/lib/table/columns';
 import { loadTableData, toTable, wfsGetFeatureUrl } from './load-features';
-import { searchWhere } from './server-pages';
+import { queryAllRows, searchWhere } from './server-pages';
 import { listTableTargets } from './table-targets';
 
 const layer = (id: string, source: Record<string, unknown>): Layer =>
@@ -91,6 +91,50 @@ describe('searchWhere', () => {
 
   it('matches nothing when no column can be searched', () => {
     expect(searchWhere([{ key: 'POP', label: 'POP', type: 'number' }], 'abc')).toBe('1=0');
+  });
+});
+
+describe('queryAllRows', () => {
+  it('reads every matching row in batches, in the order of the table', async () => {
+    const total = 25;
+    const requests: URLSearchParams[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const params = new URL(String(input)).searchParams;
+        requests.push(params);
+        const offset = Number(params.get('resultOffset'));
+        const count = Math.min(Number(params.get('resultRecordCount')), total - offset);
+        return Response.json({
+          features: Array.from({ length: count }, (_, index) => ({
+            attributes: { OBJECTID: offset + index, HIDDEN: 'x' },
+          })),
+        });
+      }),
+    );
+    try {
+      const progress: number[] = [];
+      const rows = await queryAllRows(
+        {
+          url: 'https://x/FeatureServer/0',
+          where: "type = 'quake'",
+          fields: [{ name: 'OBJECTID', type: 'esriFieldTypeOID' }],
+          columns: [{ key: 'OBJECTID', label: 'Id', type: 'number' }],
+          total,
+          maxRecordCount: 10,
+        },
+        { sort: { key: 'OBJECTID', desc: true }, search: '', extent: null },
+        new AbortController().signal,
+        (loaded) => progress.push(loaded),
+      );
+      expect(rows).toHaveLength(total);
+      expect(rows[24]).toEqual({ OBJECTID: 24 });
+      expect(progress).toEqual([10, 20, 25]);
+      expect(requests[0]?.get('where')).toBe("type = 'quake'");
+      expect(requests[0]?.get('orderByFields')).toBe('OBJECTID DESC');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

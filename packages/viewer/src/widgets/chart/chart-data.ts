@@ -21,7 +21,7 @@ export interface ChartData {
   truncated: boolean;
 }
 
-/** Most features read for charts computed in the browser. */
+/** Most features asked to a server for charts computed in the browser. */
 export const MAX_CHART_FEATURES = 5000;
 
 const COUNT = 'count';
@@ -61,9 +61,9 @@ export function combine(values: readonly (number | null)[], statistic: ChartStat
     case 'avg':
       return numbers.reduce((total, value) => total + value, 0) / numbers.length;
     case 'min':
-      return Math.min(...numbers);
+      return numbers.reduce((low, value) => Math.min(low, value));
     case 'max':
-      return Math.max(...numbers);
+      return numbers.reduce((high, value) => Math.max(high, value));
   }
 }
 
@@ -206,7 +206,10 @@ async function serverStatistics(
 ): Promise<Omit<ChartData, 'omitted' | 'truncated'>> {
   const info = await getFeatureLayerInfo(url, signal);
   const fields = seriesFields(chart);
-  const counted = chart.categoryField ?? info.objectIdField ?? 'OBJECTID';
+  // Counting the category field would leave out the features without a category.
+  const objectId =
+    info.objectIdField ?? info.fields?.find((field) => field.type === 'esriFieldTypeOID')?.name;
+  const counted = objectId ?? chart.categoryField ?? 'OBJECTID';
   const statistics = fields.map((field, index) => ({
     statisticType: ESRI_STATISTICS[field === COUNT ? 'count' : chart.statistic],
     onStatisticField: field === COUNT ? counted : field,
@@ -295,7 +298,8 @@ export async function loadChartData(
     {
       where: chart.where ?? '1=1',
       outFields,
-      maxFeatures: MAX_CHART_FEATURES,
+      // The whole document is already in memory.
+      maxFeatures: Infinity,
       ...(bbox ? { spatial: { type: 'extent', bbox } } : {}),
     },
     signal,

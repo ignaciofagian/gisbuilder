@@ -65,6 +65,31 @@ describe('indicator values', () => {
     expect(await loadIndicatorValue({ layer: countries }, max, undefined, null, signal)).toBe(250);
   });
 
+  it('uses every feature of a large GeoJSON layer', async () => {
+    const layer = LayerSchema.parse({
+      id: 'l',
+      title: 'Large',
+      style: [{ id: 's', type: 'circle' }],
+      source: {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: Array.from({ length: 200_000 }, (_, index) => point({ CASES: index % 7 }, [0, 0])),
+        },
+      },
+    });
+    const value = (statistic: 'max' | 'sum') =>
+      loadIndicatorValue(
+        { layer },
+        config({ statistic, field: 'CASES' }),
+        undefined,
+        null,
+        new AbortController().signal,
+      );
+    expect(await value('max')).toBe(6);
+    expect(await value('sum')).toBe(599_994);
+  });
+
   it('asks the ArcGIS server for the statistic', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
