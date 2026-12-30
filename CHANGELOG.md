@@ -14,6 +14,9 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 - The start page asks before a new, uploaded or imported app replaces a draft with unsaved work.
 - Dates without a time no longer show one day early in time zones west of Greenwich.
 - Date filters on GeoJSON layers with dates stored as ISO text no longer empty the map.
+- Charts and indicators on GeoJSON layers use every feature, not only the first 5,000.
+- Charts on ArcGIS layers count the features without a category instead of showing 0.
+- Widgets no longer keep loading forever when a filter changes while their GeoJSON file is downloading.
 
 ## [0.2.1] - 2026-12-17
 
