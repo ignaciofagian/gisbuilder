@@ -4,6 +4,10 @@ All notable changes to GisBuilder are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing another basemap while one is still loading always shows the last one chosen.
+
 ## [0.2.1] - 2026-12-17
 
 ### Security
